@@ -1,0 +1,164 @@
+diff --git a/Libraries/LibGC/PrimitiveStorage.h b/Libraries/LibGC/PrimitiveStorage.h
+index 73bda6e4e..75fa49335 100644
+--- a/Libraries/LibGC/PrimitiveStorage.h
++++ b/Libraries/LibGC/PrimitiveStorage.h
+@@ -31,7 +31,9 @@ public:
+         Yes,
+     };
+ 
+-    static constexpr size_t default_cage_size = 4ull * TiB;
++    // Sized at 64 GiB (+ 32 GiB guard = 96 GiB) so both the cage and HeapRegion
++    // fit inside 39-bit AArch64 user virtual address space (512 GiB ceiling).
++    static constexpr size_t default_cage_size = 64ull * GiB;
+     static_assert(is_power_of_two(default_cage_size));
+     static constexpr size_t cage_offset_mask = default_cage_size - 1;
+     // NB: JIT code accesses typed array elements at a masked offset plus a
+diff --git a/Libraries/LibJS/Flap/tests/interpreter-layout.conf b/Libraries/LibJS/Flap/tests/interpreter-layout.conf
+index 468b629e6..dd6e9de25 100644
+--- a/Libraries/LibJS/Flap/tests/interpreter-layout.conf
++++ b/Libraries/LibJS/Flap/tests/interpreter-layout.conf
+@@ -494,8 +494,8 @@ field Object.typed_array_kind u8 TYPED_ARRAY_KIND nullable scalar
+ const TYPED_ARRAY_CACHED_DATA_OFFSET = 80
+ field Object.typed_array_cached_data_offset u64 TYPED_ARRAY_CACHED_DATA_OFFSET nullable scalar
+ const TYPED_ARRAY_CACHED_DATA_OFFSET_INVALID = 0xFFFFFFFFFFFFFFFF
+-const PRIMITIVE_STORAGE_CAGE_OFFSET_MASK = 0x3FFFFFFFFFF
+-const PRIMITIVE_STORAGE_CAGE_OFFSET_SHIFT = 22
++const PRIMITIVE_STORAGE_CAGE_OFFSET_MASK = 0xFFFFFFFFF
++const PRIMITIVE_STORAGE_CAGE_OFFSET_SHIFT = 28
+ const HEAP_REGION_OFFSET_MASK = 0x7FFFFFFFF
+ 
+ # ByteLength layout
+diff --git a/Libraries/LibJS/Rust/build.rs b/Libraries/LibJS/Rust/build.rs
+index c541d7015..e1956d11e 100644
+--- a/Libraries/LibJS/Rust/build.rs
++++ b/Libraries/LibJS/Rust/build.rs
+@@ -122,8 +122,8 @@ fn main() {
+     let address_sanitizer = env::var_os("CARGO_FEATURE_ADDRESS_SANITIZER").is_some();
+     let configuration = layout_table::LayoutConfiguration {
+         heap_region_offset_mask: HEAP_REGION_SIZE - 1,
+-        // Mirrors GC::PrimitiveStorage::default_cage_size.
+-        primitive_storage_cage_offset_mask: 4 * TIB - 1,
++        // Mirrors GC::PrimitiveStorage::default_cage_size (64 GiB for 39-bit AArch64 VA compatibility).
++        primitive_storage_cage_offset_mask: 64 * GIB - 1,
+         // Instrumented frames need more room before the stack is considered exhausted.
+         vm_stack_space_limit: if address_sanitizer { 96 * KIB } else { 32 * KIB },
+     };
+diff --git a/Libraries/LibWasm/Engine/src/runtime/memory.rs b/Libraries/LibWasm/Engine/src/runtime/memory.rs
+index f9a64639c..c5f99e0a1 100644
+--- a/Libraries/LibWasm/Engine/src/runtime/memory.rs
++++ b/Libraries/LibWasm/Engine/src/runtime/memory.rs
+@@ -55,25 +55,9 @@ enum Backing {
+ }
+ 
+ impl Reservation {
+-    /// A reservation for a memory of the type, with nothing committed.
+-    fn new(ty: MemoryType, heap: &super::heap::Heap) -> Option<Self> {
+-        let (maximum_pages, capacity, guard_size) = match ty.limits.address_type {
+-            AddressType::I32 => {
+-                let maximum_pages = ty.limits.max.unwrap_or(MEMORY32_MAX_PAGES).min(MEMORY32_MAX_PAGES);
+-                let capacity = maximum_pages * PAGE_SIZE;
+-                (maximum_pages, capacity, GUARDED_RESERVATION_SIZE - capacity)
+-            }
+-            AddressType::I64 => {
+-                let maximum_pages = ty.limits.max.unwrap_or(MEMORY64_MAX_PAGES).min(MEMORY64_MAX_PAGES);
+-                // A memory that cannot grow still reserves a page, so that its base is a valid address.
+-                (maximum_pages, maximum_pages.max(1) * PAGE_SIZE, 0)
+-            }
+-        };
+-        if ty.limits.min > maximum_pages {
+-            return None;
+-        }
++    fn try_reserve(capacity: u64, guard_size: u64, heap: &super::heap::Heap) -> Option<(*mut u8, Backing, usize)> {
+         let size = (capacity + guard_size) as usize;
+-        let (base, backing) = match heap {
++        match heap {
+             #[cfg(feature = "libgc")]
+             super::heap::Heap::Gc(_) => {
+                 let mut handle = GC_PRIMITIVE_STORAGE_NULL_HANDLE;
+@@ -96,14 +80,67 @@ impl Reservation {
+                     return None;
+                 }
+                 let data = unsafe { capi::gc_primitive_storage_data(handle) };
+-                (data, Backing::PrimitiveStorage(handle))
++                Some((data, Backing::PrimitiveStorage(handle), size))
+             }
+             super::heap::Heap::Standalone(_) => {
+                 let base = unsafe { platform::reserve(size) };
+                 if base.is_null() {
+                     return None;
+                 }
+-                (base, Backing::Mapping)
++                Some((base, Backing::Mapping, size))
++            }
++        }
++    }
++
++    /// A reservation for a memory of the type, with nothing committed.
++    fn new(ty: MemoryType, heap: &super::heap::Heap) -> Option<Self> {
++        let (maximum_pages, (base, backing, size)) = match ty.limits.address_type {
++            AddressType::I32 => {
++                if ty.limits.min > MEMORY32_MAX_PAGES {
++                    return None;
++                }
++                if let Some(max) = ty.limits.max {
++                    let maximum_pages = max.min(MEMORY32_MAX_PAGES);
++                    if ty.limits.min > maximum_pages {
++                        return None;
++                    }
++                    // A memory that cannot grow still reserves a page, so that its base is a valid address.
++                    let capacity = maximum_pages.max(1) * PAGE_SIZE;
++                    let reserved = Self::try_reserve(capacity, 0, heap)?;
++                    (maximum_pages, reserved)
++                } else {
++                    // Bounds checks are always emitted in software, so unbounded Wasm32 memories can use
++                    // compact reservations instead of reserving 4+ GiB per module inside the shared GC cage.
++                    let min_pages = ty.limits.min;
++                    let candidates = [16384, 4096, 1024, 256, min_pages.max(1)];
++                    let large_candidates = [MEMORY32_MAX_PAGES, min_pages.max(1)];
++                    let slice: &[u64] = if min_pages > 16384 {
++                        &large_candidates
++                    } else {
++                        &candidates
++                    };
++                    let mut chosen = None;
++                    for &pages in slice {
++                        if pages < min_pages || chosen.is_some() {
++                            continue;
++                        }
++                        let capacity = pages.max(1) * PAGE_SIZE;
++                        if let Some(reserved) = Self::try_reserve(capacity, 0, heap) {
++                            chosen = Some((pages, reserved));
++                        }
++                    }
++                    chosen?
++                }
++            }
++            AddressType::I64 => {
++                let maximum_pages = ty.limits.max.unwrap_or(MEMORY64_MAX_PAGES).min(MEMORY64_MAX_PAGES);
++                if ty.limits.min > maximum_pages {
++                    return None;
++                }
++                // A memory that cannot grow still reserves a page, so that its base is a valid address.
++                let capacity = maximum_pages.max(1) * PAGE_SIZE;
++                let reserved = Self::try_reserve(capacity, 0, heap)?;
++                (maximum_pages, reserved)
+             }
+         };
+         let reservation = Self {
+diff --git a/Libraries/LibWasm/Module/src/validator.rs b/Libraries/LibWasm/Module/src/validator.rs
+index 4724b1583..4c08fb2f1 100644
+--- a/Libraries/LibWasm/Module/src/validator.rs
++++ b/Libraries/LibWasm/Module/src/validator.rs
+@@ -719,10 +719,8 @@ impl FunctionValidator<'_> {
+         let opcode = self.module.bytes[self.instruction_start as usize];
+         let is_core_access = (crate::opcode::I32_LOAD..=crate::opcode::I64_STORE32).contains(&opcode);
+         self.checked_access = None;
+-        // The plain handlers only decode `align offset` with a one-byte alignment, for memory 0 as a memory32 (see
+-        // rule 1 in quickening.rs). Every other encoding, even of the same access, becomes a checked access.
+-        let is_plain =
+-            memory_bytes.is_none() && alignment_end - alignment_start == 1 && address_type == AddressType::I32;
++        // Force checked accesses so linear memories do not require multi-gigabyte guard-page reservations.
++        let is_plain = false;
+         if !is_plain {
+             if is_core_access {
+                 self.rewrites.push(crate::quickening::checked_access(

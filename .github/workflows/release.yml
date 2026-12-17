@@ -1,0 +1,672 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      editions:
+        description: "Editions to build (all, core, wasm, core-ai, core-container, epic)"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - core
+          - wasm
+          - core-ai
+          - core-container
+          - epic
+      platforms:
+        description: "Target OSes to build (all, linux, macos, windows)"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - linux
+          - macos
+          - windows
+      prerelease:
+        description: "Mark GitHub Release as prerelease"
+        required: false
+        default: false
+        type: boolean
+      publish_release:
+        description: "Create/update GitHub Release (uncheck for dry-run builds)"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - id: meta
+        shell: bash
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            VERSION="${TAG#v}"
+          else
+            VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n1)"
+            if [[ -z "$VERSION" ]]; then
+              VERSION="0.1.0"
+            fi
+            TAG="v${VERSION}"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+      - id: matrix
+        shell: python3
+        env:
+          INPUT_EDITIONS: ${{ inputs.editions || 'all' }}
+          INPUT_PLATFORMS: ${{ inputs.platforms || 'all' }}
+        run: |
+          import json, os
+
+          ed_filter = os.environ.get("INPUT_EDITIONS", "all")
+          plat_filter = os.environ.get("INPUT_PLATFORMS", "all")
+
+          edition_flags = {
+              "core": "--no-default-features --features js,wasm,node-std,eno-std",
+              "wasm": "--no-default-features --features wasm",
+              "core-ai": "--no-default-features --features js,wasm,node-std,eno-std,ai",
+              "core-container": "--no-default-features --features js,wasm,node-std,eno-std,container",
+              "epic": "--no-default-features --features js,wasm,node-std,eno-std,ai,container",
+          }
+
+          targets = [
+              # Tier 1: Native Linux
+              {
+                  "os": "linux",
+                  "arch": "x86_64",
+                  "triple": "x86_64-unknown-linux-gnu",
+                  "runner": "ubuntu-24.04",
+                  "experimental": False,
+                  "cross": False,
+                  "deb_arch": "amd64",
+                  "rpm_arch": "x86_64",
+                  "nfpm_arch": "amd64",
+                  "toolchain": "",
+                  "editions": ["core", "wasm", "core-ai", "core-container", "epic"],
+              },
+              {
+                  "os": "linux",
+                  "arch": "aarch64",
+                  "triple": "aarch64-unknown-linux-gnu",
+                  "runner": "ubuntu-24.04-arm",
+                  "experimental": False,
+                  "cross": False,
+                  "deb_arch": "arm64",
+                  "rpm_arch": "aarch64",
+                  "nfpm_arch": "arm64",
+                  "toolchain": "",
+                  "editions": ["core", "wasm", "core-ai", "core-container", "epic"],
+              },
+              # Tier 2: Linux server architectures (cross-compiled on ubuntu-24.04)
+              {
+                  "os": "linux",
+                  "arch": "riscv64",
+                  "triple": "riscv64gc-unknown-linux-gnu",
+                  "runner": "ubuntu-24.04",
+                  "experimental": True,
+                  "cross": True,
+                  "deb_arch": "riscv64",
+                  "rpm_arch": "riscv64",
+                  "nfpm_arch": "riscv64",
+                  "toolchain": ".github/toolchains/riscv64-linux-gnu.cmake",
+                  "editions": ["core", "wasm", "core-ai", "core-container", "epic"],
+              },
+              {
+                  "os": "linux",
+                  "arch": "ppc64le",
+                  "triple": "powerpc64le-unknown-linux-gnu",
+                  "runner": "ubuntu-24.04",
+                  "experimental": True,
+                  "cross": True,
+                  "deb_arch": "ppc64el",
+                  "rpm_arch": "ppc64le",
+                  "nfpm_arch": "ppc64le",
+                  "toolchain": ".github/toolchains/powerpc64le-linux-gnu.cmake",
+                  "editions": ["core", "wasm", "core-ai", "core-container", "epic"],
+              },
+              {
+                  "os": "linux",
+                  "arch": "s390x",
+                  "triple": "s390x-unknown-linux-gnu",
+                  "runner": "ubuntu-24.04",
+                  "experimental": True,
+                  "cross": True,
+                  "deb_arch": "s390x",
+                  "rpm_arch": "s390x",
+                  "nfpm_arch": "s390x",
+                  "toolchain": ".github/toolchains/s390x-linux-gnu.cmake",
+                  # s390x is big-endian; LibGC/LibJS strictly require little-endian 64-bit, so s390x builds wasm only.
+                  "editions": ["wasm"],
+              },
+              # Tier 1: Native macOS
+              {
+                  "os": "macos",
+                  "arch": "aarch64",
+                  "triple": "aarch64-apple-darwin",
+                  "runner": "macos-15",
+                  "experimental": False,
+                  "cross": False,
+                  "deb_arch": "",
+                  "rpm_arch": "",
+                  "nfpm_arch": "",
+                  "toolchain": "",
+                  "editions": ["core", "wasm", "core-ai"],
+              },
+              {
+                  "os": "macos",
+                  "arch": "x86_64",
+                  "triple": "x86_64-apple-darwin",
+                  "runner": "macos-15-intel",
+                  "experimental": False,
+                  "cross": False,
+                  "deb_arch": "",
+                  "rpm_arch": "",
+                  "nfpm_arch": "",
+                  "toolchain": "",
+                  "editions": ["core", "wasm", "core-ai"],
+              },
+              # Tier 2: Windows MSVC (experimental until verified end-to-end in CI)
+              {
+                  "os": "windows",
+                  "arch": "x86_64",
+                  "triple": "x86_64-pc-windows-msvc",
+                  "runner": "windows-2025",
+                  "experimental": True,
+                  "cross": False,
+                  "deb_arch": "",
+                  "rpm_arch": "",
+                  "nfpm_arch": "",
+                  "toolchain": "",
+                  "editions": ["core", "wasm", "core-ai"],
+              },
+              {
+                  "os": "windows",
+                  "arch": "aarch64",
+                  "triple": "aarch64-pc-windows-msvc",
+                  "runner": "windows-11-arm",
+                  "experimental": True,
+                  "cross": False,
+                  "deb_arch": "",
+                  "rpm_arch": "",
+                  "nfpm_arch": "",
+                  "toolchain": "",
+                  "editions": ["core", "wasm", "core-ai"],
+              },
+              {
+                  "os": "windows",
+                  "arch": "x86",
+                  "triple": "i686-pc-windows-msvc",
+                  "runner": "windows-2025",
+                  "experimental": True,
+                  "cross": False,
+                  "deb_arch": "",
+                  "rpm_arch": "",
+                  "nfpm_arch": "",
+                  "toolchain": "",
+                  # i686 is 32-bit; LibGC/LibJS require 64-bit pointers, so x86 Windows builds wasm only.
+                  "editions": ["wasm"],
+              },
+          ]
+
+          entries = []
+          for t in targets:
+              if plat_filter != "all" and t["os"] != plat_filter:
+                  continue
+              for ed in t["editions"]:
+                  if ed_filter != "all" and ed != ed_filter:
+                      continue
+                  entries.append({
+                      "os": t["os"],
+                      "arch": t["arch"],
+                      "triple": t["triple"],
+                      "runner": t["runner"],
+                      "experimental": t["experimental"],
+                      "cross": t["cross"],
+                      "deb_arch": t["deb_arch"],
+                      "rpm_arch": t["rpm_arch"],
+                      "nfpm_arch": t["nfpm_arch"],
+                      "toolchain": t["toolchain"],
+                      "edition": ed,
+                      "cargo_flags": edition_flags[ed],
+                  })
+
+          out = json.dumps({"include": entries}, separators=(",", ":"))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"matrix={out}\n")
+
+  build:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.matrix != '{"include":[]}' }}
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+
+    env:
+      ENO_EDITION: ${{ matrix.edition }}
+      ENO_EXPERIMENTAL: ${{ matrix.experimental }}
+      ENO_VERSION: ${{ needs.prepare.outputs.version }}
+
+    steps:
+      - name: Checkout repository + submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Apply Ladybird patches
+        shell: bash
+        run: ./scripts/apply-patches.sh
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          targets: ${{ matrix.triple }}
+
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
+        if: ${{ matrix.os != 'windows' }}
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.triple }}-${{ matrix.edition }}
+
+      - name: Install Linux native/cross dependencies
+        if: ${{ matrix.os == 'linux' }}
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build pkg-config python3 \
+            g++-14 gcc-14 libicu-dev libssl-dev libsqlite3-dev zlib1g-dev libzstd-dev \
+            binutils file
+
+          if [[ "${{ matrix.cross }}" == "true" ]]; then
+            case "${{ matrix.triple }}" in
+              riscv64gc-unknown-linux-gnu)
+                sudo apt-get install -y gcc-riscv64-linux-gnu g++-riscv64-linux-gnu qemu-user-static
+                ;;
+              powerpc64le-unknown-linux-gnu)
+                sudo apt-get install -y gcc-powerpc64le-linux-gnu g++-powerpc64le-linux-gnu qemu-user-static
+                ;;
+              s390x-unknown-linux-gnu)
+                sudo apt-get install -y gcc-s390x-linux-gnu g++-s390x-linux-gnu qemu-user-static
+                ;;
+            esac
+          fi
+
+      - name: Install nFPM (Linux packaging)
+        if: ${{ matrix.os == 'linux' }}
+        uses: goreleaser/nfpm-action@v2
+        with:
+          version: v2.41.1
+
+      - name: Install macOS dependencies
+        if: ${{ matrix.os == 'macos' }}
+        shell: bash
+        run: |
+          brew install cmake ninja pkg-config icu4c openssl@3 sqlite zstd
+
+      - name: Install Windows dependencies (vcpkg + ninja)
+        if: ${{ matrix.os == 'windows' }}
+        shell: pwsh
+        run: |
+          choco install -y ninja
+          if ("${{ matrix.edition }}" -ne "wasm") {
+            vcpkg install icu:x64-windows-static openssl:x64-windows sqlite3:x64-windows zlib:x64-windows zstd:x64-windows
+          }
+
+      - name: Build eno binary (Linux)
+        if: ${{ matrix.os == 'linux' }}
+        shell: bash
+        run: |
+          export CC_x86_64_unknown_linux_gnu="${CC_x86_64_unknown_linux_gnu:-gcc-14}"
+          export CXX_x86_64_unknown_linux_gnu="${CXX_x86_64_unknown_linux_gnu:-g++-14}"
+          export CC_aarch64_unknown_linux_gnu="${CC_aarch64_unknown_linux_gnu:-gcc-14}"
+          export CXX_aarch64_unknown_linux_gnu="${CXX_aarch64_unknown_linux_gnu:-g++-14}"
+
+          if [[ "${{ matrix.cross }}" == "true" ]]; then
+            case "${{ matrix.triple }}" in
+              riscv64gc-unknown-linux-gnu)
+                export CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER=riscv64-linux-gnu-gcc
+                export CC_riscv64gc_unknown_linux_gnu=riscv64-linux-gnu-gcc
+                export CXX_riscv64gc_unknown_linux_gnu=riscv64-linux-gnu-g++
+                export AR_riscv64gc_unknown_linux_gnu=riscv64-linux-gnu-ar
+                export PKG_CONFIG_ALLOW_CROSS=1
+                export PKG_CONFIG_PATH=/usr/lib/riscv64-linux-gnu/pkgconfig
+                ;;
+              powerpc64le-unknown-linux-gnu)
+                export CARGO_TARGET_POWERPC64LE_UNKNOWN_LINUX_GNU_LINKER=powerpc64le-linux-gnu-gcc
+                export CC_powerpc64le_unknown_linux_gnu=powerpc64le-linux-gnu-gcc
+                export CXX_powerpc64le_unknown_linux_gnu=powerpc64le-linux-gnu-g++
+                export AR_powerpc64le_unknown_linux_gnu=powerpc64le-linux-gnu-ar
+                export PKG_CONFIG_ALLOW_CROSS=1
+                export PKG_CONFIG_PATH=/usr/lib/powerpc64le-linux-gnu/pkgconfig
+                ;;
+              s390x-unknown-linux-gnu)
+                export CARGO_TARGET_S390X_UNKNOWN_LINUX_GNU_LINKER=s390x-linux-gnu-gcc
+                export CC_s390x_unknown_linux_gnu=s390x-linux-gnu-gcc
+                export CXX_s390x_unknown_linux_gnu=s390x-linux-gnu-g++
+                export AR_s390x_unknown_linux_gnu=s390x-linux-gnu-ar
+                export PKG_CONFIG_ALLOW_CROSS=1
+                export PKG_CONFIG_PATH=/usr/lib/s390x-linux-gnu/pkgconfig
+                ;;
+            esac
+            if [[ -n "${{ matrix.toolchain }}" ]]; then
+              export ENO_LIBJS_CMAKE_ARGS="-DCMAKE_TOOLCHAIN_FILE=${GITHUB_WORKSPACE}/${{ matrix.toolchain }}"
+            fi
+          fi
+
+          cargo build --release --target "${{ matrix.triple }}" -p eno-cli ${{ matrix.cargo_flags }}
+
+      - name: Build eno binary (macOS)
+        if: ${{ matrix.os == 'macos' }}
+        shell: bash
+        run: |
+          BREW_PREFIX="$(brew --prefix)"
+          export PKG_CONFIG_PATH="$BREW_PREFIX/opt/icu4c/lib/pkgconfig:$BREW_PREFIX/opt/openssl@3/lib/pkgconfig:$BREW_PREFIX/opt/sqlite/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+          export OPENSSL_DIR="$BREW_PREFIX/opt/openssl@3"
+          if [[ "${{ matrix.arch }}" == "aarch64" ]]; then
+            export ENO_LIBJS_CMAKE_ARGS="-DCMAKE_OSX_ARCHITECTURES=arm64 -DICU_ROOT=$BREW_PREFIX/opt/icu4c"
+          else
+            export ENO_LIBJS_CMAKE_ARGS="-DCMAKE_OSX_ARCHITECTURES=x86_64 -DICU_ROOT=$BREW_PREFIX/opt/icu4c"
+          fi
+          cargo build --release --target "${{ matrix.triple }}" -p eno-cli ${{ matrix.cargo_flags }}
+
+      - name: Build eno binary (Windows)
+        if: ${{ matrix.os == 'windows' }}
+        shell: pwsh
+        run: |
+          if ("${{ matrix.edition }}" -ne "wasm") {
+            $vcpkgRoot = $env:VCPKG_INSTALLATION_ROOT
+            if ($vcpkgRoot) {
+              $env:ENO_LIBJS_CMAKE_ARGS = "-DCMAKE_TOOLCHAIN_FILE=$vcpkgRoot/scripts/buildsystems/vcpkg.cmake"
+              $env:OPENSSL_DIR = "$vcpkgRoot/installed/x64-windows"
+            }
+          }
+          cargo build --release --target "${{ matrix.triple }}" -p eno-cli ${{ matrix.cargo_flags }}
+
+      - name: Smoke test native binary
+        if: ${{ !matrix.cross }}
+        shell: bash
+        run: |
+          BIN_PATH="target/${{ matrix.triple }}/release/eno"
+          if [[ "${{ matrix.os }}" == "windows" ]]; then
+            BIN_PATH="${BIN_PATH}.exe"
+          fi
+          chmod +x "$BIN_PATH" || true
+          VER_OUT="$("$BIN_PATH" --version)"
+          echo "$VER_OUT"
+          echo "$VER_OUT" | grep -q "${{ matrix.edition }}"
+          "$BIN_PATH" --version --json
+
+          if [[ "${{ matrix.edition }}" == "wasm" ]]; then
+            python3 - <<'PY'
+          # Minimal valid WASI module importing proc_exit(0) and exporting _start()
+          wasm = bytes([
+            0x00,0x61,0x73,0x6d,0x01,0x00,0x00,0x00,
+            0x01,0x08,0x02,0x60,0x01,0x7f,0x00,0x60,0x00,0x00,
+            0x02,0x23,0x01,0x16,
+            *b"wasi_snapshot_preview1",
+            0x09,*b"proc_exit",0x00,0x00,
+            0x03,0x02,0x01,0x01,
+            0x07,0x0a,0x01,0x06,*b"_start",0x00,0x01,
+            0x0a,0x08,0x01,0x06,0x00,0x41,0x00,0x10,0x00,0x0b,
+          ])
+          open("/tmp/eno-smoke.wasm", "wb").write(wasm)
+          PY
+            "$BIN_PATH" /tmp/eno-smoke.wasm
+          else
+            OUT="$("$BIN_PATH" -e "console.log(1 + 1)")"
+            echo "JS smoke output: $OUT"
+            echo "$OUT" | grep -q "2"
+          fi
+
+      - name: Stage & package artifacts (Linux & macOS)
+        if: ${{ matrix.os != 'windows' }}
+        shell: bash
+        run: |
+          VERSION="${{ needs.prepare.outputs.version }}"
+          EDITION="${{ matrix.edition }}"
+          EXP_SUFFIX=""
+          if [[ "${{ matrix.experimental }}" == "true" ]]; then
+            EXP_SUFFIX="-experimental"
+          fi
+
+          REL_DIR="target/${{ matrix.triple }}/release"
+          STAGE="dist-stage"
+          rm -rf "$STAGE" out-artifacts
+          mkdir -p "$STAGE/lib" out-artifacts
+
+          cp "$REL_DIR/eno" "$STAGE/eno"
+          if ! [[ "${{ matrix.cross }}" == "true" ]]; then
+            strip "$STAGE/eno" || true
+          fi
+          chmod 0755 "$STAGE/eno"
+          cp LICENSE "$STAGE/LICENSE" || cp vendor/ladybird/LICENSE "$STAGE/LICENSE" || touch "$STAGE/LICENSE"
+          cp README.md "$STAGE/README.md"
+
+          # Collect companion shared libraries & ggml backends (empty for pure wasm edition)
+          shopt -s nullglob
+          for f in "$REL_DIR"/*.so* "$REL_DIR"/*.dylib; do
+            cp -a "$f" "$STAGE/lib/"
+          done
+          if [ -d "$REL_DIR/ggml-backends" ]; then
+            cp -a "$REL_DIR/ggml-backends" "$STAGE/ggml-backends"
+          fi
+          shopt -u nullglob
+
+          ARCHIVE_NAME="eno-${VERSION}-${EDITION}${EXP_SUFFIX}-${{ matrix.os }}-${{ matrix.arch }}.tar.gz"
+          tar -czf "out-artifacts/${ARCHIVE_NAME}" -C "$STAGE" .
+
+          if [[ "${{ matrix.os }}" == "linux" ]]; then
+            export ENO_EDITION="$EDITION"
+            export ENO_NFPM_ARCH="${{ matrix.nfpm_arch }}"
+            export ENO_NFPM_VERSION="${VERSION}${EXP_SUFFIX}"
+            export ENO_STAGE_DIR="$PWD/$STAGE"
+            CFG_FILE="$(./packaging/render-nfpm.sh)"
+
+            DEB_NAME="eno-${EDITION}_${VERSION}${EXP_SUFFIX}_${{ matrix.deb_arch }}.deb"
+            RPM_NAME="eno-${EDITION}-${VERSION}${EXP_SUFFIX}.${{ matrix.rpm_arch }}.rpm"
+            nfpm package --config "$CFG_FILE" --packager deb --target "out-artifacts/${DEB_NAME}"
+            nfpm package --config "$CFG_FILE" --packager rpm --target "out-artifacts/${RPM_NAME}"
+          fi
+          ls -lh out-artifacts/
+
+      - name: Stage & package artifacts (Windows)
+        if: ${{ matrix.os == 'windows' }}
+        shell: pwsh
+        run: |
+          $version = "${{ needs.prepare.outputs.version }}"
+          $edition = "${{ matrix.edition }}"
+          $expSuffix = if ("${{ matrix.experimental }}" -eq "true") { "-experimental" } else { "" }
+          $arch = "${{ matrix.arch }}"
+          $relDir = "target/${{ matrix.triple }}/release"
+
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue dist-stage, out-artifacts
+          New-Item -ItemType Directory -Force -Path dist-stage, out-artifacts | Out-Null
+
+          $exeName = "eno-${version}-${edition}${expSuffix}-windows-${arch}.exe"
+          $zipName = "eno-${version}-${edition}${expSuffix}-windows-${arch}.zip"
+
+          Copy-Item "$relDir/eno.exe" "out-artifacts/$exeName"
+          Copy-Item "$relDir/eno.exe" "dist-stage/eno.exe"
+          if (Test-Path LICENSE) { Copy-Item LICENSE "dist-stage/LICENSE" } else { Copy-Item README.md "dist-stage/LICENSE" }
+          Get-ChildItem "$relDir/*.dll" -ErrorAction SilentlyContinue | Copy-Item -Destination "dist-stage/"
+          if (Test-Path "$relDir/ggml-backends") {
+            Copy-Item -Recurse "$relDir/ggml-backends" "dist-stage/ggml-backends"
+          }
+
+          Compress-Archive -Path "dist-stage/*" -DestinationPath "out-artifacts/$zipName"
+          Get-ChildItem out-artifacts/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: eno-${{ matrix.edition }}-${{ matrix.triple }}
+          path: out-artifacts/*
+          if-no-files-found: warn
+
+  release:
+    needs: [prepare, build]
+    if: ${{ always() && needs.prepare.outputs.matrix != '{"include":[]}' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt, manifest.json & release notes
+        shell: python3
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          import hashlib, json, os, re
+
+          assets_dir = "release-assets"
+          os.makedirs(assets_dir, exist_ok=True)
+          version = os.environ["VERSION"]
+          tag = os.environ["TAG"]
+          repo = os.environ["REPO"]
+
+          files = sorted(
+              f for f in os.listdir(assets_dir)
+              if os.path.isfile(os.path.join(assets_dir, f))
+              and f not in ("SHA256SUMS.txt", "manifest.json")
+          )
+
+          checksums = {}
+          with open(os.path.join(assets_dir, "SHA256SUMS.txt"), "w") as out:
+              for f in files:
+                  h = hashlib.sha256(open(os.path.join(assets_dir, f), "rb").read()).hexdigest()
+                  checksums[f] = h
+                  out.write(f"{h}  {f}\n")
+
+          editions = {}
+          ed_pat = r"(core-container|core-ai|core|wasm|epic)"
+          arc_re = re.compile(rf"^eno-{re.escape(version)}-{ed_pat}(-experimental)?-(linux|macos|windows)-([^-]+)\.(tar\.gz|zip)$")
+          exe_re = re.compile(rf"^eno-{re.escape(version)}-{ed_pat}(-experimental)?-windows-([^.]+)\.exe$")
+          deb_re = re.compile(rf"^eno-{ed_pat}_{re.escape(version)}(-experimental)?_([^.]+)\.deb$")
+          rpm_re = re.compile(rf"^eno-{ed_pat}-{re.escape(version)}(-experimental)?\.([^.]+)\.rpm$")
+
+          deb_to_arch = {"amd64": "x86_64", "arm64": "aarch64", "riscv64": "riscv64", "ppc64el": "ppc64le", "s390x": "s390x"}
+          rpm_to_arch = {"x86_64": "x86_64", "aarch64": "aarch64", "riscv64": "riscv64", "ppc64le": "ppc64le", "s390x": "s390x"}
+
+          def ensure(ed, os_name, arch, exp):
+              slot = editions.setdefault(ed, {}).setdefault(os_name, {}).setdefault(arch, {})
+              slot["experimental"] = exp
+              return slot
+
+          for f in files:
+              if m := arc_re.match(f):
+                  ed, exp, os_n, arch, _ext = m.groups()
+                  s = ensure(ed, os_n, arch, bool(exp))
+                  s["archive"] = f
+                  s["sha256"] = checksums[f]
+              elif m := exe_re.match(f):
+                  ed, exp, arch = m.groups()
+                  s = ensure(ed, "windows", arch, bool(exp))
+                  s["exe"] = f
+                  s["exe_sha256"] = checksums[f]
+              elif m := deb_re.match(f):
+                  ed, exp, deb_a = m.groups()
+                  s = ensure(ed, "linux", deb_to_arch.get(deb_a, deb_a), bool(exp))
+                  s["deb"] = f
+                  s["deb_sha256"] = checksums[f]
+              elif m := rpm_re.match(f):
+                  ed, exp, rpm_a = m.groups()
+                  s = ensure(ed, "linux", rpm_to_arch.get(rpm_a, rpm_a), bool(exp))
+                  s["rpm"] = f
+                  s["rpm_sha256"] = checksums[f]
+
+          manifest = {
+              "version": version,
+              "tag": tag,
+              "editions": editions,
+          }
+          with open(os.path.join(assets_dir, "manifest.json"), "w") as out:
+              json.dump(manifest, out, indent=2)
+              out.write("\n")
+
+          # Generate grouped release notes
+          notes = [
+              f"# Eno `{tag}`",
+              "",
+              "## Quick Install",
+              "",
+              "**Linux & macOS (`curl`):**",
+              "```bash",
+              f"curl -fsSL https://raw.githubusercontent.com/{repo}/{tag}/scripts/install.sh | bash -s -- --edition core --version {tag}",
+              "```",
+              "",
+              "**Windows (PowerShell):**",
+              "```powershell",
+              f"irm https://raw.githubusercontent.com/{repo}/{tag}/scripts/install.ps1 | iex",
+              "```",
+              "",
+              "## Editions & Artifacts",
+              "",
+          ]
+          for ed in ["core", "wasm", "core-ai", "core-container", "epic"]:
+              if ed not in editions:
+                  continue
+              notes.append(f"### Edition: `{ed}`")
+              notes.append("")
+              notes.append("| OS | Arch | Tier | Archive | Packages |")
+              notes.append("|---|---|---|---|---|")
+              for os_n, arches in sorted(editions[ed].items()):
+                  for arch, info in sorted(arches.items()):
+                      tier = "Experimental (Tier 2)" if info.get("experimental") else "Tier 1"
+                      arc = f"`{info.get('archive', '-')}`"
+                      pkgs = [info[k] for k in ("exe", "deb", "rpm") if k in info]
+                      pkg_str = ", ".join(f"`{p}`" for p in pkgs) if pkgs else "-"
+                      notes.append(f"| {os_n} | {arch} | {tier} | {arc} | {pkg_str} |")
+              notes.append("")
+
+          notes.extend([
+              "## Linux `.deb` / `.rpm` Install Example",
+              "```bash",
+              f"sudo dpkg -i eno-core_{version}_amd64.deb   # or sudo dnf install ./eno-core-{version}.x86_64.rpm",
+              "```",
+          ])
+          with open("RELEASE_NOTES.md", "w") as out:
+              out.write("\n".join(notes) + "\n")
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release != false && inputs.publish_release != 'false' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          name: Eno ${{ needs.prepare.outputs.tag }}
+          body_path: RELEASE_NOTES.md
+          prerelease: ${{ inputs.prerelease || false }}
+          files: release-assets/*

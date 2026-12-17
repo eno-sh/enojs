@@ -1,0 +1,45 @@
+[package]
+name = "eno-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+container = ["dep:kiri-image", "dep:kiri-proto", "dep:kiri-zstd"]
+
+[dependencies]
+anyhow.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+cron.workspace = true
+eno-console.workspace = true
+eno-ext.workspace = true
+eno-js.workspace = true
+futures.workspace = true
+httparse.workspace = true
+instant-acme.workspace = true
+kiri-image = { workspace = true, optional = true }
+kiri-proto = { workspace = true, optional = true }
+kiri-zstd = { workspace = true, optional = true }
+libc.workspace = true
+libloading.workspace = true
+object_store.workspace = true
+openssl.workspace = true
+owo-colors.workspace = true
+ratatui.workspace = true
+reqwest.workspace = true
+russh.workspace = true
+russh-sftp.workspace = true
+rustls.workspace = true
+rustls-acme.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+shodh-redb.workspace = true
+sqlx.workspace = true
+tantivy.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-openssl.workspace = true
+tokio-rustls.workspace = true
+url.workspace = true

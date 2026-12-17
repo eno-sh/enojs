@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+EDITION="core"
+VERSION="latest"
+REPO="${ENO_REPO:-enojs/eno}"
+INSTALL_ROOT="${ENO_INSTALL:-$HOME/.eno}"
+
+usage() {
+  cat <<EOF
+Install Eno (enojs)
+
+Usage:
+  install.sh [--edition <core|wasm|core-ai|core-container|epic>] [--version <tag|latest>] [--repo <owner/repo>]
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --edition)
+      EDITION="${2:-}"
+      shift 2
+      ;;
+    --edition=*)
+      EDITION="${1#*=}"
+      shift
+      ;;
+    --version)
+      VERSION="${2:-}"
+      shift 2
+      ;;
+    --version=*)
+      VERSION="${1#*=}"
+      shift
+      ;;
+    --repo)
+      REPO="${2:-}"
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+case "$EDITION" in
+  core|wasm|core-ai|core-container|epic) ;;
+  *)
+    echo "Unsupported edition '$EDITION' (expected: core, wasm, core-ai, core-container, epic)" >&2
+    exit 1
+    ;;
+esac
+
+UNAME_S="$(uname -s)"
+UNAME_M="$(uname -m)"
+
+case "$UNAME_S" in
+  Linux) OS="linux" ;;
+  Darwin) OS="macos" ;;
+  *)
+    echo "Unsupported OS: $UNAME_S (use scripts/install.ps1 on Windows)" >&2
+    exit 1
+    ;;
+esac
+
+case "$UNAME_M" in
+  x86_64|amd64) ARCH="x86_64" ;;
+  arm64|aarch64) ARCH="aarch64" ;;
+  riscv64) ARCH="riscv64" ;;
+  ppc64le|ppc64el) ARCH="ppc64le" ;;
+  s390x) ARCH="s390x" ;;
+  *)
+    echo "Unsupported CPU architecture: $UNAME_M" >&2
+    exit 1
+    ;;
+esac
+
+if [ "$VERSION" = "latest" ]; then
+  TAG="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n1)"
+  if [ -z "$TAG" ]; then
+    echo "Failed to resolve latest release tag from GitHub (${REPO}). Pass --version <tag> explicitly." >&2
+    exit 1
+  fi
+else
+  case "$VERSION" in
+    v*) TAG="$VERSION" ;;
+    *) TAG="v${VERSION}" ;;
+  esac
+fi
+
+VER="${TAG#v}"
+BASE_URL="https://github.com/${REPO}/releases/download/${TAG}"
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+SUMS_FILE="$TMP_DIR/SHA256SUMS.txt"
+curl -fsSL "${BASE_URL}/SHA256SUMS.txt" -o "$SUMS_FILE"
+
+CAND_STD="eno-${VER}-${EDITION}-${OS}-${ARCH}.tar.gz"
+CAND_EXP="eno-${VER}-${EDITION}-experimental-${OS}-${ARCH}.tar.gz"
+
+if grep -q "  ${CAND_STD}\$" "$SUMS_FILE"; then
+  ARCHIVE_NAME="$CAND_STD"
+elif grep -q "  ${CAND_EXP}\$" "$SUMS_FILE"; then
+  ARCHIVE_NAME="$CAND_EXP"
+  echo "Note: installing experimental target build (${ARCHIVE_NAME})."
+else
+  echo "No release asset found for edition=${EDITION}, os=${OS}, arch=${ARCH} in ${TAG}." >&2
+  exit 1
+fi
+
+ARCHIVE_PATH="$TMP_DIR/${ARCHIVE_NAME}"
+echo "Downloading ${BASE_URL}/${ARCHIVE_NAME}..."
+curl -fL --progress-bar "${BASE_URL}/${ARCHIVE_NAME}" -o "$ARCHIVE_PATH"
+
+EXPECTED_SHA="$(awk -v f="$ARCHIVE_NAME" '$2 == f { print $1; exit }' "$SUMS_FILE")"
+if [ -z "$EXPECTED_SHA" ]; then
+  echo "Missing SHA256 entry for ${ARCHIVE_NAME} in SHA256SUMS.txt" >&2
+  exit 1
+fi
+
+if command -v sha256sum >/dev/null 2>&1; then
+  ACTUAL_SHA="$(sha256sum "$ARCHIVE_PATH" | awk '{print $1}')"
+elif command -v shasum >/dev/null 2>&1; then
+  ACTUAL_SHA="$(shasum -a 256 "$ARCHIVE_PATH" | awk '{print $1}')"
+else
+  echo "Neither sha256sum nor shasum found for verification." >&2
+  exit 1
+fi
+
+if [ "$EXPECTED_SHA" != "$ACTUAL_SHA" ]; then
+  echo "SHA256 checksum mismatch for ${ARCHIVE_NAME}!" >&2
+  echo "  expected: $EXPECTED_SHA" >&2
+  echo "  actual:   $ACTUAL_SHA" >&2
+  exit 1
+fi
+
+STAGE="$TMP_DIR/extract"
+mkdir -p "$STAGE" "$INSTALL_ROOT/bin" "$INSTALL_ROOT/lib/eno"
+tar -xzf "$ARCHIVE_PATH" -C "$STAGE"
+
+install -m 0755 "$STAGE/eno" "$INSTALL_ROOT/bin/eno"
+if [ -d "$STAGE/lib" ]; then
+  cp -a "$STAGE/lib/"* "$INSTALL_ROOT/lib/eno/" 2>/dev/null || true
+fi
+if [ -d "$STAGE/ggml-backends" ]; then
+  rm -rf "$INSTALL_ROOT/bin/ggml-backends"
+  cp -a "$STAGE/ggml-backends" "$INSTALL_ROOT/bin/ggml-backends"
+fi
+
+echo ""
+echo "Installed Eno (${EDITION}, ${TAG}) to ${INSTALL_ROOT}/bin/eno"
+
+case ":${PATH}:" in
+  *":${INSTALL_ROOT}/bin:"*)
+    echo "Run 'eno --version' to verify."
+    ;;
+  *)
+    echo ""
+    echo "Add Eno to your PATH:"
+    echo "  # bash (~/.bashrc) / zsh (~/.zshrc):"
+    echo "  export PATH=\"${INSTALL_ROOT}/bin:\$PATH\""
+    echo ""
+    echo "  # fish (~/.config/fish/config.fish):"
+    echo "  fish_add_path ${INSTALL_ROOT}/bin"
+    ;;
+esac

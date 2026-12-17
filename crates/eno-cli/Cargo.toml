@@ -1,0 +1,59 @@
+[package]
+name = "eno-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "eno"
+path = "src/main.rs"
+
+[features]
+default = ["js", "wasm", "node-std", "eno-std"]
+js = [
+    "dep:eno-core",
+    "dep:eno-compile",
+    "dep:eno-ext",
+    "dep:eno-js",
+    "dep:rustyline",
+    "eno-console/js",
+    "eno-core?/js",
+]
+wasm = ["dep:eno-wasm", "eno-core?/wasm"]
+node-std = ["eno-core?/node-std"]
+eno-std = ["eno-core?/eno-std"]
+# Reserved future subsystem placeholder (`vm` microVM engine)
+vm = ["eno-core?/vm"]
+container = ["eno-core?/container"]
+llm = ["eno-core?/llm"]
+ai = ["eno-core?/ai", "eno-wasm?/ai"]
+ai-static = ["ai", "eno-core?/ai-static"]
+ai-plugins = ["ai", "eno-core?/ai-plugins"]
+ai-cpu = ["eno-core?/ai-cpu"]
+ai-vulkan = ["eno-core?/ai-vulkan"]
+ai-cuda = ["eno-core?/ai-cuda"]
+ai-rocm = ["eno-core?/ai-rocm"]
+ai-metal = ["eno-core?/ai-metal"]
+ai-rpc = ["eno-core?/ai-rpc"]
+ai-diffusion = ["eno-core?/ai-diffusion"]
+full = ["js", "wasm", "node-std", "eno-std", "vm", "container", "llm", "ai"]
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+data-encoding.workspace = true
+eno-compile = { workspace = true, optional = true }
+eno-console = { workspace = true, default-features = false }
+eno-core = { workspace = true, default-features = false, optional = true }
+eno-ext = { workspace = true, optional = true }
+eno-wasm = { workspace = true, optional = true }
+eno-js = { workspace = true, optional = true }
+flate2.workspace = true
+hex.workspace = true
+owo-colors.workspace = true
+rustyline = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+url.workspace = true

@@ -1,0 +1,58 @@
+[package]
+name = "eno-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["js", "wasm", "node-std", "eno-std"]
+js = []
+node-std = ["dep:eno-node"]
+eno-std = ["dep:eno-api"]
+# Reserved future subsystem placeholder (`vm` microVM engine)
+vm = ["eno-ext/vm"]
+container = ["eno-ext/container", "eno-api?/container"]
+llm = ["eno-ext/llm"]
+ai = ["dep:eno-ai"]
+ai-static = ["ai", "eno-ai?/ai-static"]
+ai-plugins = ["ai", "eno-ai?/ai-plugins"]
+ai-cpu = ["eno-ai?/ai-cpu"]
+ai-vulkan = ["eno-ai?/ai-vulkan"]
+ai-cuda = ["eno-ai?/ai-cuda"]
+ai-rocm = ["eno-ai?/ai-rocm"]
+ai-metal = ["eno-ai?/ai-metal"]
+ai-rpc = ["eno-ai?/ai-rpc"]
+ai-diffusion = ["eno-ai?/ai-diffusion"]
+wasm = ["eno-ext/wasm"]
+full = ["js", "node-std", "eno-std", "vm", "container", "llm", "ai", "wasm"]
+
+[dependencies]
+anyhow.workspace = true
+base64.workspace = true
+blake3.workspace = true
+crc32fast.workspace = true
+data-encoding.workspace = true
+encoding_rs.workspace = true
+eno-ai = { workspace = true, optional = true }
+eno-api = { workspace = true, optional = true }
+eno-console.workspace = true
+eno-ext.workspace = true
+eno-js.workspace = true
+eno-node = { workspace = true, optional = true }
+flate2.workspace = true
+infer.workspace = true
+json5.workspace = true
+jsonc-parser.workspace = true
+lz4_flex.workspace = true
+mime_guess.workspace = true
+pulldown-cmark.workspace = true
+quick-xml.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+toml.workspace = true
+url.workspace = true

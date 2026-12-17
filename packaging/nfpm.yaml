@@ -1,0 +1,41 @@
+# nFPM package template for Eno Linux packages (.deb and .rpm).
+# Parameterized via environment variables rendered cleanly in CI (or scripts/render-nfpm.sh).
+name: "eno-${ENO_EDITION}"
+arch: "${ENO_NFPM_ARCH}"
+platform: "linux"
+version: "${ENO_NFPM_VERSION}"
+section: "devel"
+priority: "optional"
+maintainer: "Eno Contributors <maintainers@enojs.dev>"
+description: "Eno (${ENO_EDITION} edition) — JavaScript, TypeScript, WebAssembly, AI & Container runtime"
+homepage: "https://github.com/enojs/eno"
+license: "BSD-2-Clause"
+
+provides:
+  - eno
+
+# Conflicts/Replaces against sibling editions are rendered dynamically per edition
+# (excluding eno-${ENO_EDITION} itself) so dpkg/apt and dnf/rpm switch editions cleanly.
+conflicts:
+${ENO_NFPM_CONFLICTS}
+replaces:
+${ENO_NFPM_REPLACES}
+
+contents:
+  - src: "${ENO_STAGE_DIR}/eno"
+    dst: "/usr/bin/eno"
+    file_info:
+      mode: 0755
+  - src: "${ENO_STAGE_DIR}/lib/*.so*"
+    dst: "/usr/lib/eno/"
+    type: "tree"
+    file_info:
+      mode: 0755
+  - src: "${ENO_STAGE_DIR}/ggml-backends/**"
+    dst: "/usr/lib/eno/ggml-backends/"
+    file_info:
+      mode: 0755
+  - src: "${ENO_STAGE_DIR}/LICENSE"
+    dst: "/usr/share/doc/eno/LICENSE"
+    file_info:
+      mode: 0644

@@ -1,0 +1,10 @@
+/target/
+/dist/
+node_modules/
+*.orig
+*.rej
+*.log
+*.swp
+*~
+.DS_Store
+.env

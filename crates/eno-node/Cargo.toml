@@ -1,0 +1,43 @@
+[package]
+name = "eno-node"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aes.workspace = true
+aes-gcm.workspace = true
+anyhow.workspace = true
+brotli.workspace = true
+bytes.workspace = true
+crc32fast.workspace = true
+data-encoding.workspace = true
+encoding_rs.workspace = true
+eno-console.workspace = true
+eno-ext.workspace = true
+eno-js.workspace = true
+eno-wasm = { workspace = true, features = ["libgc"] }
+flate2.workspace = true
+futures.workspace = true
+hex.workspace = true
+hmac.workspace = true
+httparse.workspace = true
+jiff.workspace = true
+libc.workspace = true
+libgc_api = { path = "../../vendor/ladybird/Libraries/LibGC/RustAPI" }
+libloading.workspace = true
+libwasm_engine = { path = "../../vendor/ladybird/Libraries/LibWasm/Engine", features = ["libgc"] }
+md-5.workspace = true
+openssl.workspace = true
+rand.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+socket2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-openssl.workspace = true
+url.workspace = true
+uuid.workspace = true

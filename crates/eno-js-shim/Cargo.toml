@@ -1,0 +1,22 @@
+[package]
+name = "eno_js_shim"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[lib]
+crate-type = ["staticlib"]
+
+[features]
+default = []
+allocator = ["libjs_rust/allocator"]
+jit = ["libjs_rust/jit"]
+address-sanitizer = ["libjs_rust/address-sanitizer"]
+thread-sanitizer = ["libjs_rust/thread-sanitizer"]
+
+[dependencies]
+ak = { path = "../../vendor/ladybird/AK/Rust" }
+libc = "0.2"
+libjs_rust = { path = "../../vendor/ladybird/Libraries/LibJS/Rust", default-features = false }
+rustc-demangle = "0.1"

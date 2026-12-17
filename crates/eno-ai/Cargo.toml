@@ -1,0 +1,36 @@
+[package]
+name = "eno-ai"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+# Default to dynamic backend plugin mode ("use dynamic library") + CPU + multimodal.
+default = ["ai-plugins", "ai-cpu", "ai-mtmd"]
+
+# Linking modes (mutually exclusive; enforced via compile_error! in src/lib.rs):
+ai-static = ["llama-cpp-2/static-stdcxx"]
+ai-plugins = ["llama-cpp-2/dynamic-backends"]
+
+# Selectable backend features:
+ai-cpu = []
+ai-vulkan = ["llama-cpp-2/vulkan"]
+ai-cuda = ["llama-cpp-2/cuda"]
+ai-rocm = ["llama-cpp-2/rocm"]
+ai-metal = ["llama-cpp-2/metal"]
+
+# Extensions & optional packs:
+ai-mtmd = ["llama-cpp-2/mtmd"]
+ai-llguidance = ["llama-cpp-2/llguidance"]
+ai-rpc = []
+ai-diffusion = []
+
+[dependencies]
+anyhow.workspace = true
+eno-ext.workspace = true
+eno-js.workspace = true
+llama-cpp-2 = { version = "0.1.161", default-features = false, features = ["common", "openmp", "sampler"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true

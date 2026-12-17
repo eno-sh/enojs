@@ -1,0 +1,15 @@
+[package]
+name = "eno-console"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["js"]
+js = ["dep:eno-js"]
+
+[dependencies]
+eno-js = { workspace = true, optional = true }
+owo-colors.workspace = true
+ratatui.workspace = true
+time = { version = "0.3.47", default-features = false, features = ["local-offset"] }

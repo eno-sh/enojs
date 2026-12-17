@@ -1,0 +1,2 @@
+[env]
+LLVM_LIBC_INCLUDE_DIR = { value = "vendor/deps/llvm-libc/include/llvm-libc", relative = true }

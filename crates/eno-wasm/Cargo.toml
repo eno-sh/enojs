@@ -1,0 +1,36 @@
+[package]
+name = "eno-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+libgc = ["libwasm_engine/libgc"]
+ai = ["dep:eno-ai"]
+
+[dependencies]
+anyhow.workspace = true
+base64.workspace = true
+blake3.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+cron.workspace = true
+eno-ai = { workspace = true, optional = true }
+eno-console = { workspace = true, default-features = false }
+hmac.workspace = true
+httparse.workspace = true
+libwasm_engine = { path = "../../vendor/ladybird/Libraries/LibWasm/Engine" }
+object_store.workspace = true
+openssl.workspace = true
+rand.workspace = true
+ratatui.workspace = true
+reqwest.workspace = true
+russh.workspace = true
+russh-sftp.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+tokio-openssl.workspace = true
+url.workspace = true
