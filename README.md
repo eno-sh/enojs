@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./assets/enojs.png" alt="enojs logo" width="260" />
+  <img src="./assets/enojs.png" alt="enojs logo" width="200" />
   <h1>enojs</h1>
   <p>
     <strong>A modular JavaScript, TypeScript, and WebAssembly runtime</strong><br />
