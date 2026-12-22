@@ -22,14 +22,14 @@ Every compiled binary embeds its edition, active Cargo features, target triple, 
 
 ### Tier 1 (Required)
 - **Linux**: `x86_64-unknown-linux-gnu` (`ubuntu-24.04`), `aarch64-unknown-linux-gnu` (`ubuntu-24.04-arm`) — all 5 editions.
-- **macOS**: `aarch64-apple-darwin` (`macos-15`), `x86_64-apple-darwin` (`macos-15-intel`) — `core`, `wasm`, `core-ai`.
+- **macOS**: `aarch64-apple-darwin` (`macos-14`), `x86_64-apple-darwin` (`macos-15-intel`) — `core`, `wasm`, `core-ai`.
 
 ### Tier 2 (`experimental: true`, `continue-on-error: true`, `-experimental` in filenames)
-- **Linux RISC-V 64 (`riscv64gc-unknown-linux-gnu`)** and **POWER LE (`powerpc64le-unknown-linux-gnu`)**: Cross-compiled on `ubuntu-24.04` using `.github/toolchains/{riscv64,powerpc64le}-linux-gnu.cmake`.
-- **Linux IBM Z (`s390x-unknown-linux-gnu`)**: **`wasm` edition only**. `vendor/ladybird/Libraries/LibJS/Rust/build.rs` and `LibGC` strictly require 64-bit little-endian (`target_endian = "little"`), so big-endian `s390x` cannot compile `LibJS`.
+- **Linux RISC-V 64 (`riscv64gc-unknown-linux-gnu`)** and **POWER LE (`powerpc64le-unknown-linux-gnu`)**: Cross-compiled on `ubuntu-24.04` using `.github/toolchains/{riscv64,powerpc64le}-linux-gnu.cmake` with `vendored-openssl`. **Known upstream limit:** `vendor/ladybird/Libraries/LibWasm/JIT/src/convention.rs` only defines register conventions for `x86_64` and `aarch64`, so `eno-wasm` (`libwasm_jit`) currently fails on `riscv64` and `ppc64le` unless Ladybird adds JIT/calling-convention support for those ISAs.
+- **Linux IBM Z (`s390x-unknown-linux-gnu`)**: Marked **`wasm` edition only** in the matrix (`LibJS` requires 64-bit little-endian), and currently hits the same upstream `libwasm_jit` `x86_64`/`aarch64` register-convention limit.
 - **Linux LoongArch64 (`loongarch64-unknown-linux-gnu`)**: Not included because `vendor/ladybird/AK/Platform.h` and `cmake/CMakeLists.txt` lack upstream LoongArch64 configuration in this Ladybird snapshot.
-- **Windows MSVC (`x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc`)**: Marked `experimental: true` until native MSVC `LibJS` + `vcpkg` + `llama.cpp` CI runs are verified end-to-end (previous Windows verification used MinGW `x86_64-pc-windows-gnu`).
-- **Windows 32-bit x86 (`i686-pc-windows-msvc`)**: **`wasm` edition only**. `vendor/ladybird/Libraries/LibGC/BlockAllocator.cpp` and `NanBoxedValue.h` enforce `static_assert(sizeof(void*) == sizeof(u64))`, preventing 32-bit `LibJS` builds.
+- **Windows MSVC (`x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc`)**: Marked `experimental: true` using `vcpkg` `*-windows-static-md` triplets (`arm64-windows-static-md`, `x64-windows-static-md`) while full JS/AI MSVC builds are validated. (`wasm` edition requires the non-JS `ladybird_rust_panic*`/`ladybird_set_rust_symbol_demangler` C ABI shims in `crates/eno-cli/src/main.rs`.)
+- **Windows 32-bit x86 (`i686-pc-windows-msvc`)**: Marked **`wasm` edition only** in the matrix (`LibGC` enforces `static_assert(sizeof(void*) == sizeof(u64))`), and currently hits the upstream `libwasm_jit` 64-bit (`x86_64`/`aarch64`) limit.
 - **`container` editions (`core-container`, `epic`)**: Restricted to Linux matrix entries because Kiri container socket orchestration targets Linux (`default_host_platform().os = "linux"`).
 
 ### Glibc Baseline Note

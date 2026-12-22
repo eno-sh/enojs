@@ -164,7 +164,7 @@ jobs:
                   "os": "macos",
                   "arch": "aarch64",
                   "triple": "aarch64-apple-darwin",
-                  "runner": "macos-15",
+                  "runner": "macos-14",
                   "experimental": False,
                   "cross": False,
                   "deb_arch": "",

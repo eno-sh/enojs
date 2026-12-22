@@ -30,6 +30,37 @@ fn compiled_features() -> Vec<&'static str> {
     f
 }
 
+/// Minimal AK panic/demangle hooks required when `libwasm_engine` is linked without C++ `AK`/`LibJS`
+/// (e.g., `wasm` edition on MSVC, where `link.exe` keeps exported/cold panic references).
+#[cfg(all(feature = "wasm", not(feature = "js")))]
+mod wasm_ak_shims {
+    use core::ffi::c_void;
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn ladybird_set_rust_symbol_demangler(_demangler: *const c_void) {}
+
+    #[unsafe(no_mangle)]
+    pub unsafe extern "C" fn ladybird_rust_panic(
+        _message: *const u8,
+        _message_length: usize,
+        _filename: *const u8,
+        _filename_length: usize,
+        _line: u32,
+        _column: u32,
+        _is_panicking: extern "C" fn() -> bool,
+    ) {
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn ladybird_rust_panic_hook_returned() {}
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn ladybird_rust_panic_may_abort() {}
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn ladybird_rust_panic_will_abort() {}
+}
+
 #[derive(Parser)]
 #[command(
     name = "eno",
