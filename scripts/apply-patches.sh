@@ -10,6 +10,11 @@ if [ ! -e "$LADYBIRD_DIR/.git" ]; then
   exit 1
 fi
 
+if [ ! -s "$PATCH_FILE" ]; then
+  echo "patches/ladybird.patch is empty; keeping upstream vendor/ladybird untouched."
+  exit 0
+fi
+
 if git -C "$LADYBIRD_DIR" -c core.autocrlf=false apply --ignore-whitespace --reverse --check "$PATCH_FILE" >/dev/null 2>&1; then
   echo "patches/ladybird.patch is already applied."
   exit 0

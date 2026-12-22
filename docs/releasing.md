@@ -32,8 +32,8 @@ Every compiled binary embeds its edition, active Cargo features, target triple, 
 - **Windows 32-bit x86 (`i686-pc-windows-msvc`)**: Marked **`wasm` edition only** in the matrix (`LibGC` enforces `static_assert(sizeof(void*) == sizeof(u64))`), and currently hits the upstream `libwasm_jit` 64-bit (`x86_64`/`aarch64`) limit.
 - **`container` editions (`core-container`, `epic`)**: Restricted to Linux matrix entries because Kiri container socket orchestration targets Linux (`default_host_platform().os = "linux"`).
 
-### Glibc Baseline Note
-Ladybird's C++23 core requires `g++ >= 14` or `clang++ >= 18`, so Linux builds run on `ubuntu-24.04` (`g++-14`) rather than older runners with GCC 11/12. Cross-toolchain sysroots live under `.github/toolchains/`.
+### Glibc & ICU Baseline Note
+Ladybird's C++23 core requires `g++ >= 14` or `clang++ >= 18` and `ICU >= 76` (`LibUnicode`), while `vendor/ladybird` itself is built unmodified from upstream (`patches/ladybird.patch` is empty). Linux builds run on `ubuntu-24.04` (`g++-14`) and compile/cache ICU 76.1 (`/opt/icu-76`), bundling `libicu*.so.76*` alongside `liblagom-*.so*` under `$STAGE/lib/` (`/usr/lib/eno/` in `.deb`/`.rpm`). Cross-toolchain sysroots live under `.github/toolchains/`.
 
 ---
 

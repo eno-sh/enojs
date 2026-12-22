@@ -90,6 +90,7 @@ fn main() {
     let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     if target_os == "linux" {
         println!("cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN");
+        println!("cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN/lib");
         println!("cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN/deps");
         println!("cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN/../lib/eno");
         if has_js {
@@ -107,6 +108,7 @@ fn main() {
         }
     } else if target_os == "macos" {
         println!("cargo:rustc-link-arg=-Wl,-rpath,@executable_path");
+        println!("cargo:rustc-link-arg=-Wl,-rpath,@executable_path/lib");
         println!("cargo:rustc-link-arg=-Wl,-rpath,@executable_path/deps");
         println!("cargo:rustc-link-arg=-Wl,-rpath,@executable_path/../lib/eno");
         if has_js {

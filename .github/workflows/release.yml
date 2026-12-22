@@ -317,6 +317,30 @@ jobs:
             esac
           fi
 
+      - name: Cache ICU 76 for LibJS (Linux)
+        if: ${{ matrix.os == 'linux' && matrix.edition != 'wasm' && !matrix.cross }}
+        id: cache-icu
+        uses: actions/cache@v4
+        with:
+          path: /opt/icu-76
+          key: icu-76.1-${{ matrix.triple }}-v1
+
+      - name: Build ICU 76.1 for LibJS (Linux)
+        if: ${{ matrix.os == 'linux' && matrix.edition != 'wasm' && !matrix.cross && steps.cache-icu.outputs.cache-hit != 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/unicode-org/icu/releases/download/release-76-1/icu4c-76_1-src.tgz -o /tmp/icu4c.tgz
+          rm -rf /tmp/icu-src && mkdir -p /tmp/icu-src
+          tar -xzf /tmp/icu4c.tgz -C /tmp/icu-src
+          cd /tmp/icu-src/icu/source
+          sudo mkdir -p /opt/icu-76
+          sudo chown -R "$(id -u):$(id -g)" /opt/icu-76
+          CC=gcc-14 CXX=g++-14 ./configure --prefix=/opt/icu-76 --disable-samples --disable-tests
+          make -j"$(nproc)"
+          make install
+          rm -rf /tmp/icu4c.tgz /tmp/icu-src
+
       - name: Install nFPM (Linux packaging)
         if: ${{ matrix.os == 'linux' }}
         shell: bash
@@ -372,6 +396,10 @@ jobs:
           if [[ "${{ matrix.cross }}" != "true" ]]; then
             export CC="${CC:-gcc-14}"
             export CXX="${CXX:-g++-14}"
+            if [[ "${{ matrix.edition }}" != "wasm" && -d /opt/icu-76 ]]; then
+              export ENO_LIBJS_CMAKE_ARGS="-DICU_ROOT=/opt/icu-76 -DCMAKE_PREFIX_PATH=/opt/icu-76"
+              export LD_LIBRARY_PATH="/opt/icu-76/lib:${LD_LIBRARY_PATH:-}"
+            fi
           fi
           export CC_x86_64_unknown_linux_gnu="${CC_x86_64_unknown_linux_gnu:-gcc-14}"
           export CXX_x86_64_unknown_linux_gnu="${CXX_x86_64_unknown_linux_gnu:-g++-14}"
@@ -422,7 +450,9 @@ jobs:
           OPENSSL_PREFIX="$(brew --prefix openssl@3 || echo "$BREW_PREFIX/opt/openssl@3")"
           export PKG_CONFIG_PATH="$OPENSSL_PREFIX/lib/pkgconfig:$BREW_PREFIX/opt/icu4c/lib/pkgconfig:$BREW_PREFIX/opt/sqlite/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
           export OPENSSL_DIR="$OPENSSL_PREFIX"
-          if [[ "${{ matrix.arch }}" == "aarch64" ]]; then
+          if [[ "${{ matrix.edition }}" == "wasm" ]]; then
+            export ENO_LIBJS_CMAKE_ARGS=""
+          elif [[ "${{ matrix.arch }}" == "aarch64" ]]; then
             export ENO_LIBJS_CMAKE_ARGS="-DCMAKE_OSX_ARCHITECTURES=arm64 -DICU_ROOT=$BREW_PREFIX/opt/icu4c"
           else
             export ENO_LIBJS_CMAKE_ARGS="-DCMAKE_OSX_ARCHITECTURES=x86_64 -DICU_ROOT=$BREW_PREFIX/opt/icu4c"
@@ -455,6 +485,9 @@ jobs:
           BIN_PATH="target/${{ matrix.triple }}/release/eno"
           if [[ "${{ matrix.os }}" == "windows" ]]; then
             BIN_PATH="${BIN_PATH}.exe"
+          fi
+          if [[ "${{ matrix.os }}" == "linux" && -d /opt/icu-76/lib ]]; then
+            export LD_LIBRARY_PATH="/opt/icu-76/lib:${LD_LIBRARY_PATH:-}"
           fi
           chmod +x "$BIN_PATH" || true
           VER_OUT="$("$BIN_PATH" --version)"
@@ -514,6 +547,11 @@ jobs:
           for f in "$REL_DIR"/*.so* "$REL_DIR"/*.dylib; do
             cp -a "$f" "$STAGE/lib/"
           done
+          if [[ "${{ matrix.os }}" == "linux" && "${{ matrix.edition }}" != "wasm" && -d /opt/icu-76/lib ]]; then
+            for f in /opt/icu-76/lib/libicu*.so*; do
+              cp -a "$f" "$STAGE/lib/"
+            done
+          fi
           if [ -d "$REL_DIR/ggml-backends" ]; then
             cp -a "$REL_DIR/ggml-backends" "$STAGE/ggml-backends"
           fi

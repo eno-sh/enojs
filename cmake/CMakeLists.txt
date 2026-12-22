@@ -23,6 +23,13 @@ endif()
 list(APPEND CMAKE_MODULE_PATH "${LADYBIRD_SOURCE_DIR}/Meta/CMake")
 include(use_linker)
 
+if (APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET 14.4)
+endif()
+if (APPLE AND NOT CMAKE_OSX_SYSROOT)
+    set(CMAKE_OSX_SYSROOT macosx)
+endif()
+
 # Bypass rustup's `rust-toolchain.toml` version pin when invoked inside vendor/ladybird by
 # resolving the active rustc/cargo toolchain binaries directly if not already provided.
 if (NOT RUST_RUSTC OR NOT RUST_CARGO)
