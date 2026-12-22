@@ -36,6 +36,7 @@ ai-rocm = ["eno-core?/ai-rocm"]
 ai-metal = ["eno-core?/ai-metal"]
 ai-rpc = ["eno-core?/ai-rpc"]
 ai-diffusion = ["eno-core?/ai-diffusion"]
+vendored-openssl = ["dep:openssl", "openssl/vendored"]
 full = ["js", "wasm", "node-std", "eno-std", "vm", "container", "llm", "ai"]
 
 [dependencies]
@@ -50,6 +51,7 @@ eno-wasm = { workspace = true, optional = true }
 eno-js = { workspace = true, optional = true }
 flate2.workspace = true
 hex.workspace = true
+openssl = { workspace = true, optional = true }
 owo-colors.workspace = true
 rustyline = { workspace = true, optional = true }
 serde.workspace = true

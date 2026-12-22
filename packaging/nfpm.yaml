@@ -8,7 +8,7 @@ section: "devel"
 priority: "optional"
 maintainer: "Eno Contributors <maintainers@enojs.dev>"
 description: "Eno (${ENO_EDITION} edition) — JavaScript, TypeScript, WebAssembly, AI & Container runtime"
-homepage: "https://github.com/eno-sh/eno"
+homepage: "https://github.com/eno-sh/enojs"
 license: "BSD-2-Clause"
 
 provides:

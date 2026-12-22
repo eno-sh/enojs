@@ -10,11 +10,11 @@ if [ ! -e "$LADYBIRD_DIR/.git" ]; then
   exit 1
 fi
 
-if git -C "$LADYBIRD_DIR" apply --reverse --check "$PATCH_FILE" >/dev/null 2>&1; then
+if git -C "$LADYBIRD_DIR" -c core.autocrlf=false apply --ignore-whitespace --reverse --check "$PATCH_FILE" >/dev/null 2>&1; then
   echo "patches/ladybird.patch is already applied."
   exit 0
 fi
 
-git -C "$LADYBIRD_DIR" apply --check "$PATCH_FILE"
-git -C "$LADYBIRD_DIR" apply "$PATCH_FILE"
+git -C "$LADYBIRD_DIR" -c core.autocrlf=false apply --ignore-whitespace --check "$PATCH_FILE"
+git -C "$LADYBIRD_DIR" -c core.autocrlf=false apply --ignore-whitespace "$PATCH_FILE"
 echo "Applied patches/ladybird.patch to vendor/ladybird."

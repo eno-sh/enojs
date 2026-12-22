@@ -3,7 +3,7 @@ param(
     [ValidateSet("core", "wasm", "core-ai", "core-container", "epic")]
     [string]$Edition = "core",
     [string]$Version = "latest",
-    [string]$Repo = $(if ($env:ENO_REPO) { $env:ENO_REPO } else { "eno-sh/eno" }),
+    [string]$Repo = $(if ($env:ENO_REPO) { $env:ENO_REPO } else { "eno-sh/enojs" }),
     [string]$InstallDir = $(if ($env:ENO_INSTALL) { Join-Path $env:ENO_INSTALL "bin" } else { Join-Path $env:USERPROFILE ".eno\bin" })
 )
 
