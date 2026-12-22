@@ -72,7 +72,7 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
       - id: matrix
-        shell: python3
+        shell: python3 {0}
         env:
           INPUT_EDITIONS: ${{ inputs.editions || 'all' }}
           INPUT_PLATFORMS: ${{ inputs.platforms || 'all' }}
@@ -540,7 +540,7 @@ jobs:
 
   release:
     needs: [prepare, build]
-    if: ${{ always() && needs.prepare.outputs.matrix != '{"include":[]}' }}
+    if: ${{ always() && needs.prepare.result == 'success' && needs.prepare.outputs.matrix != '{"include":[]}' && needs.build.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
@@ -553,7 +553,7 @@ jobs:
           merge-multiple: true
 
       - name: Generate SHA256SUMS.txt, manifest.json & release notes
-        shell: python3
+        shell: python3 {0}
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
           TAG: ${{ needs.prepare.outputs.tag }}
