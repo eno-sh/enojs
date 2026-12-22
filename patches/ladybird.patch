@@ -61,7 +61,7 @@ index 419aefa07..b5b30f720 100644
  
      UBool haveDefaultCentury() const override { return m_base_calendar->haveDefaultCentury(); }
 diff --git a/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.cpp b/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.cpp
-index e5dc97a06..2def8069a 100644
+index e5dc97a06..f0a8085a6 100644
 --- a/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.cpp
 +++ b/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.cpp
 @@ -77,6 +77,7 @@ void ChineseDangiCalendar::handleComputeFields(int32_t, UErrorCode& status)
@@ -72,7 +72,7 @@ index e5dc97a06..2def8069a 100644
  int64_t ChineseDangiCalendar::handleComputeMonthStart(int32_t extended_year, int32_t month, UBool use_month, UErrorCode& status) const
  {
      if (icu_failure(status))
-@@ -117,6 +118,37 @@ int32_t ChineseDangiCalendar::handleGetExtendedYear(UErrorCode& status)
+@@ -117,12 +118,44 @@ int32_t ChineseDangiCalendar::handleGetExtendedYear(UErrorCode& status)
      status = U_UNSUPPORTED_ERROR;
      return 0;
  }
@@ -110,11 +110,59 @@ index e5dc97a06..2def8069a 100644
  
  int32_t ChineseDangiCalendar::handleGetLimit(UCalendarDateFields field, ELimitType limit_type) const
  {
+     return calendar_accessor(*m_base_calendar).handleGetLimit(field, limit_type);
+ }
+ 
++#if U_ICU_VERSION_MAJOR_NUM >= 75
+ int32_t ChineseDangiCalendar::internalGetMonth(int32_t default_value, UErrorCode& status) const
+ {
+     if (icu_failure(status))
+@@ -165,6 +198,40 @@ int32_t ChineseDangiCalendar::internalGetMonth(UErrorCode& status) const
+ 
+     return month;
+ }
++#else
++int32_t ChineseDangiCalendar::internalGetMonth(int32_t default_value) const
++{
++    if (resolveFields(kMonthPrecedence) == UCAL_MONTH)
++        return internalGet(UCAL_MONTH, default_value);
++    return internalGetMonth();
++}
++
++int32_t ChineseDangiCalendar::internalGetMonth() const
++{
++    if (resolveFields(kMonthPrecedence) == UCAL_MONTH)
++        return internalGet(UCAL_MONTH);
++
++    auto extended_year = internalGet(UCAL_EXTENDED_YEAR);
++    auto ordinal_month = internalGet(UCAL_ORDINAL_MONTH);
++
++    auto iso_date = calendar_date_to_iso_date(m_calendar_type, extended_year, static_cast<u8>(ordinal_month + 1), 1);
++    if (!iso_date.has_value())
++        return 0;
++
++    auto calendar_date = iso_date_to_calendar_date(m_calendar_type, *iso_date);
++    auto month_code = parse_month_code(calendar_date.month_code);
++    if (!month_code.has_value())
++        return 0;
++
++    auto month = month_code->month_number - 1;
++
++    auto* self = const_cast<ChineseDangiCalendar*>(this);
++    self->internalSet(UCAL_IS_LEAP_MONTH, month_code->is_leap_month);
++    self->internalSet(UCAL_MONTH, month);
++
++    return month;
++}
++#endif
+ 
+ bool ChineseDangiCalendar::inTemporalLeapYear(UErrorCode& status) const
+ {
 diff --git a/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.h b/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.h
-index 1c94e9d58..7f428bd4f 100644
+index 1c94e9d58..f8504fe7b 100644
 --- a/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.h
 +++ b/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.h
-@@ -31,8 +31,13 @@ private:
+@@ -31,12 +31,22 @@ private:
      ChineseDangiCalendar(ChineseDangiCalendar const&);
  
      void handleComputeFields(int32_t julian_day, UErrorCode&) override;
@@ -127,7 +175,16 @@ index 1c94e9d58..7f428bd4f 100644
 +#endif
      int32_t handleGetLimit(UCalendarDateFields field, ELimitType limit_type) const override;
  
++#if U_ICU_VERSION_MAJOR_NUM >= 75
      int32_t internalGetMonth(int32_t default_value, UErrorCode&) const override;
+     int32_t internalGetMonth(UErrorCode&) const override;
++#else
++    int32_t internalGetMonth(int32_t default_value) const override;
++    int32_t internalGetMonth() const override;
++#endif
+ 
+     bool inTemporalLeapYear(UErrorCode& status) const override;
+ 
 diff --git a/Libraries/LibWasm/Engine/src/runtime/memory.rs b/Libraries/LibWasm/Engine/src/runtime/memory.rs
 index f9a64639c..c5f99e0a1 100644
 --- a/Libraries/LibWasm/Engine/src/runtime/memory.rs
