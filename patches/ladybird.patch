@@ -1,3 +1,133 @@
+diff --git a/Libraries/LibUnicode/Calendars/AdjustedEraCalendar.cpp b/Libraries/LibUnicode/Calendars/AdjustedEraCalendar.cpp
+index 66d63fff7..a8e97d3ff 100644
+--- a/Libraries/LibUnicode/Calendars/AdjustedEraCalendar.cpp
++++ b/Libraries/LibUnicode/Calendars/AdjustedEraCalendar.cpp
+@@ -79,10 +79,16 @@ void AdjustedEraCalendar::handleComputeFields(int32_t julian_day, UErrorCode& st
+     internalSet(UCAL_DAY_OF_YEAR, day_of_year);
+ }
+ 
++#if U_ICU_VERSION_MAJOR_NUM >= 75
+ int64_t AdjustedEraCalendar::handleComputeMonthStart(int32_t extended_year, int32_t month, UBool use_month, UErrorCode& status) const
+ {
+     if (icu_failure(status))
+         return 0;
++#else
++int32_t AdjustedEraCalendar::handleComputeMonthStart(int32_t extended_year, int32_t month, UBool use_month) const
++{
++    UErrorCode status = U_ZERO_ERROR;
++#endif
+ 
+     auto& base_calendar = const_cast<icu::Calendar&>(*m_base_calendar);
+     base_calendar.clear();
+@@ -96,13 +102,22 @@ int64_t AdjustedEraCalendar::handleComputeMonthStart(int32_t extended_year, int3
+         return 0;
+ 
+     // handleComputeMonthStart must return the Julian day of the day BEFORE month start.
++#if U_ICU_VERSION_MAJOR_NUM >= 75
+     return EPOCH_START_AS_JULIAN_DAY + static_cast<int64_t>(time / U_MILLIS_PER_DAY) - 1;
++#else
++    return static_cast<int32_t>(EPOCH_START_AS_JULIAN_DAY + static_cast<int64_t>(time / U_MILLIS_PER_DAY) - 1);
++#endif
+ }
+ 
++#if U_ICU_VERSION_MAJOR_NUM >= 75
+ int32_t AdjustedEraCalendar::handleGetExtendedYear(UErrorCode& status)
+ {
+     if (icu_failure(status))
+         return 0;
++#else
++int32_t AdjustedEraCalendar::handleGetExtendedYear()
++{
++#endif
+ 
+     if (newerField(UCAL_EXTENDED_YEAR, UCAL_YEAR) == UCAL_EXTENDED_YEAR)
+         return internalGet(UCAL_EXTENDED_YEAR, 1);
+diff --git a/Libraries/LibUnicode/Calendars/AdjustedEraCalendar.h b/Libraries/LibUnicode/Calendars/AdjustedEraCalendar.h
+index 419aefa07..b5b30f720 100644
+--- a/Libraries/LibUnicode/Calendars/AdjustedEraCalendar.h
++++ b/Libraries/LibUnicode/Calendars/AdjustedEraCalendar.h
+@@ -45,8 +45,13 @@ private:
+     AdjustedEraCalendar(AdjustedEraCalendar const&);
+ 
+     void handleComputeFields(int32_t julian_day, UErrorCode&) override;
++#if U_ICU_VERSION_MAJOR_NUM >= 75
+     int64_t handleComputeMonthStart(int32_t extended_year, int32_t month, UBool use_month, UErrorCode&) const override;
+     int32_t handleGetExtendedYear(UErrorCode&) override;
++#else
++    int32_t handleComputeMonthStart(int32_t extended_year, int32_t month, UBool use_month) const override;
++    int32_t handleGetExtendedYear() override;
++#endif
+     int32_t handleGetLimit(UCalendarDateFields field, ELimitType limit_type) const override;
+ 
+     UBool haveDefaultCentury() const override { return m_base_calendar->haveDefaultCentury(); }
+diff --git a/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.cpp b/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.cpp
+index e5dc97a06..2def8069a 100644
+--- a/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.cpp
++++ b/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.cpp
+@@ -77,6 +77,7 @@ void ChineseDangiCalendar::handleComputeFields(int32_t, UErrorCode& status)
+     internalSet(UCAL_DAY_OF_YEAR, calendar_date.day_of_year);
+ }
+ 
++#if U_ICU_VERSION_MAJOR_NUM >= 75
+ int64_t ChineseDangiCalendar::handleComputeMonthStart(int32_t extended_year, int32_t month, UBool use_month, UErrorCode& status) const
+ {
+     if (icu_failure(status))
+@@ -117,6 +118,37 @@ int32_t ChineseDangiCalendar::handleGetExtendedYear(UErrorCode& status)
+     status = U_UNSUPPORTED_ERROR;
+     return 0;
+ }
++#else
++int32_t ChineseDangiCalendar::handleComputeMonthStart(int32_t extended_year, int32_t month, UBool use_month) const
++{
++    if (month < 0 || month > (use_month ? 11 : 12))
++        return 0;
++
++    Optional<ISODate> iso_date;
++
++    if (use_month) {
++        bool is_leap_month = internalGet(UCAL_IS_LEAP_MONTH) != 0;
++        auto month_code = create_month_code(month + 1, is_leap_month);
++        iso_date = calendar_year_and_month_code_to_iso_date(m_calendar_type, extended_year, month_code, 1);
++    } else {
++        iso_date = calendar_date_to_iso_date(m_calendar_type, extended_year, static_cast<u8>(month + 1), 1);
++    }
++
++    if (!iso_date.has_value())
++        return 0;
++
++    // handleComputeMonthStart must return the Julian day of the day BEFORE month start.
++    return static_cast<int32_t>(EPOCH_START_AS_JULIAN_DAY + days_since_epoch(iso_date->year, iso_date->month, iso_date->day) - 1);
++}
++
++int32_t ChineseDangiCalendar::handleGetExtendedYear()
++{
++    if (newerField(UCAL_EXTENDED_YEAR, UCAL_YEAR) == UCAL_EXTENDED_YEAR)
++        return internalGet(UCAL_EXTENDED_YEAR, 1);
++
++    return 0;
++}
++#endif
+ 
+ int32_t ChineseDangiCalendar::handleGetLimit(UCalendarDateFields field, ELimitType limit_type) const
+ {
+diff --git a/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.h b/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.h
+index 1c94e9d58..7f428bd4f 100644
+--- a/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.h
++++ b/Libraries/LibUnicode/Calendars/ChineseDangiCalendar.h
+@@ -31,8 +31,13 @@ private:
+     ChineseDangiCalendar(ChineseDangiCalendar const&);
+ 
+     void handleComputeFields(int32_t julian_day, UErrorCode&) override;
++#if U_ICU_VERSION_MAJOR_NUM >= 75
+     int64_t handleComputeMonthStart(int32_t extended_year, int32_t month, UBool use_month, UErrorCode&) const override;
+     int32_t handleGetExtendedYear(UErrorCode&) override;
++#else
++    int32_t handleComputeMonthStart(int32_t extended_year, int32_t month, UBool use_month) const override;
++    int32_t handleGetExtendedYear() override;
++#endif
+     int32_t handleGetLimit(UCalendarDateFields field, ELimitType limit_type) const override;
+ 
+     int32_t internalGetMonth(int32_t default_value, UErrorCode&) const override;
 diff --git a/Libraries/LibWasm/Engine/src/runtime/memory.rs b/Libraries/LibWasm/Engine/src/runtime/memory.rs
 index f9a64639c..c5f99e0a1 100644
 --- a/Libraries/LibWasm/Engine/src/runtime/memory.rs
