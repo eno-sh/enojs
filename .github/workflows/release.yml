@@ -164,7 +164,7 @@ jobs:
                   "os": "macos",
                   "arch": "aarch64",
                   "triple": "aarch64-apple-darwin",
-                  "runner": "macos-14",
+                  "runner": "macos-15",
                   "experimental": False,
                   "cross": False,
                   "deb_arch": "",
@@ -369,6 +369,10 @@ jobs:
         if: ${{ matrix.os == 'linux' }}
         shell: bash
         run: |
+          if [[ "${{ matrix.cross }}" != "true" ]]; then
+            export CC="${CC:-gcc-14}"
+            export CXX="${CXX:-g++-14}"
+          fi
           export CC_x86_64_unknown_linux_gnu="${CC_x86_64_unknown_linux_gnu:-gcc-14}"
           export CXX_x86_64_unknown_linux_gnu="${CXX_x86_64_unknown_linux_gnu:-g++-14}"
           export CC_aarch64_unknown_linux_gnu="${CC_aarch64_unknown_linux_gnu:-gcc-14}"
@@ -471,9 +475,10 @@ jobs:
             0x07,0x0a,0x01,0x06,*b"_start",0x00,0x01,
             0x0a,0x08,0x01,0x06,0x00,0x41,0x00,0x10,0x00,0x0b,
           ])
-          open("/tmp/eno-smoke.wasm", "wb").write(wasm)
+          open("eno-smoke.wasm", "wb").write(wasm)
           PY
-            "$BIN_PATH" /tmp/eno-smoke.wasm
+            "$BIN_PATH" eno-smoke.wasm
+            rm -f eno-smoke.wasm
           else
             OUT="$("$BIN_PATH" -e "console.log(1 + 1)")"
             echo "JS smoke output: $OUT"

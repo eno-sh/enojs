@@ -313,8 +313,8 @@ fn print_version_banner(color_mode: ColorMode, json_output: bool) {
             "profile": profile,
             "git_sha": git_sha,
             "engines": {
-                "libjs": if cfg!(feature = "js") { serde_json::json!("Ladybird 96c6d3cfd") } else { serde_json::Value::Null },
-                "libwasm": if cfg!(feature = "wasm") { serde_json::json!("Ladybird 96c6d3cfd") } else { serde_json::Value::Null },
+                "libjs": if cfg!(feature = "js") { serde_json::json!("Ladybird 22a6f633b") } else { serde_json::Value::Null },
+                "libwasm": if cfg!(feature = "wasm") { serde_json::json!("Ladybird 22a6f633b") } else { serde_json::Value::Null },
                 "typescript": if cfg!(feature = "js") { serde_json::json!("0.53.3 (deno_ast / SWC)") } else { serde_json::Value::Null },
             }
         });
@@ -329,14 +329,14 @@ fn print_version_banner(color_mode: ColorMode, json_output: bool) {
         println!(
             "{} {}",
             style_with("libjs", Style::new().cyan().bold(), colors),
-            "Ladybird 96c6d3cfd"
+            "Ladybird 22a6f633b"
         );
     }
     if cfg!(feature = "wasm") {
         println!(
             "{} {}",
             style_with("libwasm", Style::new().cyan().bold(), colors),
-            "Ladybird 96c6d3cfd"
+            "Ladybird 22a6f633b"
         );
     }
     if cfg!(feature = "js") {

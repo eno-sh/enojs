@@ -41,6 +41,7 @@ endif()
 
 # Configure Ladybird options for pure LibJS (no browser UI / graphics / media / fuzzers / tests).
 set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)
+set(LADYBIRD_BASELINE_CPU_TARGET ON CACHE BOOL "" FORCE)
 set(ENABLE_GUI_TARGETS OFF CACHE BOOL "" FORCE)
 set(ENABLE_CLANG_PLUGINS OFF CACHE BOOL "" FORCE)
 set(ENABLE_VAAPI OFF CACHE BOOL "" FORCE)
