@@ -30,7 +30,7 @@ section: "devel"
 priority: "optional"
 maintainer: "Eno Contributors <maintainers@enojs.dev>"
 description: "Eno (${EDITION} edition) — JavaScript, TypeScript, WebAssembly, AI & Container runtime"
-homepage: "https://github.com/enojs/eno"
+homepage: "https://github.com/eno-sh/eno"
 license: "BSD-2-Clause"
 
 provides:

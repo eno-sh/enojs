@@ -21,7 +21,7 @@ version = "0.1.0"
 edition = "2024"
 license = "BSD-2-Clause"
 authors = ["Eno Contributors"]
-repository = "https://github.com/enojs/eno"
+repository = "https://github.com/eno-sh/eno"
 
 # Compile-time feature flags across `eno-cli`, `eno-core`, and `eno-ext`:
 #   - `node-std`  (default): Phase 1 Node.js standard library (`node:*` modules & globals)

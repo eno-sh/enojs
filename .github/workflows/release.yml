@@ -334,8 +334,12 @@ jobs:
         shell: pwsh
         run: |
           choco install -y ninja
+          $triplet = if ("${{ matrix.arch }}" -eq "aarch64") { "arm64-windows" } else { "x64-windows" }
           if ("${{ matrix.edition }}" -ne "wasm") {
-            vcpkg install icu:x64-windows-static openssl:x64-windows sqlite3:x64-windows zlib:x64-windows zstd:x64-windows
+            vcpkg install "icu:${triplet}" "openssl:${triplet}" "sqlite3:${triplet}" "zlib:${triplet}" "zstd:${triplet}"
+            if ($env:VCPKG_INSTALLATION_ROOT) {
+              "$($env:VCPKG_INSTALLATION_ROOT)\installed\$triplet\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+            }
           }
 
       - name: Build eno binary (Linux)
@@ -400,10 +404,11 @@ jobs:
         shell: pwsh
         run: |
           if ("${{ matrix.edition }}" -ne "wasm") {
+            $triplet = if ("${{ matrix.arch }}" -eq "aarch64") { "arm64-windows" } else { "x64-windows" }
             $vcpkgRoot = $env:VCPKG_INSTALLATION_ROOT
             if ($vcpkgRoot) {
-              $env:ENO_LIBJS_CMAKE_ARGS = "-DCMAKE_TOOLCHAIN_FILE=$vcpkgRoot/scripts/buildsystems/vcpkg.cmake"
-              $env:OPENSSL_DIR = "$vcpkgRoot/installed/x64-windows"
+              $env:ENO_LIBJS_CMAKE_ARGS = "-DCMAKE_TOOLCHAIN_FILE=$vcpkgRoot/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=$triplet"
+              $env:OPENSSL_DIR = "$vcpkgRoot/installed/$triplet"
             }
           }
           cargo build --release --target "${{ matrix.triple }}" -p eno-cli ${{ matrix.cargo_flags }}
@@ -428,7 +433,7 @@ jobs:
           wasm = bytes([
             0x00,0x61,0x73,0x6d,0x01,0x00,0x00,0x00,
             0x01,0x08,0x02,0x60,0x01,0x7f,0x00,0x60,0x00,0x00,
-            0x02,0x23,0x01,0x16,
+            0x02,0x24,0x01,0x16,
             *b"wasi_snapshot_preview1",
             0x09,*b"proc_exit",0x00,0x00,
             0x03,0x02,0x01,0x01,
@@ -515,6 +520,10 @@ jobs:
           Copy-Item "$relDir/eno.exe" "dist-stage/eno.exe"
           if (Test-Path LICENSE) { Copy-Item LICENSE "dist-stage/LICENSE" } else { Copy-Item README.md "dist-stage/LICENSE" }
           Get-ChildItem "$relDir/*.dll" -ErrorAction SilentlyContinue | Copy-Item -Destination "dist-stage/"
+          if ("$edition" -ne "wasm" -and $env:VCPKG_INSTALLATION_ROOT) {
+            $triplet = if ("$arch" -eq "aarch64") { "arm64-windows" } else { "x64-windows" }
+            Get-ChildItem "$($env:VCPKG_INSTALLATION_ROOT)\installed\$triplet\bin\*.dll" -ErrorAction SilentlyContinue | Copy-Item -Destination "dist-stage/"
+          }
           if (Test-Path "$relDir/ggml-backends") {
             Copy-Item -Recurse "$relDir/ggml-backends" "dist-stage/ggml-backends"
           }

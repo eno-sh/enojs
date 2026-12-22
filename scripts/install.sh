@@ -3,7 +3,7 @@ set -euo pipefail
 
 EDITION="core"
 VERSION="latest"
-REPO="${ENO_REPO:-enojs/eno}"
+REPO="${ENO_REPO:-eno-sh/eno}"
 INSTALL_ROOT="${ENO_INSTALL:-$HOME/.eno}"
 
 usage() {
