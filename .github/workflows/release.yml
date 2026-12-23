@@ -478,7 +478,25 @@ jobs:
             BIN_PATH="${BIN_PATH}.exe"
           fi
           if [[ "${{ matrix.os }}" == "linux" ]]; then
-            export LD_LIBRARY_PATH="/opt/icu-76/lib:${PWD}/target/${{ matrix.triple }}/release:${PWD}/target/${{ matrix.triple }}/release/deps:${PWD}/target/${{ matrix.triple }}/release/build:${PWD}/target/${{ matrix.triple }}/release/build/deps:${PWD}/target/libjs-build/lib:${LD_LIBRARY_PATH:-}"
+            LLAMA_LIBS=""
+            shopt -s nullglob
+            for d in "${PWD}/target/${{ matrix.triple }}/release/build/llama-cpp-sys-2"/*/out/lib "${PWD}/target/${{ matrix.triple }}/release/build/llama-cpp-sys-2"/*/out/lib64; do
+              if [[ -d "$d" ]]; then
+                LLAMA_LIBS="${LLAMA_LIBS:+$LLAMA_LIBS:}$d"
+              fi
+            done
+            shopt -u nullglob
+            export LD_LIBRARY_PATH="/opt/icu-76/lib:${LLAMA_LIBS:+$LLAMA_LIBS:}${PWD}/target/${{ matrix.triple }}/release:${PWD}/target/${{ matrix.triple }}/release/deps:${PWD}/target/${{ matrix.triple }}/release/build:${PWD}/target/${{ matrix.triple }}/release/build/deps:${PWD}/target/libjs-build/lib:${LD_LIBRARY_PATH:-}"
+          elif [[ "${{ matrix.os }}" == "macos" ]]; then
+            LLAMA_LIBS=""
+            shopt -s nullglob
+            for d in "${PWD}/target/${{ matrix.triple }}/release/build/llama-cpp-sys-2"/*/out/lib; do
+              if [[ -d "$d" ]]; then
+                LLAMA_LIBS="${LLAMA_LIBS:+$LLAMA_LIBS:}$d"
+              fi
+            done
+            shopt -u nullglob
+            export DYLD_FALLBACK_LIBRARY_PATH="${LLAMA_LIBS:+$LLAMA_LIBS:}${PWD}/target/${{ matrix.triple }}/release:${PWD}/target/${{ matrix.triple }}/release/deps:${PWD}/target/${{ matrix.triple }}/release/build:${PWD}/target/${{ matrix.triple }}/release/build/deps:${PWD}/target/libjs-build/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}"
           fi
           chmod +x "$BIN_PATH" || true
           VER_OUT="$("$BIN_PATH" --version)"
@@ -535,7 +553,7 @@ jobs:
 
           # Collect companion shared libraries & ggml backends (empty for pure wasm edition)
           shopt -s nullglob
-          for f in "$REL_DIR"/*.so* "$REL_DIR"/*.dylib "$REL_DIR"/deps/*.so* "$REL_DIR"/deps/*.dylib "$REL_DIR"/build/*.so* "$REL_DIR"/build/*.dylib "$REL_DIR"/build/deps/*.so* "$REL_DIR"/build/deps/*.dylib target/libjs-build/lib/*.so* target/libjs-build/lib/*.dylib; do
+          for f in "$REL_DIR"/*.so* "$REL_DIR"/*.dylib "$REL_DIR"/deps/*.so* "$REL_DIR"/deps/*.dylib "$REL_DIR"/build/*.so* "$REL_DIR"/build/*.dylib "$REL_DIR"/build/deps/*.so* "$REL_DIR"/build/deps/*.dylib "$REL_DIR"/build/llama-cpp-sys-2/*/out/lib/*.so* "$REL_DIR"/build/llama-cpp-sys-2/*/out/lib64/*.so* "$REL_DIR"/build/llama-cpp-sys-2/*/out/lib/*.dylib target/libjs-build/lib/*.so* target/libjs-build/lib/*.dylib; do
             cp -a "$f" "$STAGE/lib/"
           done
           if [[ "${{ matrix.os }}" == "linux" && "${{ matrix.edition }}" != "wasm" && -d /opt/icu-76/lib ]]; then

@@ -417,7 +417,7 @@ inline JS::PropertyKey key_from_raw(char const* ptr, size_t len)
     return JS::PropertyKey { AK::Utf16FlyString::from_utf8(AK::StringView { ptr ? ptr : "", len }) };
 }
 
-inline void write_eno_string(AK::ByteString const& bytes, EnoString* out)
+[[maybe_unused]] inline void write_eno_string(AK::ByteString const& bytes, EnoString* out)
 {
     if (!out)
         return;
