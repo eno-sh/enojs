@@ -11,6 +11,9 @@ case "$platform" in
   Linux-aarch64|Linux-arm64)
     variant=go-linux-aarch64
     digest=eecdba30a62e90e59bb58d61ba8e98ff5003a3e7389e8de842a08828829a2bd2 ;;
+  Darwin-x86_64)
+    variant=go-macos-x86_64
+    digest=390a9a040655e83e021ca2d73185c0def55511f61f30f77a8d8624909991ba9f ;;
   Darwin-arm64)
     variant=epic-macos-aarch64
     digest=3ad053afddba509d39d3231825b847da0a7e3ae08965e8088cc14d02a94467e3 ;;
