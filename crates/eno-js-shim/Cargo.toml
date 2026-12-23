@@ -18,5 +18,6 @@ thread-sanitizer = ["libjs_rust/thread-sanitizer"]
 [dependencies]
 ak = { path = "../../vendor/ladybird/AK/Rust" }
 libc = "0.2"
+libgc_api = { path = "../../vendor/ladybird/Libraries/LibGC/RustAPI" }
 libjs_rust = { path = "../../vendor/ladybird/Libraries/LibJS/Rust", default-features = false }
 rustc-demangle = "0.1"

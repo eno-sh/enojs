@@ -19,44 +19,32 @@
 #include <LibGC/CellAllocator.h>
 #include <LibGC/Function.h>
 #include <LibGC/Heap.h>
-#include <LibGC/PrimitiveStorage.h>
 #include <LibGC/Root.h>
 #include <LibGC/Weak.h>
+#include <LibGC/WeakInlines.h>
 #include <LibJS/CyclicModule.h>
 #include <LibJS/EmbeddingABIConversions.h>
+#include <LibJS/Heap/EngineCell.h>
+#include <LibJS/HostObjectABI.h>
 #include <LibJS/Module.h>
 #include <LibJS/ParserError.h>
-#include <LibJS/Runtime/AbstractOperations.h>
 #include <LibJS/Runtime/Array.h>
 #include <LibJS/Runtime/ArrayBuffer.h>
-#include <LibJS/Runtime/BigInt.h>
 #include <LibJS/Runtime/Completion.h>
-#include <LibJS/Runtime/DataView.h>
-#include <LibJS/Runtime/Date.h>
 #include <LibJS/Runtime/Error.h>
-#include <LibJS/Runtime/ErrorData.h>
 #include <LibJS/Runtime/ExecutionContext.h>
 #include <LibJS/Runtime/FunctionObject.h>
 #include <LibJS/Runtime/GlobalObject.h>
-#include <LibJS/Runtime/HostFunction.h>
-#include <LibJS/Runtime/Intrinsics.h>
-#include <LibJS/Runtime/JSONObject.h>
 #include <LibJS/Runtime/JobCallback.h>
 #include <LibJS/Runtime/Object.h>
-#include <LibJS/Runtime/PrimitiveString.h>
 #include <LibJS/Runtime/Promise.h>
-#include <LibJS/Runtime/PromiseCapability.h>
-#include <LibJS/Runtime/PromiseConstructor.h>
 #include <LibJS/Runtime/PromiseJob.h>
 #include <LibJS/Runtime/PropertyAttributes.h>
-#include <LibJS/Runtime/PropertyDescriptor.h>
 #include <LibJS/Runtime/PropertyKey.h>
 #include <LibJS/Runtime/Realm.h>
-#include <LibJS/Runtime/Symbol.h>
 #include <LibJS/Runtime/TypedArray.h>
 #include <LibJS/Runtime/VM.h>
 #include <LibJS/Runtime/Value.h>
-#include <LibJS/Runtime/ValueInlines.h>
 #include <LibJS/Script.h>
 #include <LibJS/ScriptAndModuleABIConversions.h>
 
@@ -83,6 +71,7 @@ void eno_shim_register_vm(
         void** out_module_ptr,
         uint64_t* out_err_val_bits));
 void eno_shim_unregister_vm(void* vm_ptr);
+bool eno_shim_execution_context_stack_is_empty(void* vm_ptr);
 bool eno_shim_parse_source_text_module(
     void* vm_ptr,
     void* realm_ptr,
@@ -104,6 +93,12 @@ bool eno_shim_parse_json_module(
     size_t fname_len,
     void** out_module,
     uint64_t* out_err_bits);
+void eno_shim_json_parse(
+    void* vm_ptr,
+    uint8_t const* json_ptr,
+    size_t json_len,
+    bool* out_is_err,
+    uint64_t* out_bits);
 void eno_shim_json_stringify(
     void* vm_ptr,
     uint64_t val_bits,
@@ -115,7 +110,40 @@ void eno_shim_json_stringify(
     uint8_t** out_str_ptr,
     size_t* out_str_len);
 void eno_shim_free_utf8(uint8_t* ptr, size_t len);
+void eno_shim_promise_create(
+    void* vm_ptr,
+    void* realm_ptr,
+    void** out_cap_ptr,
+    uint64_t* out_promise_bits,
+    bool* out_is_err,
+    uint64_t* out_err_bits);
+void eno_shim_promise_cap_resolve(
+    void* vm_ptr,
+    void* cap_ptr,
+    uint64_t val_bits,
+    bool* out_is_err,
+    uint64_t* out_bits);
+void eno_shim_promise_cap_reject(
+    void* vm_ptr,
+    void* cap_ptr,
+    uint64_t err_bits,
+    bool* out_is_err,
+    uint64_t* out_bits);
+int32_t eno_shim_promise_state(uint64_t promise_bits, uint64_t* out_result_bits);
+bool eno_shim_promise_is_handled(void* promise_ptr);
 void eno_shim_promise_set_is_handled(void* promise_obj_ptr);
+void eno_shim_drain_promise_jobs(void* vm_ptr);
+void eno_shim_call_job_callback(
+    void* vm_ptr,
+    void* job_cb_ptr,
+    uint64_t this_bits,
+    uint64_t const* args_ptr,
+    size_t arg_count,
+    void** out_custom_data,
+    bool* out_is_err,
+    uint64_t* out_bits);
+void eno_shim_module_load_link_eval(void* vm_ptr, void* module_ptr, uint64_t* out_load_promise_bits);
+void eno_shim_module_link_and_eval(void* vm_ptr, void* module_ptr, bool* out_is_err, uint64_t* out_bits);
 void eno_shim_module_get_export(
     void* vm_ptr,
     void* module_ptr,
@@ -123,14 +151,203 @@ void eno_shim_module_get_export(
     size_t name_len,
     bool* out_is_err,
     uint64_t* out_val_bits);
+uint64_t eno_shim_create_symbol(void* vm_ptr, void* realm_ptr, uint8_t const* name_ptr, size_t name_len);
+uint64_t eno_shim_create_string(void* vm_ptr, uint8_t const* utf8_ptr, size_t utf8_len);
+bool eno_shim_string_to_utf8(uint64_t val_bits, uint8_t** out_ptr, size_t* out_len);
+void eno_shim_to_utf8(
+    void* vm_ptr,
+    uint64_t val_bits,
+    bool* out_is_err,
+    uint64_t* out_err_bits,
+    uint8_t** out_ptr,
+    size_t* out_len);
+void eno_shim_value_describe(uint64_t val_bits, uint8_t** out_ptr, size_t* out_len);
+int32_t eno_shim_value_kind(uint64_t val_bits);
+bool eno_shim_to_bool(uint64_t val_bits);
+void eno_shim_to_number(void* vm_ptr, uint64_t val_bits, double* out_double, bool* out_is_err, uint64_t* out_bits);
+bool eno_shim_strict_equals(uint64_t lhs_bits, uint64_t rhs_bits);
+uint64_t eno_shim_bigint_from_i64(void* vm_ptr, int64_t v);
+uint64_t eno_shim_bigint_from_u64(void* vm_ptr, uint64_t v);
+uint64_t eno_shim_bigint_from_words(void* vm_ptr, bool is_negative, size_t word_count, uint64_t const* words_ptr);
+bool eno_shim_bigint_to_words(uint64_t val_bits, bool* out_is_negative, size_t* inout_word_count, uint64_t* out_words);
+uint64_t eno_shim_error_create(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint8_t kind,
+    uint8_t const* msg_ptr,
+    size_t msg_len,
+    uint8_t const* code_ptr,
+    size_t code_len);
+bool eno_shim_error_format(void* vm_ptr, uint64_t err_bits, uint8_t** out_ptr, size_t* out_len);
+uint64_t eno_shim_object_proto_bits(void* vm_ptr, void* realm_ptr);
+uint64_t eno_shim_array_create(void* vm_ptr, void* realm_ptr, uint64_t const* items_ptr, size_t len);
+size_t eno_shim_array_length(void* vm_ptr, uint64_t val_bits, bool* out_ok);
+uint64_t eno_shim_host_function_create(
+    void* vm_ptr,
+    void* realm_ptr,
+    JSHostClass const* host_class_ptr,
+    uint8_t const* name_ptr,
+    size_t name_len,
+    int32_t length,
+    bool with_own_props,
+    void* cell_ptr);
+bool eno_shim_host_function_info(uint64_t val_bits, JSHostClass const** out_host_class, void** out_host_data);
+void eno_shim_call(
+    void* vm_ptr,
+    uint64_t fn_bits,
+    uint64_t this_bits,
+    uint64_t const* args_ptr,
+    size_t arg_count,
+    bool* out_is_err,
+    uint64_t* out_bits);
+void eno_shim_construct(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint64_t ctor_bits,
+    uint64_t const* args_ptr,
+    size_t arg_count,
+    bool* out_is_err,
+    uint64_t* out_bits);
+void eno_shim_instance_of(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint64_t lhs_bits,
+    uint64_t rhs_bits,
+    bool* out_matched,
+    bool* out_is_err,
+    uint64_t* out_err_bits);
+void eno_shim_object_keys(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint64_t obj_bits,
+    uint64_t const* priv_syms_ptr,
+    size_t priv_syms_len,
+    bool own_only_all,
+    bool* out_is_err,
+    uint64_t* out_bits);
+void eno_shim_object_get_all_property_names(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint64_t obj_bits,
+    uint64_t const* priv_syms_ptr,
+    size_t priv_syms_len,
+    bool own_only,
+    uint32_t filter,
+    bool numbers_to_strings,
+    bool* out_is_err,
+    uint64_t* out_bits);
+void eno_shim_object_set_prototype(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint64_t obj_bits,
+    uint64_t proto_bits,
+    bool* out_is_err,
+    uint64_t* out_bits);
+void eno_shim_object_get_prototype(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint64_t obj_bits,
+    bool* out_is_err,
+    uint64_t* out_bits);
+void eno_shim_object_op_val(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint8_t op,
+    uint64_t obj_bits,
+    uint64_t key_bits,
+    uint64_t val_bits,
+    bool* out_bool,
+    bool* out_is_err,
+    uint64_t* out_bits);
+void eno_shim_object_define_prop_val(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint64_t obj_bits,
+    uint64_t key_bits,
+    bool has_value,
+    uint64_t value_bits,
+    bool has_getter,
+    uint64_t getter_bits,
+    bool has_setter,
+    uint64_t setter_bits,
+    bool writable,
+    bool enumerable,
+    bool configurable,
+    bool* out_is_err,
+    uint64_t* out_bits);
+void eno_shim_object_set_integrity(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint64_t obj_bits,
+    bool sealed,
+    bool* out_is_err,
+    uint64_t* out_bits);
+int32_t eno_shim_buffer_info(
+    uint64_t val_bits,
+    uint8_t** out_ptr,
+    size_t* out_byte_len,
+    int32_t* out_ta_kind,
+    uint64_t* out_ab_bits,
+    size_t* out_byte_offset);
+void eno_shim_arraybuffer_create(
+    void* vm_ptr,
+    void* realm_ptr,
+    size_t byte_length,
+    uint8_t const* data_ptr,
+    size_t data_len,
+    uint8_t** out_ptr,
+    bool* out_is_err,
+    uint64_t* out_bits);
+uint64_t eno_shim_arraybuffer_from_external(
+    void* vm_ptr,
+    void* realm_ptr,
+    void* owner_cell_ptr,
+    uint32_t handle_index,
+    uint32_t handle_generation,
+    size_t fixed_byte_len);
+uint64_t eno_shim_uint8_array_from_bytes(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint8_t const* data_ptr,
+    size_t len);
+void eno_shim_arraybuffer_detach(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint64_t ab_bits,
+    bool* out_is_err,
+    uint64_t* out_bits);
+bool eno_shim_arraybuffer_is_detached(uint64_t ab_bits);
+void eno_shim_typedarray_create(
+    void* vm_ptr,
+    void* realm_ptr,
+    int32_t ta_kind,
+    size_t length,
+    uint64_t ab_bits,
+    size_t byte_offset,
+    bool* out_is_err,
+    uint64_t* out_bits);
+bool eno_shim_is_dataview(uint64_t val_bits);
+void eno_shim_dataview_create(
+    void* vm_ptr,
+    void* realm_ptr,
+    size_t byte_length,
+    uint64_t ab_bits,
+    size_t byte_offset,
+    bool* out_is_err,
+    uint64_t* out_bits);
+uint64_t eno_shim_date_create(void* vm_ptr, void* realm_ptr, double time_ms);
+bool eno_shim_is_date(uint64_t val_bits);
+bool eno_shim_date_value(uint64_t val_bits, double* out_time);
 }
 
 struct EnoRootHandle {
-    GC::Root<JS::Value> value;
+    bool is_cell { false };
+    GC::Root<JS::Cell> cell;
+    EnoJsValue raw { 0 };
 };
 
 struct EnoPromiseCapHandle {
-    GC::Root<JS::PromiseCapability> capability;
+    GC::Root<JS::EngineCell> capability;
 };
 
 struct EnoModuleHandle {
@@ -220,10 +437,29 @@ inline void write_eno_string(AK::ByteString const& bytes, EnoString* out)
     }
 }
 
-inline void write_eno_utf16_as_utf8(AK::Utf16String const& utf16, EnoString* out)
+inline void write_shim_utf8(uint8_t* ptr, size_t len, EnoString* out)
 {
-    write_eno_string(utf16.to_byte_string(), out);
+    if (out) {
+        if (!ptr || len == 0) {
+            out->ptr = nullptr;
+            out->len = 0;
+        } else {
+            char* buf = static_cast<char*>(std::malloc(len));
+            if (buf) {
+                std::memcpy(buf, ptr, len);
+                out->ptr = buf;
+                out->len = len;
+            } else {
+                out->ptr = nullptr;
+                out->len = 0;
+            }
+        }
+    }
+    if (ptr)
+        eno_shim_free_utf8(ptr, len);
 }
+
+inline EnoJsValue make_err_val(EnoVm* vm, uint8_t kind, char const* msg, size_t msg_len);
 
 class EnoStateCell final : public GC::Cell {
     GC_CELL(EnoStateCell, GC::Cell);
@@ -235,27 +471,31 @@ public:
     virtual void visit_edges(Visitor& visitor) override
     {
         Base::visit_edges(visitor);
-        for (auto& job : pending_jobs)
-            job.visit_edges(visitor);
         for (auto& promise : unhandled_rejections)
             visitor.visit(promise);
         for (auto& entry : builtin_exports)
             visitor.visit(entry.value);
         for (auto& entry : modules)
             visitor.visit(entry.value);
-        for (auto& sym : private_syms)
-            visitor.visit(sym);
+        for (auto& sym : private_syms) {
+            if (sym.is_cell())
+                visitor.visit(&sym.as_cell());
+        }
     }
 
-    AK::Vector<JS::PromiseJob> pending_jobs;
-    AK::Vector<uint64_t> pending_job_ctx_ids;
     AK::Vector<GC::Ptr<JS::Promise>> unhandled_rejections;
     AK::HashMap<FlatPtr, AK::ByteString> module_filenames;
     AK::HashMap<FlatPtr, AK::ByteString> script_filenames;
     AK::HashMap<FlatPtr, AK::ByteString> builtin_module_specifiers;
     AK::HashMap<AK::ByteString, GC::Ptr<JS::Object>> builtin_exports;
     AK::HashMap<AK::ByteString, GC::Ptr<JS::Module>> modules;
-    GC::Ptr<JS::Symbol> private_syms[5] { nullptr, nullptr, nullptr, nullptr, nullptr };
+    JS::Value private_syms[5] {
+        JS::js_undefined(),
+        JS::js_undefined(),
+        JS::js_undefined(),
+        JS::js_undefined(),
+        JS::js_undefined(),
+    };
 };
 
 GC_DEFINE_ALLOCATOR(EnoStateCell);
@@ -375,15 +615,31 @@ constexpr JSHostClass ENO_FIN_HOST_CLASS {
     .user_data = nullptr,
 };
 
-GC::Ptr<JS::Symbol> ensure_private_sym(EnoVm* vm, uint8_t idx)
+inline EnoJsValue make_err_val(EnoVm* vm, uint8_t kind, char const* msg, size_t msg_len)
+{
+    if (!vm || !vm->realm)
+        return encode_val(JS::js_undefined());
+    return eno_shim_error_create(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        kind,
+        reinterpret_cast<uint8_t const*>(msg ? msg : ""),
+        msg_len,
+        nullptr,
+        0);
+}
+
+inline EnoResult err_msg_res(EnoVm* vm, uint8_t kind, char const* msg)
+{
+    return EnoResult { false, make_err_val(vm, kind, msg, msg ? std::strlen(msg) : 0) };
+}
+
+JS::Value ensure_private_sym(EnoVm* vm, uint8_t idx)
 {
     if (!vm || !vm->state || idx >= 5)
-        return nullptr;
-    if (vm->state->private_syms[idx])
+        return JS::js_undefined();
+    if (vm->state->private_syms[idx].is_symbol())
         return vm->state->private_syms[idx];
-    auto sym_ctor_res = vm->realm->global_object().get("Symbol"_utf16_fly_string);
-    if (sym_ctor_res.is_error())
-        return nullptr;
     static char const* const names[5] = {
         "eno.napi.external",
         "eno.napi.wrap",
@@ -391,27 +647,28 @@ GC::Ptr<JS::Symbol> ensure_private_sym(EnoVm* vm, uint8_t idx)
         "eno.napi.tag_hi",
         "eno.napi.finalizers",
     };
-    auto desc = JS::PrimitiveString::create(*vm->vm, utf16_from_raw(names[idx], std::strlen(names[idx])));
-    auto sym_res = JS::call(*vm->vm, sym_ctor_res.release_value(), JS::js_undefined(), desc);
-    if (sym_res.is_error())
-        return nullptr;
-    auto sv = sym_res.release_value();
+    auto raw = eno_shim_create_symbol(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        reinterpret_cast<uint8_t const*>(names[idx]),
+        std::strlen(names[idx]));
+    auto sv = decode_val(raw);
     if (!sv.is_symbol())
-        return nullptr;
-    vm->state->private_syms[idx] = &sv.as_symbol();
-    return vm->state->private_syms[idx];
+        return JS::js_undefined();
+    vm->state->private_syms[idx] = sv;
+    return sv;
 }
 
-bool is_internal_private_symbol(EnoVm* vm, JS::Value key_val)
+void collect_private_syms(EnoVm* vm, uint64_t out_syms[5], size_t* out_len)
 {
-    if (!vm || !vm->state || !key_val.is_symbol())
-        return false;
-    auto const* ptr = &key_val.as_symbol();
-    for (auto const& sym : vm->state->private_syms) {
-        if (sym.ptr() == ptr)
-            return true;
+    size_t count = 0;
+    if (vm && vm->state) {
+        for (auto const& sym : vm->state->private_syms) {
+            if (sym.is_symbol())
+                out_syms[count++] = sym.encoded();
+        }
     }
-    return false;
+    *out_len = count;
 }
 
 EnoCallbackCell::~EnoCallbackCell()
@@ -420,7 +677,7 @@ EnoCallbackCell::~EnoCallbackCell()
         m_owner->callbacks.drop_fn(m_owner->callbacks.host_ctx, m_fn_id);
 }
 
-void eno_spin_event_loop_cb(void* data, JSVM*, JSGoalCondition goal_condition, void* goal_ctx)
+void eno_spin_event_loop_cb(void* data, JSVM*, EnoGoalCheckFn goal_condition, void* goal_ctx)
 {
     auto* owner = static_cast<EnoVm*>(data);
     if (!owner || !owner->callbacks.spin_event_loop_fn) {
@@ -466,23 +723,26 @@ void eno_fill_import_meta(
                 filename->characters(),
                 filename->length());
             if (res.ok) {
-                auto keys_res = bag->internal_own_property_keys();
-                if (!keys_res.is_error()) {
-                    for (auto const& k_val : keys_res.value()) {
-                        if (!k_val.is_string())
+                auto keys_res = eno_js_object_own_keys(wrapper, encode_val(JS::Value { bag.ptr() }));
+                if (keys_res.ok) {
+                    bool ok_len = false;
+                    size_t len = eno_js_array_length(wrapper, keys_res.value, &ok_len);
+                    for (size_t i = 0; ok_len && i < len; ++i) {
+                        auto k_res = eno_js_object_get_index(wrapper, keys_res.value, static_cast<uint32_t>(i));
+                        if (!k_res.ok || !decode_val(k_res.value).is_string())
                             continue;
-                        auto key_res = JS::PropertyKey::from_value(*wrapper->vm, k_val);
-                        if (key_res.is_error())
+                        EnoString key_utf8 {};
+                        if (!eno_js_string_to_utf8(k_res.value, &key_utf8))
                             continue;
-                        auto val_res = bag->get(key_res.value());
-                        if (!val_res.is_error()) {
-                            auto key_utf8 = k_val.as_string().utf16_string().to_byte_string();
+                        auto val_res = eno_js_object_get_val(wrapper, encode_val(JS::Value { bag.ptr() }), k_res.value);
+                        if (val_res.ok) {
                             append(
                                 sink_ctx,
-                                reinterpret_cast<uint8_t const*>(key_utf8.characters()),
-                                key_utf8.length(),
-                                encode_val(val_res.release_value()));
+                                reinterpret_cast<uint8_t const*>(key_utf8.ptr ? key_utf8.ptr : ""),
+                                key_utf8.len,
+                                val_res.value);
                         }
+                        eno_js_string_free(key_utf8.ptr, key_utf8.len);
                     }
                 }
                 return;
@@ -496,19 +756,19 @@ void eno_fill_import_meta(
             sink_ctx,
             reinterpret_cast<uint8_t const*>(k_url),
             sizeof(k_url) - 1,
-            encode_val(JS::Value { JS::PrimitiveString::create(*wrapper->vm, utf16_from_raw(url_str.characters(), url_str.length())) }));
+            eno_js_string(wrapper, url_str.characters(), url_str.length()));
         append(
             sink_ctx,
             reinterpret_cast<uint8_t const*>(k_filename),
             sizeof(k_filename) - 1,
-            encode_val(JS::Value { JS::PrimitiveString::create(*wrapper->vm, utf16_from_raw(filename->characters(), filename->length())) }));
+            eno_js_string(wrapper, filename->characters(), filename->length()));
         auto slash = filename->find_last('/');
         auto dir = slash.has_value() ? filename->substring_view(0, *slash == 0 ? 1 : *slash) : "."sv;
         append(
             sink_ctx,
             reinterpret_cast<uint8_t const*>(k_dirname),
             sizeof(k_dirname) - 1,
-            encode_val(JS::Value { JS::PrimitiveString::create(*wrapper->vm, utf16_from_raw(dir.characters_without_null_termination(), dir.length())) }));
+            eno_js_string(wrapper, dir.characters_without_null_termination(), dir.length()));
     }
 }
 
@@ -526,7 +786,7 @@ bool eno_resolve_imported_module(
     auto* wrapper = static_cast<EnoVm*>(owner_ctx);
     if (!wrapper || !wrapper->liveness->alive || !wrapper->state || !wrapper->callbacks.resolve_module_fn) {
         if (wrapper && wrapper->realm && out_err_val_bits)
-            *out_err_val_bits = encode_val(JS::Error::create(*wrapper->realm, "No module loader registered"_utf16));
+            *out_err_val_bits = make_err_val(wrapper, ENO_ERR_ERROR, "No module loader registered", 27);
         return false;
     }
 
@@ -554,25 +814,28 @@ bool eno_resolve_imported_module(
         &loaded_module);
 
     if (!res.ok || !loaded_module) {
-        JS::Value err_val = !res.ok
-            ? decode_val(res.value)
-            : JS::Error::create(*wrapper->realm, "Module resolution failed"_utf16);
+        EnoJsValue err_val = !res.ok
+            ? res.value
+            : make_err_val(wrapper, ENO_ERR_ERROR, "Module resolution failed", 24);
         if (out_err_val_bits)
-            *out_err_val_bits = encode_val(err_val);
+            *out_err_val_bits = err_val;
         return false;
     }
 
     if (out_module_ptr)
-        *out_module_ptr = JS::EmbeddingABI::module_to_abi(*loaded_module->module);
+        *out_module_ptr = JS::EmbeddingABI::cell_to_abi<JSModule>(*loaded_module->module);
     eno_js_module_destroy(loaded_module);
     return true;
 }
 
 JSCompletion eno_host_fn_call(JSObject* function, JSVM*)
 {
-    auto& fn = static_cast<JS::HostFunction&>(*reinterpret_cast<JS::Object*>(function));
-    auto cell = fn.host_data();
-    auto* cb = static_cast<EnoCallbackCell*>(cell.ptr());
+    void* cell_ptr = nullptr;
+    eno_shim_host_function_info(
+        encode_val(JS::Value { reinterpret_cast<JS::Object*>(function) }),
+        nullptr,
+        &cell_ptr);
+    auto* cb = static_cast<EnoCallbackCell*>(cell_ptr);
     if (!cb || !cb->owner() || !cb->owner()->callbacks.call_fn)
         return JSCompletion { encode_val(JS::js_undefined()), JS_COMPLETION_NORMAL };
 
@@ -589,7 +852,7 @@ JSCompletion eno_host_fn_call(JSObject* function, JSVM*)
     auto res = owner->callbacks.call_fn(
         owner->callbacks.host_ctx,
         cb->fn_id(),
-        encode_val(vm.this_value()),
+        encode_val(vm.running_execution_context().this_value.value_or(JS::js_undefined())),
         args.data(),
         args.size());
     owner->current_new_target = prev_nt;
@@ -599,28 +862,48 @@ JSCompletion eno_host_fn_call(JSObject* function, JSVM*)
 
 JSCompletion eno_host_fn_construct(JSObject* function, JSVM*, JSObject* new_target)
 {
-    auto& fn = static_cast<JS::HostFunction&>(*reinterpret_cast<JS::Object*>(function));
-    auto cell = fn.host_data();
-    auto* cb = static_cast<EnoCallbackCell*>(cell.ptr());
+    void* cell_ptr = nullptr;
+    eno_shim_host_function_info(
+        encode_val(JS::Value(reinterpret_cast<JS::Object*>(function))),
+        nullptr,
+        &cell_ptr);
+    auto* cb = static_cast<EnoCallbackCell*>(cell_ptr);
     auto& vm = JS::VM::the();
 
-    if (!cb || !cb->owner() || !cb->owner()->callbacks.call_fn)
-        return JSCompletion { encode_val(JS::Error::create(*vm.current_realm(), "Invalid constructor"_utf16)), JS_COMPLETION_THROW };
+    auto cur_realm = vm.running_execution_context().realm();
+    if (!cb || !cb->owner() || !cb->owner()->callbacks.call_fn || !cur_realm) {
+        auto err = cur_realm
+            ? eno_shim_error_create(
+                JS::EmbeddingABI::vm_to_abi(vm),
+                JS::EmbeddingABI::realm_to_abi(*cur_realm),
+                ENO_ERR_ERROR,
+                reinterpret_cast<uint8_t const*>("Invalid constructor"),
+                19,
+                nullptr,
+                0)
+            : encode_val(JS::js_undefined());
+        return JSCompletion { err, JS_COMPLETION_THROW };
+    }
 
     auto* owner = cb->owner();
-    auto& realm = *vm.current_realm();
+    auto& realm = *cur_realm;
     GC::Ptr<JS::Object> proto;
     if (new_target) {
         auto* nt = reinterpret_cast<JS::Object*>(new_target);
-        auto proto_or_err = nt->get(vm.names.prototype);
+        auto proto_or_err = nt->get("prototype"_utf16_fly_string);
         if (!proto_or_err.is_error()) {
             auto proto_val = proto_or_err.release_value();
             if (proto_val.is_object())
                 proto = proto_val.as_object();
         }
     }
-    if (!proto)
-        proto = realm.intrinsics().object_prototype();
+    if (!proto) {
+        auto obj_proto = decode_val(eno_shim_object_proto_bits(
+            JS::EmbeddingABI::vm_to_abi(vm),
+            JS::EmbeddingABI::realm_to_abi(realm)));
+        if (obj_proto.is_object())
+            proto = obj_proto.as_object();
+    }
 
     auto instance = JS::Object::create(realm, proto);
     size_t argc = vm.argument_count();
@@ -631,12 +914,12 @@ JSCompletion eno_host_fn_construct(JSObject* function, JSVM*, JSObject* new_targ
 
     auto prev_nt = owner->current_new_target;
     owner->current_new_target = new_target
-        ? encode_val(JS::Value { reinterpret_cast<JS::Object*>(new_target) })
+        ? encode_val(JS::Value(reinterpret_cast<JS::Object*>(new_target)))
         : eno_js_undefined();
     auto res = owner->callbacks.call_fn(
         owner->callbacks.host_ctx,
         cb->fn_id(),
-        encode_val(JS::Value { instance.ptr() }),
+        encode_val(JS::Value(instance.ptr())),
         args.data(),
         args.size());
     owner->current_new_target = prev_nt;
@@ -689,7 +972,7 @@ EnoVm* eno_js_vm_create(EnoHostCallbacks callbacks)
 {
     auto vm = JS::VM::create();
     auto root_ec = MUST(JS::Realm::initialize_host_defined_realm(*vm, nullptr, nullptr));
-    auto realm = GC::make_root(vm->current_realm());
+    auto realm = GC::make_root(root_ec->realm());
     auto state = GC::make_root(vm->heap().allocate<EnoStateCell>());
     auto liveness = AK::make_ref_counted<EnoLivenessFlag>();
 
@@ -706,18 +989,6 @@ EnoVm* eno_js_vm_create(EnoHostCallbacks callbacks)
         .pending_finalizers = {},
     };
 
-    JSAgent agent {
-        .can_block = true,
-        .spin_event_loop_until = eno_spin_event_loop_cb,
-        .data = wrapper,
-    };
-    js_vm_set_agent(JS::EmbeddingABI::vm_to_abi(*wrapper->vm), &agent);
-
-    wrapper->vm->host_enqueue_promise_job = [wrapper](JS::PromiseJob job, GC::Ptr<JS::Realm>) {
-        wrapper->state->pending_jobs.append(move(job));
-        wrapper->state->pending_job_ctx_ids.append(wrapper->current_async_context_id);
-    };
-
     wrapper->vm->host_make_job_callback = [wrapper](JS::FunctionObject& function_object) -> GC::Ref<JS::JobCallback> {
         GC::Ptr<GC::Cell> custom;
         if (wrapper->current_async_context_id != 0)
@@ -726,18 +997,40 @@ EnoVm* eno_js_vm_create(EnoHostCallbacks callbacks)
     };
 
     wrapper->vm->host_call_job_callback = [wrapper](JS::JobCallback& job_callback, JS::Value this_value, AK::ReadonlySpan<JS::Value> arguments) -> JS::ThrowCompletionOr<JS::Value> {
+        void* custom = nullptr;
+        eno_shim_call_job_callback(
+            JS::EmbeddingABI::vm_to_abi(*wrapper->vm),
+            &job_callback,
+            0,
+            nullptr,
+            0,
+            &custom,
+            nullptr,
+            nullptr);
         uint64_t prev_ctx = wrapper->current_async_context_id;
-        uint64_t target_ctx = 0;
-        if (auto custom = job_callback.custom_data())
-            target_ctx = static_cast<EnoAsyncCtxCell const*>(custom.ptr())->ctx_id();
+        uint64_t target_ctx = custom ? static_cast<EnoAsyncCtxCell const*>(custom)->ctx_id() : 0;
         wrapper->current_async_context_id = target_ctx;
-        auto res = JS::call(*wrapper->vm, job_callback.callback(), this_value, arguments);
-        wrapper->current_async_context_id = prev_ctx;
-        return res;
-    };
 
-    wrapper->vm->host_promise_job_queue_is_empty = [wrapper]() -> bool {
-        return wrapper->state->pending_jobs.is_empty();
+        AK::Vector<uint64_t, 8> raw_args;
+        raw_args.ensure_capacity(arguments.size());
+        for (auto const& arg : arguments)
+            raw_args.unchecked_append(encode_val(arg));
+
+        bool is_err = false;
+        uint64_t out_bits = 0;
+        eno_shim_call_job_callback(
+            JS::EmbeddingABI::vm_to_abi(*wrapper->vm),
+            &job_callback,
+            encode_val(this_value),
+            raw_args.data(),
+            raw_args.size(),
+            nullptr,
+            &is_err,
+            &out_bits);
+        wrapper->current_async_context_id = prev_ctx;
+        if (is_err)
+            return JS::Completion { JS::Completion::Type::Throw, decode_val(out_bits) };
+        return decode_val(out_bits);
     };
 
     wrapper->vm->host_promise_rejection_tracker = [wrapper](JS::Promise& promise, JS::Promise::RejectionOperation operation) {
@@ -773,15 +1066,12 @@ void eno_js_vm_destroy(EnoVm* wrapper)
     wrapper->vm->host_promise_rejection_tracker = nullptr;
     wrapper->vm->host_enqueue_promise_job = nullptr;
     wrapper->vm->host_promise_job_queue_is_empty = nullptr;
-    js_vm_set_agent(JS::EmbeddingABI::vm_to_abi(*wrapper->vm), nullptr);
-    wrapper->state->pending_jobs.clear();
-    wrapper->state->pending_job_ctx_ids.clear();
     wrapper->state->unhandled_rejections.clear();
     wrapper->state->builtin_exports.clear();
     wrapper->state->modules.clear();
     wrapper->state = nullptr;
     wrapper->realm = nullptr;
-    while (!wrapper->vm->execution_context_stack().is_empty())
+    while (!eno_shim_execution_context_stack_is_empty(JS::EmbeddingABI::vm_to_abi(*wrapper->vm)))
         wrapper->vm->pop_execution_context();
     delete wrapper;
 }
@@ -828,59 +1118,29 @@ EnoJsValue eno_js_string(EnoVm* vm, char const* utf8, size_t len)
 {
     if (!vm)
         return eno_js_undefined();
-    return encode_val(JS::Value { JS::PrimitiveString::create(*vm->vm, utf16_from_raw(utf8, len)) });
+    return eno_shim_create_string(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        reinterpret_cast<uint8_t const*>(utf8 ? utf8 : ""),
+        utf8 ? len : 0);
 }
 
 EnoJsValue eno_js_bigint_from_i64(EnoVm* vm, int64_t v)
 {
     if (!vm)
         return eno_js_undefined();
-    return encode_val(JS::Value { JS::BigInt::create_from_i64(*vm->vm, v) });
+    return eno_shim_bigint_from_i64(JS::EmbeddingABI::vm_to_abi(*vm->vm), v);
 }
 
 EnoJsValue eno_js_bigint_from_u64(EnoVm* vm, uint64_t v)
 {
     if (!vm)
         return eno_js_undefined();
-    return encode_val(JS::Value { JS::BigInt::create_from_u64(*vm->vm, v) });
+    return eno_shim_bigint_from_u64(JS::EmbeddingABI::vm_to_abi(*vm->vm), v);
 }
 
 EnoValueKind eno_js_value_kind(EnoJsValue raw)
 {
-    auto v = decode_val(raw);
-    if (v.is_undefined())
-        return ENO_VAL_UNDEFINED;
-    if (v.is_null())
-        return ENO_VAL_NULL;
-    if (v.is_boolean())
-        return ENO_VAL_BOOLEAN;
-    if (v.is_int32())
-        return ENO_VAL_INT32;
-    if (v.is_double())
-        return ENO_VAL_DOUBLE;
-    if (v.is_string())
-        return ENO_VAL_STRING;
-    if (v.is_symbol())
-        return ENO_VAL_SYMBOL;
-    if (v.is_bigint())
-        return ENO_VAL_BIGINT;
-    if (v.is_object()) {
-        auto& obj = v.as_object();
-        if (obj.fast_is<JS::Array>())
-            return ENO_VAL_ARRAY;
-        if (obj.is_function())
-            return ENO_VAL_FUNCTION;
-        if (obj.fast_is<JS::Promise>())
-            return ENO_VAL_PROMISE;
-        if (obj.has_error_data())
-            return ENO_VAL_ERROR;
-        if (obj.fast_is<JS::ArrayBuffer>())
-            return ENO_VAL_ARRAY_BUFFER;
-        if (obj.fast_is<JS::TypedArrayBase>())
-            return ENO_VAL_TYPED_ARRAY;
-        return ENO_VAL_OBJECT;
-    }
-    return ENO_VAL_UNDEFINED;
+    return static_cast<EnoValueKind>(eno_shim_value_kind(raw));
 }
 
 uint64_t eno_js_value_raw_bits(EnoJsValue v)
@@ -890,7 +1150,7 @@ uint64_t eno_js_value_raw_bits(EnoJsValue v)
 
 bool eno_js_to_bool(EnoJsValue v)
 {
-    return decode_val(v).to_boolean();
+    return eno_shim_to_bool(v);
 }
 
 int32_t eno_js_as_int32(EnoJsValue v)
@@ -913,51 +1173,51 @@ EnoResult eno_js_to_number(EnoVm* vm, EnoJsValue v, double* out)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto res = decode_val(v).to_number(*vm->vm);
-    if (res.is_error())
-        return err_res(res.release_error().value());
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    double d = 0.0;
+    eno_shim_to_number(JS::EmbeddingABI::vm_to_abi(*vm->vm), v, &d, &is_err, &out_bits);
+    if (is_err)
+        return EnoResult { false, out_bits };
     if (out)
-        *out = res.value().as_double();
-    return ok_res(res.value());
+        *out = d;
+    return EnoResult { true, out_bits };
 }
 
 EnoResult eno_js_to_utf8(EnoVm* vm, EnoJsValue v, EnoString* out)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto val = decode_val(v);
-    if (val.is_string()) {
-        write_eno_utf16_as_utf8(val.as_string().utf16_string(), out);
-        return ok_res(val);
+    bool is_err = false;
+    uint64_t err_bits = 0;
+    uint8_t* ptr = nullptr;
+    size_t len = 0;
+    eno_shim_to_utf8(JS::EmbeddingABI::vm_to_abi(*vm->vm), v, &is_err, &err_bits, &ptr, &len);
+    if (is_err) {
+        if (ptr)
+            eno_shim_free_utf8(ptr, len);
+        return EnoResult { false, err_bits };
     }
-    auto res = val.to_utf16_string(*vm->vm);
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    write_eno_utf16_as_utf8(res.value(), out);
-    return ok_res(JS::js_undefined());
+    write_shim_utf8(ptr, len, out);
+    return EnoResult { true, err_bits };
 }
 
 bool eno_js_string_to_utf8(EnoJsValue v, EnoString* out)
 {
-    auto val = decode_val(v);
-    if (!val.is_string())
+    uint8_t* ptr = nullptr;
+    size_t len = 0;
+    if (!eno_shim_string_to_utf8(v, &ptr, &len))
         return false;
-    write_eno_utf16_as_utf8(val.as_string().utf16_string(), out);
+    write_shim_utf8(ptr, len, out);
     return true;
 }
 
 bool eno_js_value_describe(EnoJsValue v, EnoString* out)
 {
-    auto val = decode_val(v);
-    if (val.is_symbol()) {
-        write_eno_utf16_as_utf8(val.as_symbol().descriptive_string(), out);
-        return true;
-    }
-    if (val.is_bigint()) {
-        write_eno_utf16_as_utf8(val.as_bigint().to_utf16_string(), out);
-        return true;
-    }
-    write_eno_utf16_as_utf8(val.to_utf16_string_without_side_effects(), out);
+    uint8_t* ptr = nullptr;
+    size_t len = 0;
+    eno_shim_value_describe(v, &ptr, &len);
+    write_shim_utf8(ptr, len, out);
     return true;
 }
 
@@ -970,23 +1230,32 @@ EnoResult eno_js_uint8_array_from_bytes(EnoVm* vm, uint8_t const* data, size_t l
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto buf_or_err = AK::ByteBuffer::copy(data, len);
-    if (buf_or_err.is_error())
-        return err_res(JS::Error::create(*vm->realm, "Out of memory"_utf16));
-    auto ab = JS::ArrayBuffer::create(*vm->realm, buf_or_err.release_value());
-    auto arr = JS::Uint8Array::create(*vm->realm, len, *ab);
-    return ok_res(JS::Value { arr.ptr() });
+    return EnoResult {
+        true,
+        eno_shim_uint8_array_from_bytes(
+            JS::EmbeddingABI::vm_to_abi(*vm->vm),
+            JS::EmbeddingABI::realm_to_abi(*vm->realm),
+            data,
+            len),
+    };
 }
 
 EnoResult eno_js_array_buffer_from_bytes(EnoVm* vm, uint8_t const* data, size_t len)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto buf_or_err = AK::ByteBuffer::copy(data, len);
-    if (buf_or_err.is_error())
-        return err_res(JS::Error::create(*vm->realm, "Out of memory"_utf16));
-    auto ab = JS::ArrayBuffer::create(*vm->realm, buf_or_err.release_value());
-    return ok_res(JS::Value { ab.ptr() });
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_arraybuffer_create(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        len,
+        data,
+        len,
+        nullptr,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 bool eno_js_extract_bytes(EnoJsValue v, EnoBytes* out)
@@ -996,51 +1265,21 @@ bool eno_js_extract_bytes(EnoJsValue v, EnoBytes* out)
     out->ptr = nullptr;
     out->len = 0;
 
-    auto val = decode_val(v);
-    if (!val.is_object())
-        return false;
-    auto& obj = val.as_object();
-
-    JS::ArrayBuffer* ab = nullptr;
-    size_t offset = 0;
+    uint8_t* src_ptr = nullptr;
     size_t length = 0;
-
-    if (obj.fast_is<JS::TypedArrayBase>()) {
-        auto& ta = static_cast<JS::TypedArrayBase&>(obj);
-        auto witness = JS::make_typed_array_with_buffer_witness_record(ta, JS::ArrayBuffer::Order::Unordered);
-        if (JS::is_typed_array_out_of_bounds(witness))
-            return false;
-        ab = ta.viewed_array_buffer();
-        offset = ta.byte_offset();
-        length = JS::typed_array_byte_length(witness);
-    } else if (obj.fast_is<JS::ArrayBuffer>()) {
-        ab = &static_cast<JS::ArrayBuffer&>(obj);
-        if (ab->is_detached())
-            return false;
-        offset = 0;
-        length = ab->byte_length();
-    } else if (obj.fast_is<JS::DataView>()) {
-        auto& dv = static_cast<JS::DataView&>(obj);
-        auto witness = JS::make_data_view_with_buffer_witness_record(dv, JS::ArrayBuffer::Order::Unordered);
-        if (JS::is_view_out_of_bounds(witness))
-            return false;
-        ab = dv.viewed_array_buffer();
-        offset = dv.byte_offset();
-        length = JS::get_view_byte_length(witness);
-    } else {
+    uint64_t ab_bits = 0;
+    int32_t kind = eno_shim_buffer_info(v, &src_ptr, &length, nullptr, &ab_bits, nullptr);
+    if (kind == 0 || eno_shim_arraybuffer_is_detached(ab_bits))
         return false;
-    }
-
-    if (!ab || ab->is_detached())
-        return false;
-
     if (length == 0)
         return true;
+    if (!src_ptr)
+        return false;
 
     auto* buf = static_cast<uint8_t*>(std::malloc(length));
     if (!buf)
         return false;
-    ab->copy_to(offset, AK::Bytes { buf, length });
+    std::memcpy(buf, src_ptr, length);
     out->ptr = buf;
     out->len = length;
     return true;
@@ -1048,36 +1287,16 @@ bool eno_js_extract_bytes(EnoJsValue v, EnoBytes* out)
 
 bool eno_js_write_bytes(EnoJsValue v, size_t write_offset, uint8_t const* src, size_t len)
 {
-    auto val = decode_val(v);
-    if (!val.is_object())
-        return false;
-    auto& obj = val.as_object();
-
-    JS::ArrayBuffer* ab = nullptr;
-    size_t base_offset = 0;
+    uint8_t* dst_ptr = nullptr;
     size_t byte_len = 0;
-
-    if (obj.fast_is<JS::TypedArrayBase>()) {
-        auto& ta = static_cast<JS::TypedArrayBase&>(obj);
-        auto witness = JS::make_typed_array_with_buffer_witness_record(ta, JS::ArrayBuffer::Order::Unordered);
-        if (JS::is_typed_array_out_of_bounds(witness))
-            return false;
-        ab = ta.viewed_array_buffer();
-        base_offset = ta.byte_offset();
-        byte_len = JS::typed_array_byte_length(witness);
-    } else if (obj.fast_is<JS::ArrayBuffer>()) {
-        ab = &static_cast<JS::ArrayBuffer&>(obj);
-        if (ab->is_detached())
-            return false;
-        byte_len = ab->byte_length();
-    } else {
+    uint64_t ab_bits = 0;
+    int32_t kind = eno_shim_buffer_info(v, &dst_ptr, &byte_len, nullptr, &ab_bits, nullptr);
+    if ((kind != 1 && kind != 2) || eno_shim_arraybuffer_is_detached(ab_bits))
         return false;
-    }
-
-    if (!ab || ab->is_detached() || write_offset > byte_len || len > byte_len - write_offset)
+    if (write_offset > byte_len || len > byte_len - write_offset)
         return false;
-    if (len > 0 && src)
-        ab->overwrite(base_offset + write_offset, src, len);
+    if (len > 0 && src && dst_ptr)
+        std::memcpy(dst_ptr + write_offset, src, len);
     return true;
 }
 
@@ -1090,7 +1309,10 @@ EnoResult eno_js_object_create(EnoVm* vm)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto obj = JS::Object::create(*vm->realm, vm->realm->intrinsics().object_prototype());
+    auto proto = decode_val(eno_shim_object_proto_bits(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm)));
+    auto obj = JS::Object::create(*vm->realm, proto.is_object() ? &proto.as_object() : nullptr);
     return ok_res(JS::Value { obj.ptr() });
 }
 
@@ -1110,12 +1332,14 @@ EnoResult eno_js_array_create(EnoVm* vm, EnoJsValue const* items, size_t len)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    GC::RootVector<JS::Value> values;
-    values.ensure_capacity(len);
-    for (size_t i = 0; i < len; ++i)
-        values.unchecked_append(decode_val(items[i]));
-    auto arr = JS::Array::create_from(*vm->realm, values);
-    return ok_res(JS::Value { arr.ptr() });
+    return EnoResult {
+        true,
+        eno_shim_array_create(
+            JS::EmbeddingABI::vm_to_abi(*vm->vm),
+            JS::EmbeddingABI::realm_to_abi(*vm->realm),
+            items,
+            len),
+    };
 }
 
 size_t eno_js_array_length(EnoVm* vm, EnoJsValue arr, bool* ok)
@@ -1124,15 +1348,7 @@ size_t eno_js_array_length(EnoVm* vm, EnoJsValue arr, bool* ok)
         *ok = false;
     if (!vm)
         return 0;
-    auto val = decode_val(arr);
-    if (!val.is_object())
-        return 0;
-    auto res = JS::length_of_array_like(*vm->vm, val.as_object());
-    if (res.is_error())
-        return 0;
-    if (ok)
-        *ok = true;
-    return res.value();
+    return eno_shim_array_length(JS::EmbeddingABI::vm_to_abi(*vm->vm), arr, ok);
 }
 
 EnoResult eno_js_object_get(EnoVm* vm, EnoJsValue obj, char const* key, size_t len)
@@ -1141,7 +1357,7 @@ EnoResult eno_js_object_get(EnoVm* vm, EnoJsValue obj, char const* key, size_t l
         return err_res(JS::js_undefined());
     auto val = decode_val(obj);
     if (!val.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
+        return err_msg_res(vm, ENO_ERR_TYPE, "Expected object");
     return from_throw_completion(val.as_object().get(key_from_raw(key, len)));
 }
 
@@ -1151,7 +1367,7 @@ EnoResult eno_js_object_get_index(EnoVm* vm, EnoJsValue obj, uint32_t idx)
         return err_res(JS::js_undefined());
     auto val = decode_val(obj);
     if (!val.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
+        return err_msg_res(vm, ENO_ERR_TYPE, "Expected object");
     return from_throw_completion(val.as_object().get(JS::PropertyKey { idx }));
 }
 
@@ -1161,7 +1377,7 @@ EnoResult eno_js_object_set(EnoVm* vm, EnoJsValue obj, char const* key, size_t l
         return err_res(JS::js_undefined());
     auto target = decode_val(obj);
     if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
+        return err_msg_res(vm, ENO_ERR_TYPE, "Expected object");
     auto res = target.as_object().set(key_from_raw(key, len), decode_val(val_raw), JS::Object::ShouldThrowExceptions::Yes);
     if (res.is_error())
         return err_res(res.release_error().value());
@@ -1174,7 +1390,7 @@ EnoResult eno_js_object_set_index(EnoVm* vm, EnoJsValue obj, uint32_t idx, EnoJs
         return err_res(JS::js_undefined());
     auto target = decode_val(obj);
     if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
+        return err_msg_res(vm, ENO_ERR_TYPE, "Expected object");
     auto res = target.as_object().set(JS::PropertyKey { idx }, decode_val(val_raw), JS::Object::ShouldThrowExceptions::Yes);
     if (res.is_error())
         return err_res(res.release_error().value());
@@ -1187,7 +1403,7 @@ EnoResult eno_js_object_define_readonly(EnoVm* vm, EnoJsValue obj, char const* k
         return err_res(JS::js_undefined());
     auto target = decode_val(obj);
     if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
+        return err_msg_res(vm, ENO_ERR_TYPE, "Expected object");
     JS::PropertyAttributes attrs { static_cast<u8>(enumerable ? JS::Attribute::Enumerable : 0) };
     target.as_object().define_direct_property(key_from_raw(key, len), decode_val(val_raw), attrs);
     return ok_res(JS::js_undefined());
@@ -1201,7 +1417,7 @@ EnoResult eno_js_object_has_own(EnoVm* vm, EnoJsValue obj, char const* key, size
         return err_res(JS::js_undefined());
     auto target = decode_val(obj);
     if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
+        return err_msg_res(vm, ENO_ERR_TYPE, "Expected object");
     auto res = target.as_object().has_own_property(key_from_raw(key, len));
     if (res.is_error())
         return err_res(res.release_error().value());
@@ -1214,69 +1430,73 @@ EnoResult eno_js_object_keys(EnoVm* vm, EnoJsValue obj)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto target = decode_val(obj);
-    if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
-    auto res = target.as_object().enumerable_own_property_names(JS::Object::PropertyKind::Key);
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    auto keys = res.release_value();
-    GC::RootVector<JS::Value> filtered;
-    for (auto const& k : keys) {
-        if (!is_internal_private_symbol(vm, k))
-            filtered.append(k);
-    }
-    auto arr = JS::Array::create_from(*vm->realm, filtered);
-    return ok_res(JS::Value { arr.ptr() });
+    uint64_t syms[5];
+    size_t syms_len = 0;
+    collect_private_syms(vm, syms, &syms_len);
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_keys(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        obj,
+        syms,
+        syms_len,
+        false,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_object_own_keys(EnoVm* vm, EnoJsValue obj)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto target = decode_val(obj);
-    if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
-    auto res = target.as_object().internal_own_property_keys();
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    auto keys = res.release_value();
-    GC::RootVector<JS::Value> filtered;
-    for (auto const& k : keys) {
-        if (!is_internal_private_symbol(vm, k))
-            filtered.append(k);
-    }
-    auto arr = JS::Array::create_from(*vm->realm, filtered);
-    return ok_res(JS::Value { arr.ptr() });
+    uint64_t syms[5];
+    size_t syms_len = 0;
+    collect_private_syms(vm, syms, &syms_len);
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_keys(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        obj,
+        syms,
+        syms_len,
+        true,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_object_set_prototype(EnoVm* vm, EnoJsValue obj, EnoJsValue proto)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto target = decode_val(obj);
-    if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
-    auto proto_val = decode_val(proto);
-    JS::Object* proto_ptr = proto_val.is_object() ? &proto_val.as_object() : nullptr;
-    auto res = target.as_object().internal_set_prototype_of(proto_ptr);
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    return ok_res(JS::Value(res.value()));
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_set_prototype(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        obj,
+        proto,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_object_get_prototype(EnoVm* vm, EnoJsValue obj)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto target = decode_val(obj);
-    if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
-    auto res = target.as_object().internal_get_prototype_of();
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    auto* proto = res.value();
-    return ok_res(proto ? JS::Value { proto } : JS::js_null());
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_get_prototype(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        obj,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_instance_of(EnoVm* vm, EnoJsValue val, EnoJsValue ctor, bool* out)
@@ -1285,45 +1505,22 @@ EnoResult eno_js_instance_of(EnoVm* vm, EnoJsValue val, EnoJsValue ctor, bool* o
         *out = false;
     if (!vm)
         return err_res(JS::js_undefined());
-    auto lhs = decode_val(val);
-    auto rhs = decode_val(ctor);
-    if (!rhs.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Right-hand side of 'instanceof' is not an object"_utf16));
-    auto handler_or_err = rhs.get_method(*vm->vm, JS::PropertyKey { vm->vm->well_known_symbol_has_instance() });
-    if (handler_or_err.is_error())
-        return err_res(handler_or_err.release_error().value());
     bool matched = false;
-    if (auto handler = handler_or_err.release_value()) {
-        auto call_res = JS::call(*vm->vm, *handler, rhs, lhs);
-        if (call_res.is_error())
-            return err_res(call_res.release_error().value());
-        matched = call_res.value().to_boolean();
-    } else {
-        if (!rhs.is_function())
-            return err_res(JS::TypeError::create(*vm->realm, "Right-hand side of 'instanceof' is not callable"_utf16));
-        if (lhs.is_object()) {
-            auto proto_or_err = rhs.as_object().get(vm->vm->names.prototype);
-            if (proto_or_err.is_error())
-                return err_res(proto_or_err.release_error().value());
-            auto target_proto = proto_or_err.release_value();
-            if (!target_proto.is_object())
-                return err_res(JS::TypeError::create(*vm->realm, "Function has non-object prototype in instanceof check"_utf16));
-            GC::Ptr<JS::Object> cursor = &lhs.as_object();
-            while (cursor) {
-                auto parent_or_err = cursor->internal_get_prototype_of();
-                if (parent_or_err.is_error())
-                    return err_res(parent_or_err.release_error().value());
-                cursor = parent_or_err.release_value();
-                if (cursor.ptr() == &target_proto.as_object()) {
-                    matched = true;
-                    break;
-                }
-            }
-        }
-    }
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_instance_of(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        val,
+        ctor,
+        &matched,
+        &is_err,
+        &out_bits);
+    if (is_err)
+        return EnoResult { false, out_bits };
     if (out)
         *out = matched;
-    return ok_res(JS::Value(matched));
+    return EnoResult { true, out_bits };
 }
 
 EnoResult eno_js_function_create(
@@ -1337,21 +1534,34 @@ EnoResult eno_js_function_create(
     if (!vm)
         return err_res(JS::js_undefined());
     auto cell = vm->vm->heap().allocate<EnoCallbackCell>(vm, vm->liveness, fn_id);
-    auto fly_name = AK::Utf16FlyString::from_utf8(AK::StringView { name ? name : "", name_len });
     auto& host_class = is_constructor ? ENO_CTOR_HOST_CLASS : ENO_FN_HOST_CLASS;
-    auto fn = JS::HostFunction::create(*vm->realm, host_class, move(fly_name), length, {}, cell.ptr());
+    auto fn_bits = eno_shim_host_function_create(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        &host_class,
+        reinterpret_cast<uint8_t const*>(name ? name : ""),
+        name ? name_len : 0,
+        length,
+        true,
+        cell.ptr());
     if (is_constructor) {
-        auto proto = JS::Object::create(*vm->realm, vm->realm->intrinsics().object_prototype());
-        fn->define_direct_property(
-            vm->vm->names.prototype,
-            JS::Value { proto.ptr() },
-            JS::PropertyAttributes { static_cast<u8>(JS::Attribute::Writable) });
+        auto obj_proto = decode_val(eno_shim_object_proto_bits(
+            JS::EmbeddingABI::vm_to_abi(*vm->vm),
+            JS::EmbeddingABI::realm_to_abi(*vm->realm)));
+        auto proto = JS::Object::create(*vm->realm, obj_proto.is_object() ? &obj_proto.as_object() : nullptr);
+        auto fn_val = decode_val(fn_bits);
+        if (fn_val.is_object()) {
+            fn_val.as_object().define_direct_property(
+                key_from_raw("prototype", 9),
+                JS::Value { proto.ptr() },
+                JS::PropertyAttributes { static_cast<u8>(JS::Attribute::Writable) });
+        }
         proto->define_direct_property(
             key_from_raw("constructor", 11),
-            JS::Value { fn.ptr() },
+            fn_val,
             JS::PropertyAttributes { static_cast<u8>(JS::Attribute::Writable | JS::Attribute::Configurable) });
     }
-    return ok_res(JS::Value { fn.ptr() });
+    return EnoResult { true, fn_bits };
 }
 
 EnoResult eno_js_call(
@@ -1363,13 +1573,18 @@ EnoResult eno_js_call(
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    AK::Vector<JS::Value, 8> converted;
-    converted.ensure_capacity(arg_count);
-    for (size_t i = 0; i < arg_count; ++i)
-        converted.unchecked_append(decode_val(args[i]));
-    auto res = JS::call(*vm->vm, decode_val(fn), decode_val(this_val), converted.span());
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_call(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        fn,
+        this_val,
+        args,
+        arg_count,
+        &is_err,
+        &out_bits);
     eno_js_drain_microtasks(vm);
-    return from_throw_completion(move(res));
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_construct(
@@ -1380,17 +1595,17 @@ EnoResult eno_js_construct(
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto ctor_val = decode_val(ctor);
-    if (!ctor_val.is_constructor())
-        return err_res(JS::TypeError::create(*vm->realm, "Value is not a constructor"_utf16));
-    AK::Vector<JS::Value, 8> converted;
-    converted.ensure_capacity(arg_count);
-    for (size_t i = 0; i < arg_count; ++i)
-        converted.unchecked_append(decode_val(args[i]));
-    auto res = JS::construct_impl(*vm->vm, ctor_val.as_function(), converted.span());
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    return ok_res(JS::Value { res.release_value().ptr() });
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_construct(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        ctor,
+        args,
+        arg_count,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoJsValue eno_js_error_create(
@@ -1403,67 +1618,23 @@ EnoJsValue eno_js_error_create(
 {
     if (!vm)
         return eno_js_undefined();
-    auto u16_msg = utf16_from_raw(msg, msg_len);
-    GC::Ptr<JS::Error> err;
-    switch (kind) {
-    case ENO_ERR_TYPE:
-        err = JS::TypeError::create(*vm->realm, move(u16_msg));
-        break;
-    case ENO_ERR_RANGE:
-        err = JS::RangeError::create(*vm->realm, move(u16_msg));
-        break;
-    case ENO_ERR_SYNTAX:
-        err = JS::SyntaxError::create(*vm->realm, move(u16_msg));
-        break;
-    case ENO_ERR_REFERENCE:
-        err = JS::ReferenceError::create(*vm->realm, move(u16_msg));
-        break;
-    default:
-        err = JS::Error::create(*vm->realm, move(u16_msg));
-        break;
-    }
-    if (code && code_len > 0) {
-        auto code_val = JS::PrimitiveString::create(*vm->vm, utf16_from_raw(code, code_len));
-        err->define_direct_property(key_from_raw("code", 4), JS::Value { code_val.ptr() }, JS::default_attributes);
-    }
-    return encode_val(JS::Value { err.ptr() });
+    return eno_shim_error_create(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        kind,
+        reinterpret_cast<uint8_t const*>(msg ? msg : ""),
+        msg ? msg_len : 0,
+        reinterpret_cast<uint8_t const*>(code ? code : ""),
+        code ? code_len : 0);
 }
 
 bool eno_js_error_format(EnoVm* vm, EnoJsValue err_raw, EnoString* out)
 {
-    auto val = decode_val(err_raw);
-    if (val.is_object() && val.as_object().has_error_data()) {
-        auto* error_data = val.as_object().error_data();
-        auto name_or_err = vm ? val.as_object().get(key_from_raw("name", 4)) : JS::ThrowCompletionOr<JS::Value> { JS::js_undefined() };
-        auto msg_or_err = vm ? val.as_object().get(key_from_raw("message", 7)) : JS::ThrowCompletionOr<JS::Value> { JS::js_undefined() };
-        AK::Utf16StringBuilder sb;
-        if (!name_or_err.is_error() && !name_or_err.value().is_undefined())
-            sb.append(name_or_err.value().to_utf16_string_without_side_effects());
-        else
-            sb.append("Error"sv);
-        if (!msg_or_err.is_error() && !msg_or_err.value().is_undefined()) {
-            auto msg_u16 = msg_or_err.value().to_utf16_string_without_side_effects();
-            if (!msg_u16.is_empty()) {
-                sb.append(": "sv);
-                sb.append(msg_u16);
-            }
-        }
-        auto stack = error_data->stack_string(JS::CompactTraceback::Yes);
-        if (!stack.is_empty()) {
-            sb.append_ascii('\n');
-            sb.append(stack);
-        }
-        write_eno_utf16_as_utf8(sb.to_string(), out);
-        return true;
-    }
-    if (vm) {
-        auto str_res = val.to_utf16_string(*vm->vm);
-        if (!str_res.is_error()) {
-            write_eno_utf16_as_utf8(str_res.value(), out);
-            return true;
-        }
-    }
-    write_eno_utf16_as_utf8(val.to_utf16_string_without_side_effects(), out);
+    uint8_t* ptr = nullptr;
+    size_t len = 0;
+    if (!eno_shim_error_format(vm ? JS::EmbeddingABI::vm_to_abi(*vm->vm) : nullptr, err_raw, &ptr, &len))
+        return false;
+    write_shim_utf8(ptr, len, out);
     return true;
 }
 
@@ -1471,8 +1642,15 @@ EnoResult eno_js_json_parse(EnoVm* vm, char const* json, size_t len)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto u16 = utf16_from_raw(json, len);
-    return from_throw_completion(JS::JSONObject::parse_json(*vm->vm, u16.utf16_view()));
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_json_parse(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        reinterpret_cast<uint8_t const*>(json ? json : ""),
+        json ? len : 0,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_json_stringify(EnoVm* vm, EnoJsValue val, EnoJsValue replacer, EnoJsValue space)
@@ -1498,42 +1676,66 @@ EnoResult eno_js_json_stringify(EnoVm* vm, EnoJsValue val, EnoJsValue replacer, 
         return err_res(decode_val(err_bits));
     if (!has_str)
         return ok_res(JS::js_undefined());
-    auto u16 = utf16_from_raw(reinterpret_cast<char const*>(str_ptr), str_len);
+    auto s = eno_js_string(vm, reinterpret_cast<char const*>(str_ptr), str_len);
     if (str_ptr)
         eno_shim_free_utf8(str_ptr, str_len);
-    return ok_res(JS::Value { JS::PrimitiveString::create(*vm->vm, move(u16)) });
+    return EnoResult { true, s };
 }
 
 EnoResult eno_js_promise_create(EnoVm* vm, EnoPromiseCapHandle** out_cap, EnoJsValue* out_promise)
 {
     if (!vm || !out_cap || !out_promise)
         return err_res(JS::js_undefined());
-    auto cap_or_err = JS::new_promise_capability(*vm->vm, JS::Value { vm->realm->intrinsics().promise_constructor() });
-    if (cap_or_err.is_error())
-        return err_res(cap_or_err.release_error().value());
-    auto cap = cap_or_err.release_value();
-    auto promise_val = JS::Value { cap->promise() };
-    *out_promise = encode_val(promise_val);
-    *out_cap = new EnoPromiseCapHandle { GC::make_root(cap) };
-    return ok_res(promise_val);
+    void* cap_ptr = nullptr;
+    uint64_t promise_bits = 0;
+    bool is_err = false;
+    uint64_t err_bits = 0;
+    eno_shim_promise_create(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        &cap_ptr,
+        &promise_bits,
+        &is_err,
+        &err_bits);
+    if (is_err)
+        return EnoResult { false, err_bits };
+    *out_promise = promise_bits;
+    *out_cap = new EnoPromiseCapHandle {
+        GC::make_root(GC::Ref<JS::EngineCell> { *reinterpret_cast<JS::EngineCell*>(cap_ptr) })
+    };
+    return EnoResult { true, promise_bits };
 }
 
 EnoResult eno_js_promise_resolve(EnoVm* vm, EnoPromiseCapHandle* cap, EnoJsValue val)
 {
     if (!vm || !cap)
         return err_res(JS::js_undefined());
-    auto res = JS::call(*vm->vm, *cap->capability->resolve(), JS::js_undefined(), decode_val(val));
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_promise_cap_resolve(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        cap->capability.ptr(),
+        val,
+        &is_err,
+        &out_bits);
     eno_js_drain_microtasks(vm);
-    return from_throw_completion(move(res));
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_promise_reject(EnoVm* vm, EnoPromiseCapHandle* cap, EnoJsValue err)
 {
     if (!vm || !cap)
         return err_res(JS::js_undefined());
-    auto res = JS::call(*vm->vm, *cap->capability->reject(), JS::js_undefined(), decode_val(err));
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_promise_cap_reject(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        cap->capability.ptr(),
+        err,
+        &is_err,
+        &out_bits);
     eno_js_drain_microtasks(vm);
-    return from_throw_completion(move(res));
+    return EnoResult { !is_err, out_bits };
 }
 
 void eno_js_promise_cap_destroy(EnoPromiseCapHandle* cap)
@@ -1543,27 +1745,13 @@ void eno_js_promise_cap_destroy(EnoPromiseCapHandle* cap)
 
 int32_t eno_js_promise_state(EnoJsValue promise_raw, EnoJsValue* out_result)
 {
-    auto val = decode_val(promise_raw);
-    if (!val.is_object() || !val.as_object().fast_is<JS::Promise>())
-        return -1;
-    auto& promise = static_cast<JS::Promise&>(val.as_object());
-    if (out_result)
-        *out_result = encode_val(promise.result());
-    switch (promise.state()) {
-    case JS::Promise::State::Pending:
-        return 0;
-    case JS::Promise::State::Fulfilled:
-        return 1;
-    case JS::Promise::State::Rejected:
-        return 2;
-    }
-    return -1;
+    return eno_shim_promise_state(promise_raw, out_result);
 }
 
 void eno_js_promise_mark_handled(EnoJsValue promise_raw)
 {
     auto val = decode_val(promise_raw);
-    if (val.is_object() && val.as_object().fast_is<JS::Promise>())
+    if (val.is_object())
         eno_shim_promise_set_is_handled(JS::EmbeddingABI::object_to_abi(val.as_object()));
 }
 
@@ -1582,8 +1770,8 @@ EnoResult eno_js_eval_script(
     auto parsed = JS::Script::parse(u16_code.utf16_view(), *vm->realm, fname_view, u16_display.utf16_view(), nullptr, 1);
     if (parsed.is_error()) {
         auto errors = parsed.release_error();
-        auto msg = errors.is_empty() ? "Syntax error"_utf16 : errors.first().to_utf16_string();
-        return err_res(JS::SyntaxError::create(*vm->realm, move(msg)));
+        auto msg = errors.is_empty() ? AK::ByteString("Syntax error") : errors.first().message.to_byte_string();
+        return EnoResult { false, make_err_val(vm, ENO_ERR_SYNTAX, msg.characters(), msg.length()) };
     }
     auto script = parsed.release_value();
     vm->state->script_filenames.set(bit_cast<FlatPtr>(script.ptr()), AK::ByteString { fname_view });
@@ -1607,8 +1795,8 @@ EnoResult eno_js_check_script(
     auto parsed = JS::Script::parse(u16_code.utf16_view(), *vm->realm, fname_view, u16_display.utf16_view(), nullptr, 1);
     if (parsed.is_error()) {
         auto errors = parsed.release_error();
-        auto msg = errors.is_empty() ? "Syntax error"_utf16 : errors.first().to_utf16_string();
-        return err_res(JS::SyntaxError::create(*vm->realm, move(msg)));
+        auto msg = errors.is_empty() ? AK::ByteString("Syntax error") : errors.first().message.to_byte_string();
+        return EnoResult { false, make_err_val(vm, ENO_ERR_SYNTAX, msg.characters(), msg.length()) };
     }
     return ok_res(JS::js_undefined());
 }
@@ -1638,10 +1826,14 @@ EnoResult eno_js_check_module(
             &mod_ptr,
             &err_ptr,
             &err_len)) {
-        auto msg = (err_ptr && err_len) ? utf16_from_raw(reinterpret_cast<char const*>(err_ptr), err_len) : "Syntax error"_utf16;
+        EnoJsValue err = make_err_val(
+            vm,
+            ENO_ERR_SYNTAX,
+            reinterpret_cast<char const*>(err_ptr ? err_ptr : reinterpret_cast<uint8_t const*>("Syntax error")),
+            (err_ptr && err_len) ? err_len : 12);
         if (err_ptr)
             eno_shim_free_utf8(err_ptr, err_len);
-        return err_res(JS::SyntaxError::create(*vm->realm, move(msg)));
+        return EnoResult { false, err };
     }
     return ok_res(JS::js_undefined());
 }
@@ -1672,12 +1864,16 @@ EnoResult eno_js_parse_source_module(
             &mod_ptr,
             &err_ptr,
             &err_len)) {
-        auto msg = (err_ptr && err_len) ? utf16_from_raw(reinterpret_cast<char const*>(err_ptr), err_len) : "Syntax error"_utf16;
+        EnoJsValue err = make_err_val(
+            vm,
+            ENO_ERR_SYNTAX,
+            reinterpret_cast<char const*>(err_ptr ? err_ptr : reinterpret_cast<uint8_t const*>("Syntax error")),
+            (err_ptr && err_len) ? err_len : 12);
         if (err_ptr)
             eno_shim_free_utf8(err_ptr, err_len);
-        return err_res(JS::SyntaxError::create(*vm->realm, move(msg)));
+        return EnoResult { false, err };
     }
-    auto mod = JS::EmbeddingABI::module_from_abi(reinterpret_cast<JSModule*>(mod_ptr));
+    auto mod = GC::Ref<JS::Module> { JS::EmbeddingABI::cell_ref_from_abi<JS::Module>(reinterpret_cast<JSModule*>(mod_ptr)) };
     AK::ByteString fname_owned { fname_view };
     vm->state->module_filenames.set(bit_cast<FlatPtr>(mod.ptr()), fname_owned);
     vm->state->modules.set(fname_owned, mod.ptr());
@@ -1709,7 +1905,7 @@ EnoResult eno_js_parse_json_module(
             &err_bits)) {
         return err_res(decode_val(err_bits));
     }
-    auto mod = JS::EmbeddingABI::module_from_abi(reinterpret_cast<JSModule*>(mod_ptr));
+    auto mod = GC::Ref<JS::Module> { JS::EmbeddingABI::cell_ref_from_abi<JS::Module>(reinterpret_cast<JSModule*>(mod_ptr)) };
     vm->state->modules.set(fname_owned, mod.ptr());
     *out_module = new EnoModuleHandle { GC::make_root(mod) };
     return ok_res(JS::js_undefined());
@@ -1728,7 +1924,7 @@ EnoResult eno_js_parse_builtin_esm_module(
         return err_res(JS::js_undefined());
     auto exports_val = decode_val(exports_obj_raw);
     if (!exports_val.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Builtin module exports must be an object"_utf16));
+        return err_msg_res(vm, ENO_ERR_TYPE, "Builtin module exports must be an object");
     AK::ByteString spec_str { AK::StringView { specifier ? specifier : "", specifier_len } };
     auto virtual_name = AK::ByteString::formatted("eno-builtin:{}", spec_str);
     void* mod_ptr = nullptr;
@@ -1746,12 +1942,16 @@ EnoResult eno_js_parse_builtin_esm_module(
             &mod_ptr,
             &err_ptr,
             &err_len)) {
-        auto msg = (err_ptr && err_len) ? utf16_from_raw(reinterpret_cast<char const*>(err_ptr), err_len) : "Builtin ESM syntax error"_utf16;
+        EnoJsValue err = make_err_val(
+            vm,
+            ENO_ERR_SYNTAX,
+            reinterpret_cast<char const*>(err_ptr ? err_ptr : reinterpret_cast<uint8_t const*>("Builtin ESM syntax error")),
+            (err_ptr && err_len) ? err_len : 24);
         if (err_ptr)
             eno_shim_free_utf8(err_ptr, err_len);
-        return err_res(JS::SyntaxError::create(*vm->realm, move(msg)));
+        return EnoResult { false, err };
     }
-    auto mod = JS::EmbeddingABI::module_from_abi(reinterpret_cast<JSModule*>(mod_ptr));
+    auto mod = GC::Ref<JS::Module> { JS::EmbeddingABI::cell_ref_from_abi<JS::Module>(reinterpret_cast<JSModule*>(mod_ptr)) };
     vm->state->builtin_exports.set(spec_str, &exports_val.as_object());
     vm->state->builtin_module_specifiers.set(bit_cast<FlatPtr>(mod.ptr()), spec_str);
     vm->state->module_filenames.set(bit_cast<FlatPtr>(mod.ptr()), virtual_name);
@@ -1776,32 +1976,41 @@ EnoResult eno_js_module_run(EnoVm* vm, EnoModuleHandle* module)
 {
     if (!vm || !module)
         return err_res(JS::js_undefined());
-    auto& load_cap = module->module->load_requested_modules(nullptr);
-    auto& load_promise = static_cast<JS::Promise&>(*load_cap.promise());
-    if (load_promise.state() == JS::Promise::State::Pending) {
-        auto root_p = GC::make_root(GC::Ptr<JS::Promise> { &load_promise });
-        auto check = [](void* ctx) -> bool {
-            auto* root = static_cast<GC::Root<JS::Promise>*>(ctx);
-            return (*root)->state() != JS::Promise::State::Pending;
+    uint64_t load_promise_bits = 0;
+    eno_shim_module_load_link_eval(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::cell_to_abi<JSModule>(*module->module),
+        &load_promise_bits);
+    uint64_t res_bits = 0;
+    int32_t st = eno_shim_promise_state(load_promise_bits, &res_bits);
+    if (st == 0) {
+        struct WaitCtx {
+            EnoJsValue promise_bits;
+            GC::Root<JS::Cell> root;
         };
-        eno_spin_event_loop_cb(vm, JS::EmbeddingABI::vm_to_abi(*vm->vm), check, &root_p);
+        auto p_val = decode_val(load_promise_bits);
+        WaitCtx wctx { load_promise_bits, p_val.is_cell() ? GC::make_root(&p_val.as_cell()) : GC::Root<JS::Cell> {} };
+        auto check = [](void* ctx) -> bool {
+            auto* w = static_cast<WaitCtx*>(ctx);
+            return eno_shim_promise_state(w->promise_bits, nullptr) != 0;
+        };
+        eno_spin_event_loop_cb(vm, JS::EmbeddingABI::vm_to_abi(*vm->vm), check, &wctx);
+        st = eno_shim_promise_state(wctx.promise_bits, &res_bits);
     }
-    if (load_promise.state() == JS::Promise::State::Rejected) {
-        eno_shim_promise_set_is_handled(JS::EmbeddingABI::object_to_abi(load_promise));
-        return err_res(load_promise.result());
+    if (st == 2) {
+        auto p_val = decode_val(load_promise_bits);
+        if (p_val.is_object())
+            eno_shim_promise_set_is_handled(JS::EmbeddingABI::object_to_abi(p_val.as_object()));
+        return EnoResult { false, res_bits };
     }
-    auto link_res = module->module->link(*vm->vm);
-    if (link_res.is_error())
-        return err_res(link_res.release_error().value());
-    auto eval_res = module->module->evaluate(*vm->vm);
-    if (eval_res.is_error())
-        return err_res(eval_res.release_error().value());
-    auto eval_promise_obj = eval_res.release_value()->promise();
-    eno_js_drain_microtasks(vm);
-    auto& eval_promise = static_cast<JS::Promise&>(*eval_promise_obj);
-    if (eval_promise.state() == JS::Promise::State::Rejected)
-        return err_res(eval_promise.result());
-    return ok_res(JS::Value { eval_promise_obj.ptr() });
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_module_link_and_eval(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::cell_to_abi<JSModule>(*module->module),
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_module_get_export(EnoVm* vm, EnoModuleHandle* module, char const* name, size_t name_len)
@@ -1812,7 +2021,7 @@ EnoResult eno_js_module_get_export(EnoVm* vm, EnoModuleHandle* module, char cons
     uint64_t val_bits = 0;
     eno_shim_module_get_export(
         JS::EmbeddingABI::vm_to_abi(*vm->vm),
-        JS::EmbeddingABI::module_to_abi(*module->module),
+        JS::EmbeddingABI::cell_to_abi<JSModule>(*module->module),
         reinterpret_cast<uint8_t const*>(name ? name : ""),
         name ? name_len : 0,
         &is_err,
@@ -1849,16 +2058,7 @@ void eno_js_drain_microtasks(EnoVm* vm)
     if (!vm || vm->draining_microtasks)
         return;
     vm->draining_microtasks = true;
-    while (!vm->state->pending_jobs.is_empty() && !vm->vm->interrupt_requested()) {
-        auto job = vm->state->pending_jobs.take_first();
-        uint64_t job_ctx = vm->state->pending_job_ctx_ids.is_empty()
-            ? 0
-            : vm->state->pending_job_ctx_ids.take_first();
-        uint64_t prev_ctx = vm->current_async_context_id;
-        vm->current_async_context_id = job_ctx;
-        (void)job.run();
-        vm->current_async_context_id = prev_ctx;
-    }
+    eno_shim_drain_promise_jobs(JS::EmbeddingABI::vm_to_abi(*vm->vm));
     vm->draining_microtasks = false;
     eno_js_drain_finalizers(vm);
 }
@@ -1876,7 +2076,7 @@ void eno_js_set_async_context_id(EnoVm* vm, uint64_t id)
 
 bool eno_js_has_pending_microtasks(EnoVm* vm)
 {
-    return vm && !vm->state->pending_jobs.is_empty();
+    return vm && !js_vm_default_host_promise_job_queue_is_empty(JS::EmbeddingABI::vm_to_abi(*vm->vm));
 }
 
 size_t eno_js_take_unhandled_rejections(EnoVm* vm, EnoRootHandle*** out_promises)
@@ -1892,8 +2092,12 @@ size_t eno_js_take_unhandled_rejections(EnoVm* vm, EnoRootHandle*** out_promises
         return 0;
     size_t valid = 0;
     for (auto const& promise : vm->state->unhandled_rejections) {
-        if (!promise->is_handled()) {
-            arr[valid++] = new EnoRootHandle { GC::make_root(JS::Value { promise.ptr() }) };
+        if (!eno_shim_promise_is_handled(JS::EmbeddingABI::object_to_abi(*promise))) {
+            arr[valid++] = new EnoRootHandle {
+                true,
+                GC::make_root(reinterpret_cast<JS::Cell*>(promise.ptr())),
+                encode_val(JS::Value(promise.ptr())),
+            };
         }
     }
     vm->state->unhandled_rejections.clear();
@@ -1916,14 +2120,17 @@ void eno_js_root_array_free(EnoRootHandle** ptr, size_t count)
 
 EnoRootHandle* eno_js_root_create(EnoJsValue val)
 {
-    return new EnoRootHandle { GC::make_root(decode_val(val)) };
+    auto v = decode_val(val);
+    if (v.is_cell())
+        return new EnoRootHandle { true, GC::make_root(&v.as_cell()), val };
+    return new EnoRootHandle { false, {}, val };
 }
 
 EnoJsValue eno_js_root_value(EnoRootHandle* root)
 {
     if (!root)
         return eno_js_undefined();
-    return encode_val(root->value.value());
+    return root->raw;
 }
 
 void eno_js_root_destroy(EnoRootHandle* root)
@@ -1983,29 +2190,41 @@ EnoResult eno_js_object_attach_finalizer(
         return err_res(JS::js_undefined());
     auto obj_val = decode_val(obj_raw);
     if (!obj_val.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
+        return err_msg_res(vm, ENO_ERR_TYPE, "Expected object");
     auto sym = ensure_private_sym(vm, 4);
-    if (!sym)
-        return err_res(JS::Error::create(*vm->realm, "Failed creating finalizer symbol"_utf16));
+    if (!sym.is_symbol())
+        return err_msg_res(vm, ENO_ERR_ERROR, "Failed creating finalizer symbol");
 
     auto flag = AK::make_ref_counted<EnoFinalizerFlag>();
     auto cell = vm->vm->heap().allocate<EnoFinalizerCell>(vm, vm->liveness, flag, finalizer_id);
-    auto holder = JS::HostFunction::create(*vm->realm, ENO_FIN_HOST_CLASS, ""_utf16_fly_string, 0, {}, cell.ptr());
+    auto holder_bits = eno_shim_host_function_create(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        &ENO_FIN_HOST_CLASS,
+        nullptr,
+        0,
+        0,
+        true,
+        cell.ptr());
 
-    auto& target = obj_val.as_object();
-    JS::PropertyKey key { *sym };
-    auto existing_res = target.get(key);
-    GC::Ptr<JS::Array> arr;
-    if (!existing_res.is_error() && existing_res.value().is_object() && existing_res.value().as_object().fast_is<JS::Array>()) {
-        arr = &static_cast<JS::Array&>(existing_res.release_value().as_object());
+    auto existing_res = eno_js_object_get_val(vm, obj_raw, encode_val(sym));
+    EnoJsValue arr_val = 0;
+    if (existing_res.ok && eno_js_value_kind(existing_res.value) == ENO_VAL_ARRAY) {
+        arr_val = existing_res.value;
     } else {
-        auto new_arr = MUST(JS::Array::create(*vm->realm, 0));
-        arr = new_arr.ptr();
-        target.define_direct_property(key, JS::Value { arr.ptr() }, JS::PropertyAttributes { 0 });
+        arr_val = eno_shim_array_create(
+            JS::EmbeddingABI::vm_to_abi(*vm->vm),
+            JS::EmbeddingABI::realm_to_abi(*vm->realm),
+            nullptr,
+            0);
+        eno_js_object_define_prop_val(
+            vm, obj_raw, encode_val(sym),
+            true, arr_val, false, 0, false, 0,
+            false, false, false);
     }
-    auto len_res = JS::length_of_array_like(*vm->vm, *arr);
-    size_t idx = len_res.is_error() ? 0 : len_res.value();
-    MUST(arr->set(JS::PropertyKey { static_cast<u32>(idx) }, JS::Value { holder.ptr() }, JS::Object::ShouldThrowExceptions::Yes));
+    bool ok_len = false;
+    size_t idx = eno_js_array_length(vm, arr_val, &ok_len);
+    (void)eno_js_object_set_index(vm, arr_val, static_cast<uint32_t>(ok_len ? idx : 0), holder_bits);
 
     if (out_fin)
         *out_fin = new EnoFinalizerHandle { move(flag) };
@@ -2050,13 +2269,15 @@ EnoResult eno_js_object_set_private_slot(EnoVm* vm, EnoJsValue obj_raw, uint8_t 
         return err_res(JS::js_undefined());
     auto target = decode_val(obj_raw);
     if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
+        return err_msg_res(vm, ENO_ERR_TYPE, "Expected object");
     auto sym = ensure_private_sym(vm, slot_kind);
-    if (!sym)
-        return err_res(JS::Error::create(*vm->realm, "Symbol allocation failed"_utf16));
-    auto bi = JS::BigInt::create_from_u64(*vm->vm, val);
-    target.as_object().define_direct_property(JS::PropertyKey { *sym }, JS::Value { bi.ptr() }, JS::PropertyAttributes { 0 });
-    return ok_res(JS::js_undefined());
+    if (!sym.is_symbol())
+        return err_msg_res(vm, ENO_ERR_ERROR, "Symbol allocation failed");
+    auto bi = eno_js_bigint_from_u64(vm, val);
+    return eno_js_object_define_prop_val(
+        vm, obj_raw, encode_val(sym),
+        true, bi, false, 0, false, 0,
+        false, false, false);
 }
 
 bool eno_js_object_get_private_slot(EnoVm* vm, EnoJsValue obj_raw, uint8_t slot_kind, uint64_t* out_val)
@@ -2066,23 +2287,22 @@ bool eno_js_object_get_private_slot(EnoVm* vm, EnoJsValue obj_raw, uint8_t slot_
     auto target = decode_val(obj_raw);
     if (!target.is_object())
         return false;
-    auto sym = vm->state ? vm->state->private_syms[slot_kind] : nullptr;
-    if (!sym)
+    auto sym = vm->state ? vm->state->private_syms[slot_kind] : JS::js_undefined();
+    if (!sym.is_symbol())
         return false;
-    auto has = target.as_object().has_own_property(JS::PropertyKey { *sym });
-    if (has.is_error() || !has.value())
+    bool has = false;
+    auto has_res = eno_js_object_has_own_val(vm, obj_raw, encode_val(sym), &has);
+    if (!has_res.ok || !has)
         return false;
-    auto v_res = target.as_object().get(JS::PropertyKey { *sym });
-    if (v_res.is_error())
-        return false;
-    auto v = v_res.release_value();
-    if (!v.is_bigint())
+    auto v_res = eno_js_object_get_val(vm, obj_raw, encode_val(sym));
+    if (!v_res.ok || !decode_val(v_res.value).is_bigint())
         return false;
     if (out_val) {
-        auto words = v.as_bigint().magnitude_words();
-        u64 lo = words.size() > 0 ? words[0] : 0;
-        u64 hi = words.size() > 1 ? words[1] : 0;
-        *out_val = lo | (hi << 32);
+        size_t wc = 1;
+        uint64_t w = 0;
+        if (!eno_shim_bigint_to_words(v_res.value, nullptr, &wc, &w))
+            return false;
+        *out_val = wc > 0 ? w : 0;
     }
     return true;
 }
@@ -2094,29 +2314,12 @@ bool eno_js_object_clear_private_slot(EnoVm* vm, EnoJsValue obj_raw, uint8_t slo
     auto target = decode_val(obj_raw);
     if (!target.is_object())
         return false;
-    auto sym = vm->state ? vm->state->private_syms[slot_kind] : nullptr;
-    if (!sym)
+    auto sym = vm->state ? vm->state->private_syms[slot_kind] : JS::js_undefined();
+    if (!sym.is_symbol())
         return false;
-    auto res = target.as_object().internal_delete(JS::PropertyKey { *sym });
-    return !res.is_error() && res.value();
-}
-
-static int32_t to_napi_ta_type(JS::TypedArrayBase::Kind kind)
-{
-    switch (kind) {
-    case JS::TypedArrayBase::Kind::Int8Array: return 0;
-    case JS::TypedArrayBase::Kind::Uint8Array: return 1;
-    case JS::TypedArrayBase::Kind::Uint8ClampedArray: return 2;
-    case JS::TypedArrayBase::Kind::Int16Array: return 3;
-    case JS::TypedArrayBase::Kind::Uint16Array: return 4;
-    case JS::TypedArrayBase::Kind::Int32Array: return 5;
-    case JS::TypedArrayBase::Kind::Uint32Array: return 6;
-    case JS::TypedArrayBase::Kind::Float32Array: return 7;
-    case JS::TypedArrayBase::Kind::Float64Array: return 8;
-    case JS::TypedArrayBase::Kind::BigInt64Array: return 9;
-    case JS::TypedArrayBase::Kind::BigUint64Array: return 10;
-    default: return -1;
-    }
+    bool out = false;
+    auto res = eno_js_object_delete_val(vm, obj_raw, encode_val(sym), &out);
+    return res.ok && out;
 }
 
 int32_t eno_js_buffer_info(
@@ -2127,57 +2330,7 @@ int32_t eno_js_buffer_info(
     EnoJsValue* out_ab,
     size_t* out_byte_offset)
 {
-    if (out_ptr) *out_ptr = nullptr;
-    if (out_byte_len) *out_byte_len = 0;
-    if (out_ta_kind) *out_ta_kind = -1;
-    if (out_ab) *out_ab = eno_js_undefined();
-    if (out_byte_offset) *out_byte_offset = 0;
-
-    auto val = decode_val(v);
-    if (!val.is_object())
-        return 0;
-    auto& obj = val.as_object();
-
-    if (obj.fast_is<JS::ArrayBuffer>()) {
-        auto& ab = static_cast<JS::ArrayBuffer&>(obj);
-        if (ab.is_detached()) {
-            if (out_ab) *out_ab = v;
-            return 1;
-        }
-        size_t len = ab.byte_length();
-        if (out_byte_len) *out_byte_len = len;
-        if (out_ptr) *out_ptr = len > 0 ? ab.data_at(0) : nullptr;
-        if (out_ab) *out_ab = v;
-        return 1;
-    }
-    if (obj.fast_is<JS::TypedArrayBase>()) {
-        auto& ta = static_cast<JS::TypedArrayBase&>(obj);
-        auto witness = JS::make_typed_array_with_buffer_witness_record(ta, JS::ArrayBuffer::Order::Unordered);
-        auto* ab = ta.viewed_array_buffer();
-        if (out_ta_kind) *out_ta_kind = to_napi_ta_type(ta.kind());
-        if (out_ab && ab) *out_ab = encode_val(JS::Value { ab });
-        if (out_byte_offset) *out_byte_offset = ta.byte_offset();
-        if (JS::is_typed_array_out_of_bounds(witness) || !ab || ab->is_detached())
-            return 2;
-        size_t blen = JS::typed_array_byte_length(witness);
-        if (out_byte_len) *out_byte_len = blen;
-        if (out_ptr) *out_ptr = blen > 0 ? ab->data_at(ta.byte_offset()) : nullptr;
-        return 2;
-    }
-    if (obj.fast_is<JS::DataView>()) {
-        auto& dv = static_cast<JS::DataView&>(obj);
-        auto witness = JS::make_data_view_with_buffer_witness_record(dv, JS::ArrayBuffer::Order::Unordered);
-        auto* ab = dv.viewed_array_buffer();
-        if (out_ab && ab) *out_ab = encode_val(JS::Value { ab });
-        if (out_byte_offset) *out_byte_offset = dv.byte_offset();
-        if (JS::is_view_out_of_bounds(witness) || !ab || ab->is_detached())
-            return 3;
-        size_t blen = JS::get_view_byte_length(witness);
-        if (out_byte_len) *out_byte_len = blen;
-        if (out_ptr) *out_ptr = blen > 0 ? ab->data_at(dv.byte_offset()) : nullptr;
-        return 3;
-    }
-    return 0;
+    return eno_shim_buffer_info(v, out_ptr, out_byte_len, out_ta_kind, out_ab, out_byte_offset);
 }
 
 EnoResult eno_js_arraybuffer_create(EnoVm* vm, size_t byte_length, uint8_t** out_ptr)
@@ -2186,35 +2339,38 @@ EnoResult eno_js_arraybuffer_create(EnoVm* vm, size_t byte_length, uint8_t** out
         *out_ptr = nullptr;
     if (!vm)
         return err_res(JS::js_undefined());
-    auto ab_or_err = JS::ArrayBuffer::create(*vm->realm, byte_length);
-    if (ab_or_err.is_error())
-        return err_res(ab_or_err.release_error().value());
-    auto ab = ab_or_err.release_value();
-    if (out_ptr)
-        *out_ptr = byte_length > 0 ? ab->data_at(0) : nullptr;
-    return ok_res(JS::Value { ab.ptr() });
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_arraybuffer_create(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        byte_length,
+        nullptr,
+        0,
+        out_ptr,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_arraybuffer_detach(EnoVm* vm, EnoJsValue ab_raw)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto val = decode_val(ab_raw);
-    if (!val.is_object() || !val.as_object().fast_is<JS::ArrayBuffer>())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected ArrayBuffer"_utf16));
-    auto& ab = static_cast<JS::ArrayBuffer&>(val.as_object());
-    auto res = ab.detach_and_take_data_block(*vm->vm);
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    return ok_res(JS::js_undefined());
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_arraybuffer_detach(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        ab_raw,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 bool eno_js_arraybuffer_is_detached(EnoJsValue ab_raw)
 {
-    auto val = decode_val(ab_raw);
-    if (!val.is_object() || !val.as_object().fast_is<JS::ArrayBuffer>())
-        return false;
-    return static_cast<JS::ArrayBuffer&>(val.as_object()).is_detached();
+    return eno_shim_arraybuffer_is_detached(ab_raw);
 }
 
 EnoResult eno_js_typedarray_create(
@@ -2226,75 +2382,63 @@ EnoResult eno_js_typedarray_create(
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto ab_val = decode_val(ab_raw);
-    if (!ab_val.is_object() || !ab_val.as_object().fast_is<JS::ArrayBuffer>())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected ArrayBuffer"_utf16));
-    auto& ab = static_cast<JS::ArrayBuffer&>(ab_val.as_object());
-    JS::TypedArrayBase::Kind js_kind;
-    switch (ta_kind) {
-    case 0: js_kind = JS::TypedArrayBase::Kind::Int8Array; break;
-    case 1: js_kind = JS::TypedArrayBase::Kind::Uint8Array; break;
-    case 2: js_kind = JS::TypedArrayBase::Kind::Uint8ClampedArray; break;
-    case 3: js_kind = JS::TypedArrayBase::Kind::Int16Array; break;
-    case 4: js_kind = JS::TypedArrayBase::Kind::Uint16Array; break;
-    case 5: js_kind = JS::TypedArrayBase::Kind::Int32Array; break;
-    case 6: js_kind = JS::TypedArrayBase::Kind::Uint32Array; break;
-    case 7: js_kind = JS::TypedArrayBase::Kind::Float32Array; break;
-    case 8: js_kind = JS::TypedArrayBase::Kind::Float64Array; break;
-    case 9: js_kind = JS::TypedArrayBase::Kind::BigInt64Array; break;
-    case 10: js_kind = JS::TypedArrayBase::Kind::BigUint64Array; break;
-    default: return err_res(JS::RangeError::create(*vm->realm, "Invalid TypedArray kind"_utf16));
-    }
-    size_t elem_size = JS::typed_array_element_size(js_kind);
-    size_t byte_len = length * elem_size;
-    if (ab.is_detached() || byte_offset > ab.byte_length() || byte_len > ab.byte_length() - byte_offset)
-        return err_res(JS::RangeError::create(*vm->realm, "TypedArray bounds exceed ArrayBuffer"_utf16));
-    auto ta = JS::TypedArrayBase::create_from_slots(*vm->realm, js_kind, ab, JS::ByteLength(length), JS::ByteLength(byte_len), byte_offset);
-    return ok_res(JS::Value { ta.ptr() });
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_typedarray_create(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        ta_kind,
+        length,
+        ab_raw,
+        byte_offset,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 bool eno_js_is_dataview(EnoJsValue v)
 {
-    auto val = decode_val(v);
-    return val.is_object() && val.as_object().fast_is<JS::DataView>();
+    return eno_shim_is_dataview(v);
 }
 
 EnoResult eno_js_dataview_create(EnoVm* vm, size_t byte_length, EnoJsValue ab_raw, size_t byte_offset)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto ab_val = decode_val(ab_raw);
-    if (!ab_val.is_object() || !ab_val.as_object().fast_is<JS::ArrayBuffer>())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected ArrayBuffer"_utf16));
-    auto& ab = static_cast<JS::ArrayBuffer&>(ab_val.as_object());
-    if (ab.is_detached() || byte_offset > ab.byte_length() || byte_length > ab.byte_length() - byte_offset)
-        return err_res(JS::RangeError::create(*vm->realm, "DataView bounds exceed ArrayBuffer"_utf16));
-    auto dv = JS::DataView::create(*vm->realm, &ab, JS::ByteLength(byte_length), byte_offset);
-    return ok_res(JS::Value { dv.ptr() });
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_dataview_create(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        byte_length,
+        ab_raw,
+        byte_offset,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_date_create(EnoVm* vm, double time_ms)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto d = JS::Date::create(*vm->realm, time_ms);
-    return ok_res(JS::Value { d.ptr() });
+    return EnoResult {
+        true,
+        eno_shim_date_create(
+            JS::EmbeddingABI::vm_to_abi(*vm->vm),
+            JS::EmbeddingABI::realm_to_abi(*vm->realm),
+            time_ms),
+    };
 }
 
 bool eno_js_is_date(EnoJsValue v)
 {
-    auto val = decode_val(v);
-    return val.is_object() && val.as_object().fast_is<JS::Date>();
+    return eno_shim_is_date(v);
 }
 
 bool eno_js_date_value(EnoJsValue v, double* out_time)
 {
-    auto val = decode_val(v);
-    if (!val.is_object() || !val.as_object().fast_is<JS::Date>())
-        return false;
-    if (out_time)
-        *out_time = static_cast<JS::Date&>(val.as_object()).date_value();
-    return true;
+    return eno_shim_date_value(v, out_time);
 }
 
 EnoResult eno_js_bigint_from_words(
@@ -2305,19 +2449,10 @@ EnoResult eno_js_bigint_from_words(
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    AK::Vector<u32> words32;
-    if (word_count > 0 && words) {
-        words32.ensure_capacity(word_count * 2);
-        for (size_t i = 0; i < word_count; ++i) {
-            words32.unchecked_append(static_cast<u32>(words[i] & 0xFFFFFFFFu));
-            words32.unchecked_append(static_cast<u32>(words[i] >> 32));
-        }
-        while (!words32.is_empty() && words32.last() == 0)
-            words32.take_last();
-    }
-    bool neg = is_negative && !words32.is_empty();
-    auto bi = JS::BigInt::create(*vm->vm, neg, words32.span());
-    return ok_res(JS::Value { bi.ptr() });
+    return EnoResult {
+        true,
+        eno_shim_bigint_from_words(JS::EmbeddingABI::vm_to_abi(*vm->vm), is_negative, word_count, words),
+    };
 }
 
 bool eno_js_bigint_to_words(
@@ -2326,36 +2461,12 @@ bool eno_js_bigint_to_words(
     size_t* inout_word_count,
     uint64_t* out_words)
 {
-    auto val = decode_val(v);
-    if (!val.is_bigint())
-        return false;
-    auto const& bi = val.as_bigint();
-    if (out_is_negative)
-        *out_is_negative = bi.is_negative();
-    auto words32 = bi.magnitude_words();
-    size_t needed64 = (words32.size() + 1) / 2;
-    if (inout_word_count) {
-        size_t cap = *inout_word_count;
-        *inout_word_count = needed64;
-        if (out_words) {
-            size_t n = AK::min(cap, needed64);
-            for (size_t i = 0; i < n; ++i) {
-                u64 lo = (2 * i < words32.size()) ? words32[2 * i] : 0;
-                u64 hi = (2 * i + 1 < words32.size()) ? words32[2 * i + 1] : 0;
-                out_words[i] = lo | (hi << 32);
-            }
-        }
-    }
-    return true;
+    return eno_shim_bigint_to_words(v, out_is_negative, inout_word_count, out_words);
 }
 
 bool eno_js_strict_equals(EnoJsValue lhs_raw, EnoJsValue rhs_raw)
 {
-    auto lhs = decode_val(lhs_raw);
-    auto rhs = decode_val(rhs_raw);
-    if (lhs.is_number() && rhs.is_number())
-        return lhs.as_double() == rhs.as_double();
-    return JS::same_value(lhs, rhs);
+    return eno_shim_strict_equals(lhs_raw, rhs_raw);
 }
 
 EnoJsValue eno_js_get_new_target(EnoVm* vm)
@@ -2369,29 +2480,38 @@ EnoResult eno_js_object_get_val(EnoVm* vm, EnoJsValue obj, EnoJsValue key_val)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto target = decode_val(obj);
-    if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
-    auto kr = JS::PropertyKey::from_value(*vm->vm, decode_val(key_val));
-    if (kr.is_error())
-        return err_res(kr.release_error().value());
-    return from_throw_completion(target.as_object().get(kr.release_value()));
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_op_val(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        0,
+        obj,
+        key_val,
+        0,
+        nullptr,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_object_set_val(EnoVm* vm, EnoJsValue obj, EnoJsValue key_val, EnoJsValue val)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto target = decode_val(obj);
-    if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
-    auto kr = JS::PropertyKey::from_value(*vm->vm, decode_val(key_val));
-    if (kr.is_error())
-        return err_res(kr.release_error().value());
-    auto res = target.as_object().set(kr.release_value(), decode_val(val), JS::Object::ShouldThrowExceptions::Yes);
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    return ok_res(JS::js_undefined());
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_op_val(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        1,
+        obj,
+        key_val,
+        val,
+        nullptr,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_object_has_val(EnoVm* vm, EnoJsValue obj, EnoJsValue key_val, bool* out)
@@ -2399,17 +2519,19 @@ EnoResult eno_js_object_has_val(EnoVm* vm, EnoJsValue obj, EnoJsValue key_val, b
     if (out) *out = false;
     if (!vm)
         return err_res(JS::js_undefined());
-    auto target = decode_val(obj);
-    if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
-    auto kr = JS::PropertyKey::from_value(*vm->vm, decode_val(key_val));
-    if (kr.is_error())
-        return err_res(kr.release_error().value());
-    auto res = target.as_object().has_property(kr.release_value());
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    if (out) *out = res.value();
-    return ok_res(JS::Value(res.value()));
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_op_val(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        2,
+        obj,
+        key_val,
+        0,
+        out,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_object_has_own_val(EnoVm* vm, EnoJsValue obj, EnoJsValue key_val, bool* out)
@@ -2417,17 +2539,19 @@ EnoResult eno_js_object_has_own_val(EnoVm* vm, EnoJsValue obj, EnoJsValue key_va
     if (out) *out = false;
     if (!vm)
         return err_res(JS::js_undefined());
-    auto target = decode_val(obj);
-    if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
-    auto kr = JS::PropertyKey::from_value(*vm->vm, decode_val(key_val));
-    if (kr.is_error())
-        return err_res(kr.release_error().value());
-    auto res = target.as_object().has_own_property(kr.release_value());
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    if (out) *out = res.value();
-    return ok_res(JS::Value(res.value()));
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_op_val(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        3,
+        obj,
+        key_val,
+        0,
+        out,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_object_delete_val(EnoVm* vm, EnoJsValue obj, EnoJsValue key_val, bool* out)
@@ -2435,17 +2559,19 @@ EnoResult eno_js_object_delete_val(EnoVm* vm, EnoJsValue obj, EnoJsValue key_val
     if (out) *out = false;
     if (!vm)
         return err_res(JS::js_undefined());
-    auto target = decode_val(obj);
-    if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
-    auto kr = JS::PropertyKey::from_value(*vm->vm, decode_val(key_val));
-    if (kr.is_error())
-        return err_res(kr.release_error().value());
-    auto res = target.as_object().internal_delete(kr.release_value());
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    if (out) *out = res.value();
-    return ok_res(JS::Value(res.value()));
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_op_val(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        4,
+        obj,
+        key_val,
+        0,
+        out,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_object_define_prop_val(
@@ -2464,50 +2590,41 @@ EnoResult eno_js_object_define_prop_val(
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto target = decode_val(obj);
-    if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
-    auto kr = JS::PropertyKey::from_value(*vm->vm, decode_val(key_val));
-    if (kr.is_error())
-        return err_res(kr.release_error().value());
-    JS::PropertyDescriptor desc {};
-    if (has_getter || has_setter) {
-        if (has_getter) {
-            auto gv = decode_val(getter);
-            if (gv.is_function())
-                desc.get = &gv.as_function();
-        }
-        if (has_setter) {
-            auto sv = decode_val(setter);
-            if (sv.is_function())
-                desc.set = &sv.as_function();
-        }
-    } else if (has_value) {
-        desc.value = decode_val(value);
-        desc.writable = writable;
-    }
-    desc.enumerable = enumerable;
-    desc.configurable = configurable;
-    auto res = target.as_object().internal_define_own_property(kr.release_value(), desc);
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    if (!res.value())
-        return err_res(JS::TypeError::create(*vm->realm, "Cannot define property"_utf16));
-    return ok_res(JS::js_undefined());
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_define_prop_val(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        obj,
+        key_val,
+        has_value,
+        value,
+        has_getter,
+        getter,
+        has_setter,
+        setter,
+        writable,
+        enumerable,
+        configurable,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_object_set_integrity(EnoVm* vm, EnoJsValue obj, bool sealed)
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto target = decode_val(obj);
-    if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
-    auto res = target.as_object().set_integrity_level(
-        sealed ? JS::Object::IntegrityLevel::Sealed : JS::Object::IntegrityLevel::Frozen);
-    if (res.is_error())
-        return err_res(res.release_error().value());
-    return ok_res(JS::Value(res.value()));
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_set_integrity(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        obj,
+        sealed,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 EnoResult eno_js_object_get_all_property_names(
@@ -2519,62 +2636,23 @@ EnoResult eno_js_object_get_all_property_names(
 {
     if (!vm)
         return err_res(JS::js_undefined());
-    auto target = decode_val(obj);
-    if (!target.is_object())
-        return err_res(JS::TypeError::create(*vm->realm, "Expected object"_utf16));
-
-    GC::RootVector<JS::Value> collected;
-    AK::HashTable<JS::PropertyKey> seen;
-
-    GC::Ptr<JS::Object> cursor = &target.as_object();
-    while (cursor) {
-        auto own_res = cursor->internal_own_property_keys();
-        if (own_res.is_error())
-            return err_res(own_res.release_error().value());
-        for (auto const& k_val : own_res.release_value()) {
-            if (is_internal_private_symbol(vm, k_val))
-                continue;
-            if ((filter & (1u << 3)) && !k_val.is_symbol()) // napi_key_skip_strings
-                continue;
-            if ((filter & (1u << 4)) && k_val.is_symbol()) // napi_key_skip_symbols
-                continue;
-            auto kr = JS::PropertyKey::from_value(*vm->vm, k_val);
-            if (kr.is_error())
-                continue;
-            auto pk = kr.release_value();
-            if (seen.contains(pk))
-                continue;
-
-            auto desc_res = cursor->internal_get_own_property(pk);
-            if (desc_res.is_error())
-                continue;
-            auto desc = desc_res.release_value();
-            if (!desc.has_value())
-                continue;
-            if ((filter & 1u) && !desc->writable.value_or(false))
-                continue;
-            if ((filter & (1u << 1)) && !desc->enumerable.value_or(false))
-                continue;
-            if ((filter & (1u << 2)) && !desc->configurable.value_or(false))
-                continue;
-
-            seen.set(pk);
-            if (!numbers_to_strings && pk.is_number()) {
-                collected.append(JS::Value(static_cast<double>(pk.as_number())));
-            } else {
-                collected.append(k_val);
-            }
-        }
-        if (own_only)
-            break;
-        auto proto_res = cursor->internal_get_prototype_of();
-        if (proto_res.is_error())
-            break;
-        cursor = proto_res.release_value();
-    }
-
-    auto arr = JS::Array::create_from(*vm->realm, collected);
-    return ok_res(JS::Value { arr.ptr() });
+    uint64_t syms[5];
+    size_t syms_len = 0;
+    collect_private_syms(vm, syms, &syms_len);
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_get_all_property_names(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        obj,
+        syms,
+        syms_len,
+        own_only,
+        filter,
+        numbers_to_strings,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
 }
 
 class EnoWasmOwnerCell final : public GC::Cell {
@@ -2660,9 +2738,16 @@ EnoResult eno_js_wasm_owner_create(EnoVm* vm, void* wasm_cell)
     if (!vm || !vm->realm)
         return err_res(JS::js_undefined());
     auto owner_cell = vm->vm->heap().allocate<EnoWasmOwnerCell>(wasm_cell);
-    auto holder = JS::HostFunction::create_without_own_properties(
-        *vm->realm, ENO_WASM_OWNER_CLASS, {}, nullptr, owner_cell.ptr());
-    return ok_res(JS::Value { holder.ptr() });
+    auto holder_bits = eno_shim_host_function_create(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        &ENO_WASM_OWNER_CLASS,
+        nullptr,
+        0,
+        0,
+        false,
+        owner_cell.ptr());
+    return EnoResult { true, holder_bits };
 }
 
 EnoResult eno_js_arraybuffer_from_external_storage(
@@ -2674,25 +2759,24 @@ EnoResult eno_js_arraybuffer_from_external_storage(
     if (!vm || !vm->realm)
         return err_res(JS::js_undefined());
     if (handle_bits == 0)
-        return err_res(JS::Error::create(*vm->realm, "Null primitive storage handle"_utf16));
-    auto owner_v = decode_val(owner_cell_val);
-    if (!owner_v.is_object() || !JS::HostFunction::is_engine_class_of(owner_v.as_object()))
-        return err_res(JS::TypeError::create(*vm->realm, "Expected Wasm owner cell"_utf16));
-    auto& host_fn = static_cast<JS::HostFunction&>(owner_v.as_object());
-    if (&host_fn.host_class() != &ENO_WASM_OWNER_CLASS)
-        return err_res(JS::TypeError::create(*vm->realm, "Invalid Wasm owner cell"_utf16));
-    auto owner_cell = host_fn.host_data();
+        return err_msg_res(vm, ENO_ERR_ERROR, "Null primitive storage handle");
+    JSHostClass const* hc = nullptr;
+    void* owner_cell = nullptr;
+    if (!eno_shim_host_function_info(owner_cell_val, &hc, &owner_cell))
+        return err_msg_res(vm, ENO_ERR_TYPE, "Expected Wasm owner cell");
+    if (hc != &ENO_WASM_OWNER_CLASS)
+        return err_msg_res(vm, ENO_ERR_TYPE, "Invalid Wasm owner cell");
     if (!owner_cell)
-        return err_res(JS::TypeError::create(*vm->realm, "Missing Wasm owner cell"_utf16));
+        return err_msg_res(vm, ENO_ERR_TYPE, "Missing Wasm owner cell");
 
-    GC::PrimitiveStorageHandle handle {
-        .index = static_cast<u32>(handle_bits & 0xFFFFFFFFu),
-        .generation = static_cast<u32>(handle_bits >> 32),
-    };
-    JS::DataBlock::ExternalPrimitiveStorage storage { *owner_cell, handle, fixed_byte_len };
-    JS::DataBlock block { move(storage), JS::DataBlock::Shared::No };
-    auto ab = JS::ArrayBuffer::create(*vm->realm, move(block));
-    return ok_res(JS::Value { ab.ptr() });
+    auto ab_bits = eno_shim_arraybuffer_from_external(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        owner_cell,
+        static_cast<u32>(handle_bits & 0xFFFFFFFFu),
+        static_cast<u32>(handle_bits >> 32),
+        fixed_byte_len);
+    return EnoResult { true, ab_bits };
 }
 
 void eno_js_gc_visitor_visit_val(void* visitor_ptr, EnoJsValue val_raw)
