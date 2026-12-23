@@ -1,5 +1,5 @@
 class Eno < Formula
-  desc "JavaScript, TypeScript and WebAssembly runtime (Go on Linux, Epic on Apple Silicon)"
+  desc "JavaScript, TypeScript and WebAssembly runtime"
   homepage "https://github.com/eno-sh/enojs"
   version "0.1.0"
   license "MIT"
@@ -17,10 +17,15 @@ class Eno < Formula
   end
 
   on_macos do
-    depends_on arch: :arm64
     depends_on "icu4c@79"
-    url "https://github.com/eno-sh/enojs/releases/download/v0.1.0/eno-0.1.0-epic-macos-aarch64.tar.gz"
-    sha256 "3ad053afddba509d39d3231825b847da0a7e3ae08965e8088cc14d02a94467e3"
+    on_arm do
+      url "https://github.com/eno-sh/enojs/releases/download/v0.1.0/eno-0.1.0-epic-macos-aarch64.tar.gz"
+      sha256 "3ad053afddba509d39d3231825b847da0a7e3ae08965e8088cc14d02a94467e3"
+    end
+    on_intel do
+      url "https://github.com/eno-sh/enojs/releases/download/v0.1.0/eno-0.1.0-go-macos-x86_64.tar.gz"
+      sha256 "390a9a040655e83e021ca2d73185c0def55511f61f30f77a8d8624909991ba9f"
+    end
   end
 
   depends_on "openssl@3"
