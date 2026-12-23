@@ -1,5 +1,5 @@
 {
-  "name": "@eno-sh/eno",
+  "name": "@aman-mohammad-max/eno",
   "version": "0.1.0",
   "description": "Launcher for Eno.js Go on Linux and Intel Macs and Epic on Apple Silicon. Downloads the verified runtime on first run.",
   "license": "MIT",
