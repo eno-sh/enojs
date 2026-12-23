@@ -620,15 +620,24 @@ fn setup_extra_stdio_pipes(
         match spec {
             ExtraStdioSpec::Pipe => {
                 let mut fds = [0i32; 2];
+                #[cfg(target_os = "linux")]
+                let sock_type = libc::SOCK_STREAM | libc::SOCK_CLOEXEC;
+                #[cfg(not(target_os = "linux"))]
+                let sock_type = libc::SOCK_STREAM;
                 let rc = unsafe {
                     libc::socketpair(
                         libc::AF_UNIX,
-                        libc::SOCK_STREAM | libc::SOCK_CLOEXEC,
+                        sock_type,
                         0,
                         fds.as_mut_ptr(),
                     )
                 };
                 if rc == 0 {
+                    #[cfg(not(target_os = "linux"))]
+                    unsafe {
+                        libc::fcntl(fds[0], libc::F_SETFD, libc::FD_CLOEXEC);
+                        libc::fcntl(fds[1], libc::F_SETFD, libc::FD_CLOEXEC);
+                    }
                     let parent_owned = unsafe { OwnedFd::from_raw_fd(fds[0]) };
                     let child_fd = unsafe { OwnedFd::from_raw_fd(fds[1]) };
                     dup_pairs.push((child_fd.as_raw_fd(), target_fd));
