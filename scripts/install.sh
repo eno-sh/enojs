@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-EDITION="core"
+EDITION="go"
 VERSION="latest"
 REPO="${ENO_REPO:-eno-sh/enojs}"
 INSTALL_ROOT="${ENO_INSTALL:-$HOME/.eno}"
@@ -11,7 +11,7 @@ usage() {
 Install Eno (enojs)
 
 Usage:
-  install.sh [--edition <core|wasm|core-ai|core-container|epic>] [--version <tag|latest>] [--repo <owner/repo>]
+  install.sh [--edition <go|wasm|core-ai|core-container|epic>] [--version <tag|latest>] [--repo <owner/repo>]
 EOF
 }
 
@@ -50,9 +50,9 @@ while [ $# -gt 0 ]; do
 done
 
 case "$EDITION" in
-  core|wasm|core-ai|core-container|epic) ;;
+  go|wasm|core-ai|core-container|epic) ;;
   *)
-    echo "Unsupported edition '$EDITION' (expected: core, wasm, core-ai, core-container, epic)" >&2
+    echo "Unsupported edition '$EDITION' (expected: go, wasm, core-ai, core-container, epic)" >&2
     exit 1
     ;;
 esac

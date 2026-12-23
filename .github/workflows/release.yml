@@ -7,13 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       editions:
-        description: "Editions to build (all, core, wasm, core-ai, core-container, epic)"
+        description: "Editions to build (all, go, wasm, core-ai, core-container, epic)"
         required: false
         default: "all"
         type: choice
         options:
           - all
-          - core
+          - go
           - wasm
           - core-ai
           - core-container
@@ -83,7 +83,7 @@ jobs:
           plat_filter = os.environ.get("INPUT_PLATFORMS", "all")
 
           edition_flags = {
-              "core": "--no-default-features --features js,wasm,node-std,eno-std",
+              "go": "--no-default-features --features js,wasm,node-std,eno-std",
               "wasm": "--no-default-features --features wasm",
               "core-ai": "--no-default-features --features js,wasm,node-std,eno-std,ai",
               "core-container": "--no-default-features --features js,wasm,node-std,eno-std,container",
@@ -103,7 +103,7 @@ jobs:
                   "rpm_arch": "x86_64",
                   "nfpm_arch": "amd64",
                   "toolchain": "",
-                  "editions": ["core", "wasm", "core-ai", "core-container", "epic"],
+                  "editions": ["go", "wasm", "core-ai", "core-container", "epic"],
               },
               {
                   "os": "linux",
@@ -116,7 +116,7 @@ jobs:
                   "rpm_arch": "aarch64",
                   "nfpm_arch": "arm64",
                   "toolchain": "",
-                  "editions": ["core", "wasm", "core-ai", "core-container", "epic"],
+                  "editions": ["go", "wasm", "core-ai", "core-container", "epic"],
               },
               # Tier 2: Linux server architectures (cross-compiled on ubuntu-24.04)
               {
@@ -130,7 +130,7 @@ jobs:
                   "rpm_arch": "riscv64",
                   "nfpm_arch": "riscv64",
                   "toolchain": ".github/toolchains/riscv64-linux-gnu.cmake",
-                  "editions": ["core", "wasm", "core-ai", "core-container", "epic"],
+                  "editions": ["go", "wasm", "core-ai", "core-container", "epic"],
               },
               {
                   "os": "linux",
@@ -143,7 +143,7 @@ jobs:
                   "rpm_arch": "ppc64le",
                   "nfpm_arch": "ppc64le",
                   "toolchain": ".github/toolchains/powerpc64le-linux-gnu.cmake",
-                  "editions": ["core", "wasm", "core-ai", "core-container", "epic"],
+                  "editions": ["go", "wasm", "core-ai", "core-container", "epic"],
               },
               {
                   "os": "linux",
@@ -171,7 +171,7 @@ jobs:
                   "rpm_arch": "",
                   "nfpm_arch": "",
                   "toolchain": "",
-                  "editions": ["core", "wasm", "core-ai"],
+                  "editions": ["go", "wasm", "core-ai"],
               },
               {
                   "os": "macos",
@@ -184,9 +184,9 @@ jobs:
                   "rpm_arch": "",
                   "nfpm_arch": "",
                   "toolchain": "",
-                  "editions": ["core", "wasm", "core-ai"],
+                  "editions": ["go", "wasm", "core-ai"],
               },
-              # Tier 2: Windows MSVC (experimental until verified end-to-end in CI)
+              # Tier 2: Windows MSVC — runtime-only `go` edition (experimental until Ladybird dirent.h is resolved)
               {
                   "os": "windows",
                   "arch": "x86_64",
@@ -198,7 +198,7 @@ jobs:
                   "rpm_arch": "",
                   "nfpm_arch": "",
                   "toolchain": "",
-                  "editions": ["core", "wasm", "core-ai"],
+                  "editions": ["go"],
               },
               {
                   "os": "windows",
@@ -211,21 +211,7 @@ jobs:
                   "rpm_arch": "",
                   "nfpm_arch": "",
                   "toolchain": "",
-                  "editions": ["core", "wasm", "core-ai"],
-              },
-              {
-                  "os": "windows",
-                  "arch": "x86",
-                  "triple": "i686-pc-windows-msvc",
-                  "runner": "windows-2025",
-                  "experimental": True,
-                  "cross": False,
-                  "deb_arch": "",
-                  "rpm_arch": "",
-                  "nfpm_arch": "",
-                  "toolchain": "",
-                  # i686 is 32-bit; LibGC/LibJS require 64-bit pointers, so x86 Windows builds wasm only.
-                  "editions": ["wasm"],
+                  "editions": ["go"],
               },
           ]
 
@@ -441,6 +427,7 @@ jobs:
             fi
           fi
 
+          mkdir -p "target/${{ matrix.triple }}/release/build/deps"
           cargo build --release --target "${{ matrix.triple }}" -p eno-cli ${{ matrix.cargo_flags }} "${EXTRA_CARGO_ARGS[@]}"
 
       - name: Build eno binary (macOS)
@@ -450,6 +437,7 @@ jobs:
           BREW_PREFIX="$(brew --prefix)"
           OPENSSL_PREFIX="$(brew --prefix openssl@3 || echo "$BREW_PREFIX/opt/openssl@3")"
           export SDKROOT="$(xcrun --show-sdk-path)"
+          export CXXFLAGS="-include ${GITHUB_WORKSPACE}/.github/toolchains/macos-compat.h ${CXXFLAGS:-}"
           export PKG_CONFIG_PATH="$OPENSSL_PREFIX/lib/pkgconfig:$BREW_PREFIX/opt/icu4c/lib/pkgconfig:$BREW_PREFIX/opt/sqlite/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
           export OPENSSL_DIR="$OPENSSL_PREFIX"
           if [[ "${{ matrix.edition }}" == "wasm" ]]; then
@@ -459,6 +447,7 @@ jobs:
           else
             export ENO_LIBJS_CMAKE_ARGS="-DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_SYSROOT=$SDKROOT -DICU_ROOT=$BREW_PREFIX/opt/icu4c"
           fi
+          mkdir -p "target/${{ matrix.triple }}/release/build/deps"
           cargo build --release --target "${{ matrix.triple }}" -p eno-cli ${{ matrix.cargo_flags }}
 
       - name: Build eno binary (Windows)
@@ -489,7 +478,7 @@ jobs:
             BIN_PATH="${BIN_PATH}.exe"
           fi
           if [[ "${{ matrix.os }}" == "linux" ]]; then
-            export LD_LIBRARY_PATH="/opt/icu-76/lib:${PWD}/target/${{ matrix.triple }}/release:${PWD}/target/${{ matrix.triple }}/release/deps:${PWD}/target/libjs-build/lib:${LD_LIBRARY_PATH:-}"
+            export LD_LIBRARY_PATH="/opt/icu-76/lib:${PWD}/target/${{ matrix.triple }}/release:${PWD}/target/${{ matrix.triple }}/release/deps:${PWD}/target/${{ matrix.triple }}/release/build:${PWD}/target/${{ matrix.triple }}/release/build/deps:${PWD}/target/libjs-build/lib:${LD_LIBRARY_PATH:-}"
           fi
           chmod +x "$BIN_PATH" || true
           VER_OUT="$("$BIN_PATH" --version)"
@@ -546,7 +535,7 @@ jobs:
 
           # Collect companion shared libraries & ggml backends (empty for pure wasm edition)
           shopt -s nullglob
-          for f in "$REL_DIR"/*.so* "$REL_DIR"/*.dylib "$REL_DIR"/deps/*.so* "$REL_DIR"/deps/*.dylib target/libjs-build/lib/*.so* target/libjs-build/lib/*.dylib; do
+          for f in "$REL_DIR"/*.so* "$REL_DIR"/*.dylib "$REL_DIR"/deps/*.so* "$REL_DIR"/deps/*.dylib "$REL_DIR"/build/*.so* "$REL_DIR"/build/*.dylib "$REL_DIR"/build/deps/*.so* "$REL_DIR"/build/deps/*.dylib target/libjs-build/lib/*.so* target/libjs-build/lib/*.dylib; do
             cp -a "$f" "$STAGE/lib/"
           done
           if [[ "${{ matrix.os }}" == "linux" && "${{ matrix.edition }}" != "wasm" && -d /opt/icu-76/lib ]]; then
@@ -558,6 +547,13 @@ jobs:
             cp -a "$REL_DIR/ggml-backends" "$STAGE/ggml-backends"
           elif [ -d "$REL_DIR/deps/ggml-backends" ]; then
             cp -a "$REL_DIR/deps/ggml-backends" "$STAGE/ggml-backends"
+          elif [ -d "$REL_DIR/build/deps/ggml-backends" ]; then
+            cp -a "$REL_DIR/build/deps/ggml-backends" "$STAGE/ggml-backends"
+          else
+            BACKEND_DIR="$(find "$REL_DIR/build" -maxdepth 4 -type d -name backends -path '*/llama-cpp-sys-2/*/out/backends' | head -n1 || true)"
+            if [ -n "$BACKEND_DIR" ] && [ -d "$BACKEND_DIR" ]; then
+              cp -a "$BACKEND_DIR" "$STAGE/ggml-backends"
+            fi
           fi
           shopt -u nullglob
 
@@ -663,7 +659,7 @@ jobs:
                   out.write(f"{h}  {f}\n")
 
           editions = {}
-          ed_pat = r"(core-container|core-ai|core|wasm|epic)"
+          ed_pat = r"(core-container|core-ai|go|wasm|epic)"
           arc_re = re.compile(rf"^eno-{re.escape(version)}-{ed_pat}(-experimental)?-(linux|macos|windows)-([^-]+)\.(tar\.gz|zip)$")
           exe_re = re.compile(rf"^eno-{re.escape(version)}-{ed_pat}(-experimental)?-windows-([^.]+)\.exe$")
           deb_re = re.compile(rf"^eno-{ed_pat}_{re.escape(version)}(-experimental)?_([^.]+)\.deb$")
@@ -716,7 +712,7 @@ jobs:
               "",
               "**Linux & macOS (`curl`):**",
               "```bash",
-              f"curl -fsSL https://raw.githubusercontent.com/{repo}/{tag}/scripts/install.sh | bash -s -- --edition core --version {tag}",
+              f"curl -fsSL https://raw.githubusercontent.com/{repo}/{tag}/scripts/install.sh | bash -s -- --edition go --version {tag}",
               "```",
               "",
               "**Windows (PowerShell):**",
@@ -727,7 +723,7 @@ jobs:
               "## Editions & Artifacts",
               "",
           ]
-          for ed in ["core", "wasm", "core-ai", "core-container", "epic"]:
+          for ed in ["go", "wasm", "core-ai", "core-container", "epic"]:
               if ed not in editions:
                   continue
               notes.append(f"### Edition: `{ed}`")
@@ -746,7 +742,7 @@ jobs:
           notes.extend([
               "## Linux `.deb` / `.rpm` Install Example",
               "```bash",
-              f"sudo dpkg -i eno-core_{version}_amd64.deb   # or sudo dnf install ./eno-core-{version}.x86_64.rpm",
+              f"sudo dpkg -i eno-go_{version}_amd64.deb   # or sudo dnf install ./eno-go-{version}.x86_64.rpm",
               "```",
           ])
           with open("RELEASE_NOTES.md", "w") as out:

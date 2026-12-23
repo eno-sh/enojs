@@ -10,7 +10,7 @@ NFPM_VERSION="${ENO_NFPM_VERSION:?ENO_NFPM_VERSION is required}"
 STAGE_DIR="${ENO_STAGE_DIR:?ENO_STAGE_DIR is required}"
 OUT_FILE="${ENO_NFPM_OUT:-/tmp/nfpm-${EDITION}-${NFPM_ARCH}.yaml}"
 
-ALL_EDITIONS=(core wasm core-ai core-container epic)
+ALL_EDITIONS=(go wasm core-ai core-container epic)
 
 render_conflict_list() {
   for ed in "${ALL_EDITIONS[@]}"; do

@@ -66,7 +66,7 @@ fn main() {
     } else if has_js && has_container {
         "core-container"
     } else {
-        "core"
+        "go"
     };
 
     let edition = env::var("ENO_EDITION")

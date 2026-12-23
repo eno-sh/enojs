@@ -264,7 +264,7 @@ fn resolve_color_mode(cli: &Cli) -> ColorMode {
 }
 
 fn edition_display() -> String {
-    let edition = option_env!("ENO_EDITION").unwrap_or("core");
+    let edition = option_env!("ENO_EDITION").unwrap_or("go");
     let exp = option_env!("ENO_EXPERIMENTAL") == Some("true");
     let base = if edition == "epic" {
         let mut addons: Vec<&str> = Vec::new();
@@ -294,7 +294,7 @@ fn edition_display() -> String {
 
 fn print_version_banner(color_mode: ColorMode, json_output: bool) {
     let eno_ver = env!("CARGO_PKG_VERSION");
-    let edition = option_env!("ENO_EDITION").unwrap_or("core");
+    let edition = option_env!("ENO_EDITION").unwrap_or("go");
     let target = option_env!("ENO_TARGET").unwrap_or("unknown");
     let profile = option_env!("ENO_PROFILE").unwrap_or(if cfg!(debug_assertions) { "debug" } else { "release" });
     let git_sha = option_env!("ENO_GIT_SHA").unwrap_or("unknown");
@@ -485,7 +485,7 @@ fn main() -> ExitCode {
         println!(
             "eno {} (edition: {}, engine: {engine_label})",
             env!("CARGO_PKG_VERSION"),
-            option_env!("ENO_EDITION").unwrap_or("core"),
+            option_env!("ENO_EDITION").unwrap_or("go"),
         );
         println!("compiled features: {:?}", compiled_features());
         return ExitCode::SUCCESS;
