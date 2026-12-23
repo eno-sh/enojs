@@ -1,0 +1,16 @@
+{
+  "name": "@eno-sh/eno",
+  "version": "0.1.0",
+  "description": "Launcher for Eno.js Go on Linux and Intel Macs and Epic on Apple Silicon. Downloads the verified runtime on first run.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eno-sh/enojs.git",
+    "directory": "packaging/manager"
+  },
+  "bin": { "eno": "eno.sh" },
+  "files": ["eno.sh", "README.md", "LICENSE"],
+  "os": ["linux", "darwin"],
+  "cpu": ["x64", "arm64"],
+  "publishConfig": { "access": "public" }
+}

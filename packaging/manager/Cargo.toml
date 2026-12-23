@@ -1,0 +1,15 @@
+[workspace]
+
+[package]
+name = "enojs-runtime"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/eno-sh/enojs"
+description = "Launcher that fetches a pinned Eno.js binary on first use for Linux and macOS"
+readme = "README.md"
+include = ["main.rs", "eno.sh", "README.md", "LICENSE"]
+
+[[bin]]
+name = "eno"
+path = "main.rs"
