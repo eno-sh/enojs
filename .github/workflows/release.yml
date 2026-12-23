@@ -171,7 +171,7 @@ jobs:
                   "rpm_arch": "",
                   "nfpm_arch": "",
                   "toolchain": "",
-                  "editions": ["go", "wasm", "core-ai"],
+                  "editions": ["go", "wasm", "core-ai", "core-container", "epic"],
               },
               {
                   "os": "macos",
@@ -184,7 +184,7 @@ jobs:
                   "rpm_arch": "",
                   "nfpm_arch": "",
                   "toolchain": "",
-                  "editions": ["go", "wasm", "core-ai"],
+                  "editions": ["go", "wasm", "core-ai", "core-container", "epic"],
               },
               # Tier 2: Windows MSVC — runtime-only `go` edition (experimental until Ladybird dirent.h is resolved)
               {

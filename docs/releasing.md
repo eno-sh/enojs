@@ -22,14 +22,14 @@ Every compiled binary embeds its edition, active Cargo features, target triple, 
 
 ### Tier 1 (Required)
 - **Linux**: `x86_64-unknown-linux-gnu` (`ubuntu-24.04`), `aarch64-unknown-linux-gnu` (`ubuntu-24.04-arm`) — all 5 editions.
-- **macOS**: `aarch64-apple-darwin` (`macos-15`), `x86_64-apple-darwin` (`macos-15-intel`) — `go`, `wasm`, `core-ai`.
+- **macOS**: `aarch64-apple-darwin` (`macos-15`), `x86_64-apple-darwin` (`macos-15-intel`) — all 5 editions (`go`, `wasm`, `core-ai`, `core-container`, `epic`).
 
 ### Tier 2 (`experimental: true`, `continue-on-error: true`, `-experimental` in filenames)
 - **Linux RISC-V 64 (`riscv64gc-unknown-linux-gnu`)** and **POWER LE (`powerpc64le-unknown-linux-gnu`)**: Cross-compiled on `ubuntu-24.04` using `.github/toolchains/{riscv64,powerpc64le}-linux-gnu.cmake` with `vendored-openssl`. **Known upstream limit:** `vendor/ladybird/Libraries/LibWasm/JIT/src/convention.rs` only defines register conventions for `x86_64` and `aarch64`, so `eno-wasm` (`libwasm_jit`) currently fails on `riscv64` and `ppc64le` unless Ladybird adds JIT/calling-convention support for those ISAs.
 - **Linux IBM Z (`s390x-unknown-linux-gnu`)**: Marked **`wasm` edition only** in the matrix (`LibJS` requires 64-bit little-endian), and currently hits the same upstream `libwasm_jit` `x86_64`/`aarch64` register-convention limit.
 - **Linux LoongArch64 (`loongarch64-unknown-linux-gnu`)**: Not included because `vendor/ladybird/AK/Platform.h` and `cmake/CMakeLists.txt` lack upstream LoongArch64 configuration in this Ladybird snapshot.
 - **Windows MSVC (`x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc`)**: Marked `experimental: true` and targets **`go` only** (runtime-only, no AI/container) using `vcpkg` `*-windows-static-md` triplets (`arm64-windows-static-md`, `x64-windows-static-md`) while Ladybird Windows `dirent.h` compatibility is resolved.
-- **`container` editions (`core-container`, `epic`)**: Restricted to Linux matrix entries because Kiri container socket orchestration targets Linux (`default_host_platform().os = "linux"`).
+- **`container` editions (`core-container`, `epic`)**: Enabled on Linux and macOS (`kiri-image`/`kiri-proto`/`kiri-zstd` support macOS natively).
 
 ### Glibc & ICU Baseline Note
 Ladybird's C++23 core requires `g++ >= 14` or `clang++ >= 18` and `ICU >= 76` (`LibUnicode`), while `vendor/ladybird` itself is built unmodified from upstream (`patches/ladybird.patch` is empty). Linux builds run on `ubuntu-24.04` (`g++-14`) and compile/cache ICU 76.1 (`/opt/icu-76`), bundling `libicu*.so.76*` alongside `liblagom-*.so*` under `$STAGE/lib/` (`/usr/lib/eno/` in `.deb`/`.rpm`). Cross-toolchain sysroots live under `.github/toolchains/`.
