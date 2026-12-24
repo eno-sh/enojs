@@ -216,7 +216,8 @@ jobs:
                   "rpm_arch": "",
                   "nfpm_arch": "",
                   "toolchain": "",
-                  "editions": ["go", "wasm"],
+                  # Ladybird's Wasm interpreter does not yet support Windows ARM64 calling conventions.
+                  "editions": ["go"],
               },
           ]
 
@@ -276,6 +277,12 @@ jobs:
           targets: ${{ matrix.triple }}
           components: rustfmt
 
+      - name: Set up MSVC developer environment
+        if: ${{ matrix.os == 'windows' }}
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.arch == 'aarch64' && 'arm64' || 'x64' }}
+
       - name: Setup sccache
         uses: mozilla-actions/sccache-action@v0.0.9
         if: ${{ matrix.os != 'windows' }}
@@ -298,12 +305,21 @@ jobs:
           if [[ "${{ matrix.cross }}" == "true" ]]; then
             case "${{ matrix.triple }}" in
               riscv64gc-unknown-linux-gnu)
+                sudo dpkg --add-architecture riscv64
+                sudo apt-get update
+                sudo apt-get install -y libicu-dev:riscv64
                 sudo apt-get install -y gcc-riscv64-linux-gnu g++-riscv64-linux-gnu qemu-user-static
                 ;;
               powerpc64le-unknown-linux-gnu)
+                sudo dpkg --add-architecture ppc64el
+                sudo apt-get update
+                sudo apt-get install -y libicu-dev:ppc64el
                 sudo apt-get install -y gcc-powerpc64le-linux-gnu g++-powerpc64le-linux-gnu qemu-user-static
                 ;;
               s390x-unknown-linux-gnu)
+                sudo dpkg --add-architecture s390x
+                sudo apt-get update
+                sudo apt-get install -y libicu-dev:s390x
                 sudo apt-get install -y gcc-s390x-linux-gnu g++-s390x-linux-gnu qemu-user-static
                 ;;
             esac
@@ -407,6 +423,7 @@ jobs:
                 export CC_riscv64gc_unknown_linux_gnu=riscv64-linux-gnu-gcc
                 export CXX_riscv64gc_unknown_linux_gnu=riscv64-linux-gnu-g++
                 export AR_riscv64gc_unknown_linux_gnu=riscv64-linux-gnu-ar
+                ICU_MULTIARCH=riscv64-linux-gnu
                 export PKG_CONFIG_ALLOW_CROSS=1
                 export PKG_CONFIG_PATH=/usr/lib/riscv64-linux-gnu/pkgconfig
                 ;;
@@ -415,6 +432,7 @@ jobs:
                 export CC_powerpc64le_unknown_linux_gnu=powerpc64le-linux-gnu-gcc
                 export CXX_powerpc64le_unknown_linux_gnu=powerpc64le-linux-gnu-g++
                 export AR_powerpc64le_unknown_linux_gnu=powerpc64le-linux-gnu-ar
+                ICU_MULTIARCH=powerpc64le-linux-gnu
                 export PKG_CONFIG_ALLOW_CROSS=1
                 export PKG_CONFIG_PATH=/usr/lib/powerpc64le-linux-gnu/pkgconfig
                 ;;
@@ -423,12 +441,17 @@ jobs:
                 export CC_s390x_unknown_linux_gnu=s390x-linux-gnu-gcc
                 export CXX_s390x_unknown_linux_gnu=s390x-linux-gnu-g++
                 export AR_s390x_unknown_linux_gnu=s390x-linux-gnu-ar
+                ICU_MULTIARCH=s390x-linux-gnu
                 export PKG_CONFIG_ALLOW_CROSS=1
                 export PKG_CONFIG_PATH=/usr/lib/s390x-linux-gnu/pkgconfig
                 ;;
             esac
             if [[ -n "${{ matrix.toolchain }}" ]]; then
               export ENO_LIBJS_CMAKE_ARGS="-DCMAKE_TOOLCHAIN_FILE=${GITHUB_WORKSPACE}/${{ matrix.toolchain }}"
+              if [[ -n "${ICU_MULTIARCH:-}" ]]; then
+                ICU_LIB_DIR="/usr/lib/${ICU_MULTIARCH}"
+                export ENO_LIBJS_CMAKE_ARGS+=" -DICU_INCLUDE_DIR=/usr/include -DICU_LIBRARY=${ICU_LIB_DIR}/libicuuc.so -DICU_UC_LIBRARY=${ICU_LIB_DIR}/libicuuc.so -DICU_I18N_LIBRARY=${ICU_LIB_DIR}/libicui18n.so -DICU_DATA_LIBRARY=${ICU_LIB_DIR}/libicudata.so"
+              fi
             fi
           fi
 
@@ -459,6 +482,8 @@ jobs:
         if: ${{ matrix.os == 'windows' }}
         shell: pwsh
         run: |
+          $env:CC = "clang-cl"
+          $env:CXX = "clang-cl"
           $triplet = switch ("${{ matrix.arch }}") {
             "aarch64" { "arm64-windows-static-md" }
             "x86"     { "x86-windows-static-md" }
@@ -469,7 +494,7 @@ jobs:
             $env:OPENSSL_DIR = "$vcpkgRoot/installed/$triplet"
             $env:OPENSSL_STATIC = "1"
             if ("${{ matrix.edition }}" -ne "wasm") {
-              $env:ENO_LIBJS_CMAKE_ARGS = "-DCMAKE_TOOLCHAIN_FILE=$vcpkgRoot/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=$triplet"
+              $env:ENO_LIBJS_CMAKE_ARGS = "-DCMAKE_TOOLCHAIN_FILE=$vcpkgRoot/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=$triplet -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl"
             }
           }
           cargo build --release --target "${{ matrix.triple }}" -p eno-cli ${{ matrix.cargo_flags }}
