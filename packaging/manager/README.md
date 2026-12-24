@@ -64,8 +64,8 @@ enojs --version
 
 ```sh
 prefix=$(mktemp -d)
-cargo install --offline --path packaging/manager --root "$prefix"
-"$prefix/bin/eno" --version
+cargo install --offline --path packaging/cargo-launchers/enojs-go --root "$prefix"
+"$prefix/bin/enojs" --version
 ```
 
 ### Nix on Linux
