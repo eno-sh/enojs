@@ -27,6 +27,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "allocator-api2"
+version = "0.2.22"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014"
+
+[[package]]
+name = "allocator_derive"
+version = "0.1.0"
+dependencies = [
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "anstream"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -75,6 +89,12 @@ dependencies = [
  "once_cell_polyfill",
  "windows-sys 0.101.0",
 ]
+
+[[package]]
+name = "arrayvec"
+version = "0.7.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
 name = "autocfg"
@@ -213,6 +233,7 @@ version = "0.1.0"
 dependencies = [
  "ak",
  "libc",
+ "libgc_api",
  "libjs_rust",
  "rustc-demangle",
 ]
@@ -416,6 +437,9 @@ checksum = "4754a1731458af0443709c9667302793d3f63cc90ec4ba4c8259f2b9515478e5"
 [[package]]
 name = "ladybird_allocator"
 version = "0.1.0"
+dependencies = [
+ "liballocator",
+]
 
 [[package]]
 name = "ladybird_build_support"
@@ -429,6 +453,15 @@ name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
+
+[[package]]
+name = "liballocator"
+version = "0.1.0"
+dependencies = [
+ "allocator-api2",
+ "allocator_derive",
+ "arrayvec",
+]
 
 [[package]]
 name = "libc"
@@ -447,12 +480,18 @@ dependencies = [
 [[package]]
 name = "libcore_rust"
 version = "0.1.0"
+dependencies = [
+ "ak",
+ "libc",
+ "windows-sys 0.61.2",
+]
 
 [[package]]
 name = "libgc_api"
 version = "0.1.0"
 dependencies = [
  "ak",
+ "indexmap",
  "libgc_api_macros",
 ]
 
@@ -477,6 +516,7 @@ dependencies = [
  "fARM64",
  "flapc",
  "iced-x86",
+ "libjs_abi",
 ]
 
 [[package]]
@@ -511,6 +551,7 @@ dependencies = [
  "indexmap",
  "ladybird_allocator",
  "ladybird_build_support",
+ "liballocator",
  "libc",
  "libcompress_rust",
  "libcore_rust",
@@ -527,6 +568,7 @@ dependencies = [
  "num-integer",
  "num-traits",
  "rustc-demangle",
+ "smallvec",
 ]
 
 [[package]]

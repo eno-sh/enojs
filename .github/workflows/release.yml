@@ -191,7 +191,7 @@ jobs:
                   "toolchain": "",
                   "editions": ["go", "wasm", "core-ai", "core-container", "epic"],
               },
-              # Windows MSVC — runtime-only `go` edition; vcpkg supplies Ladybird's dirent.h dependency.
+              # Windows MSVC — runtime `go` and dedicated `wasm` editions; vcpkg supplies native dependencies.
               {
                   "os": "windows",
                   "arch": "x86_64",
@@ -203,7 +203,7 @@ jobs:
                   "rpm_arch": "",
                   "nfpm_arch": "",
                   "toolchain": "",
-                  "editions": ["go"],
+                  "editions": ["go", "wasm"],
               },
               {
                   "os": "windows",
@@ -216,7 +216,7 @@ jobs:
                   "rpm_arch": "",
                   "nfpm_arch": "",
                   "toolchain": "",
-                  "editions": ["go"],
+                  "editions": ["go", "wasm"],
               },
           ]
 

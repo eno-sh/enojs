@@ -120,6 +120,24 @@ impl EnoRuntime {
             .install_all_globals(&vm)
             .map_err(|e| anyhow::anyhow!(vm.format_error(e)))?;
 
+        // A cooperative console.exit keeps shutdown inside the runtime host so
+        // the CLI can return the requested status instead of terminating from JS.
+        let console = vm
+            .get(vm.global(), "console")
+            .map_err(|e| anyhow::anyhow!(vm.format_error(e)))?;
+        let exit_host = host.clone();
+        vm.set_method(console, "exit", 0, move |vm, _, args| {
+            let code = args
+                .first()
+                .filter(|value| !value.is_undefined())
+                .and_then(|value| value.as_f64())
+                .map(|value| value as i32)
+                .unwrap_or(0);
+            exit_host.request_exit(code);
+            Ok(vm.undefined())
+        })
+        .map_err(|e| anyhow::anyhow!(vm.format_error(e)))?;
+
         // Internal helpers for smart asset ESM imports (`EnoFile` and `with { type: "bytes" }`).
         let g = vm.global();
         let make_file_fn = vm
@@ -513,4 +531,22 @@ fn install_global_eno_namespace(
     let installer = vm.eval_script(&script, "<eno:global-namespace>")?;
     vm.call(installer, vm.undefined(), &[get_builtin_fn, make_file_fn])?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{EnoRuntime, RuntimeConfig};
+    use eno_ext::RuntimeHost;
+
+    #[tokio::test]
+    async fn console_exit_requests_the_given_status_code() {
+        for code in [0, 1] {
+            let runtime = EnoRuntime::new(RuntimeConfig::default()).expect("create runtime");
+            runtime
+                .eval_repl(&format!("console.exit({code})"))
+                .await
+                .expect("evaluate console.exit");
+            assert_eq!(runtime.host.exit_code(), Some(code));
+        }
+    }
 }

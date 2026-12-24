@@ -20,6 +20,7 @@ Supported in `log`, `info`, `debug`, `warn`, `error`, `assert`, `timeLog`, `grou
 |---|---|---|
 | `log(...args)` / `info(...args)` / `debug(...args)` | stdout | Formatted inspection output. |
 | `warn(...args)` / `error(...args)` | stderr | Formatted warning/error output. |
+| `exit(code = 0)` | — | Requests runtime shutdown with the given process exit code. |
 | `dir(obj, opts?: { depth?: number \| null })` | stdout | Inspects object (`depth: null` for unlimited; default `4`; `show_hidden: true`). |
 | `assert(cond, ...args)` | stderr | Prints `"Assertion failed"` when `cond` is falsy. |
 | `time(label = "default")` | — | Starts named timer. |
@@ -44,4 +45,7 @@ Supported in `log`, `info`, `debug`, `warn`, `error`, `assert`, `timeLog`, `grou
 console.log("%cOK", "color: green; font-weight: bold", "Server ready");
 console.table([{ name: "api", port: 3000 }, { name: "worker", port: 3001 }]);
 console.panel("Build", "All checks passed", { borderColor: "green" });
+
+if (!healthy) console.exit(1); // Exit with failure.
+// Use console.exit(0) to exit successfully.
 ```
