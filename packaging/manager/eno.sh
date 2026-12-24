@@ -10,8 +10,7 @@ raw_arch=$(uname -m)
 case "$raw_os" in
   Linux) os=linux ;;
   Darwin) os=macos ;;
-  MINGW*|MSYS*|CYGWIN*|Windows_NT)
-    fail "Eno v$version has no native Windows launcher in this package yet. On Windows x64, try the experimental eno-wasm build: $release_url" ;;
+  MINGW*|MSYS*|CYGWIN*) os=windows ;;
   *)
     fail "Eno v$version has no launcher for $raw_os yet. Other operating systems are coming soon. See $release_url" ;;
 esac
@@ -23,10 +22,15 @@ case "$raw_arch" in
 esac
 target="$os-$arch"
 
+if [ "$os" = windows ] && [ "$arch" != x86_64 ]; then
+  fail "Eno v$version has no launcher for $target yet. Other platforms are coming soon. See $release_url"
+fi
+
 edition=${ENO_EDITION:-auto}
 if [ "$edition" = auto ]; then
   case "$target" in
     macos-aarch64) edition=epic ;;
+    windows-*) edition=wasm ;;
     *) edition=go ;;
   esac
 fi
@@ -41,9 +45,12 @@ available_editions() {
     linux-x86_64|linux-aarch64) printf '%s' "go, wasm, core, core-ai, core-container, epic" ;;
     macos-x86_64) printf '%s' "go, wasm, core-ai, core-container" ;;
     macos-aarch64) printf '%s' "epic, wasm, core-ai" ;;
+    windows-x86_64) printf '%s' "wasm" ;;
   esac
 }
 
+format=tar
+ext=tar.gz
 case "$edition:$target" in
   go:linux-x86_64)
     variant=go-linux-x86_64
@@ -102,21 +109,28 @@ case "$edition:$target" in
   wasm:macos-aarch64)
     variant=wasm-macos-aarch64
     digest=55c418a48e02b3d2af5749bc54ae8966a243911a9f633d08340cbc777e7c93a2 ;;
+  wasm:windows-x86_64)
+    variant=wasm-experimental-windows-x86_64
+    digest=cef53c298c4c3d03494e34f48faac7d82628091d724004e8a251a2726788ee96
+    format=exe
+    ext=exe ;;
   *)
     fail "Eno v$version has no '$edition' edition for $target. Available editions: $(available_editions "$target"). See $release_url" ;;
 esac
 
+exe_name=eno
+if [ "$format" = exe ]; then exe_name=eno.exe; fi
 base=${XDG_CACHE_HOME:-${HOME:?HOME must be set}/.cache}/eno-sh
 case "$base" in /*) ;; *) fail "Cache directory must be absolute" ;; esac
 root="$base/$digest"
-if [ ! -x "$root/eno" ]; then
+if [ ! -x "$root/$exe_name" ]; then
   (
     umask 077
     mkdir -p "$base"
     work=$(mktemp -d "$base/.download.XXXXXXXX")
     trap 'rm -rf "$work"' EXIT
     trap 'exit 1' HUP INT TERM
-    archive="eno-$version-$variant.tar.gz"
+    archive="eno-$version-$variant.$ext"
     printf 'eno: fetching %s from eno-sh/enojs\n' "$archive" >&2
     curl -q -fsSL --proto '=https' --proto-redir '=https' --retry 2 \
       -o "$work/archive" "https://github.com/eno-sh/enojs/releases/download/v$version/$archive"
@@ -127,19 +141,24 @@ if [ ! -x "$root/eno" ]; then
     fi
     [ "${sum%% *}" = "$digest" ] || fail "SHA-256 mismatch for $archive"
     mkdir "$work/runtime"
-    tar -xzf "$work/archive" -C "$work/runtime"
-    [ -f "$work/runtime/eno" ] && [ ! -L "$work/runtime/eno" ] || fail "Archive missing eno"
-    chmod 755 "$work/runtime/eno"
+    if [ "$format" = exe ]; then
+      cp "$work/archive" "$work/runtime/eno.exe"
+      chmod 755 "$work/runtime/eno.exe"
+    else
+      tar -xzf "$work/archive" -C "$work/runtime"
+      [ -f "$work/runtime/eno" ] && [ ! -L "$work/runtime/eno" ] || fail "Archive missing eno"
+      chmod 755 "$work/runtime/eno"
+    fi
     # Publish the completed tree in one rename. Concurrent launches may share a winner.
     if mkdir "$root.lock" 2>/dev/null; then
       trap 'rmdir "$root.lock"; rm -rf "$work"' EXIT
-      if [ ! -x "$root/eno" ]; then
+      if [ ! -x "$root/$exe_name" ]; then
         [ ! -e "$root" ] || fail "Remove incomplete cache $root and retry"
         mv "$work/runtime" "$root"
       fi
     else
-      [ -x "$root/eno" ] || sleep 1
-      [ -x "$root/eno" ] || fail "Cache busy. Retry or inspect $root.lock"
+      [ -x "$root/$exe_name" ] || sleep 1
+      [ -x "$root/$exe_name" ] || fail "Cache busy. Retry or inspect $root.lock"
     fi
   )
 fi
@@ -147,4 +166,4 @@ case "$os" in
   linux) export LD_LIBRARY_PATH="$root/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;;
   macos) export DYLD_LIBRARY_PATH="$root/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}" ;;
 esac
-exec "$root/eno" "$@"
+exec "$root/$exe_name" "$@"

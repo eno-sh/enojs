@@ -22,10 +22,13 @@ The launcher selects a prebuilt edition from the v0.1.0 release. Set `ENO_EDITIO
 | Linux x86-64 or ARM64 | `go` | `go`, `wasm`, `core`, `core-ai`, `core-container`, `epic` |
 | macOS on Intel | `go` | `go`, `wasm`, `core-ai`, `core-container` |
 | macOS on Apple Silicon | `epic` | `epic`, `wasm`, `core-ai` |
+| Windows x86-64 (experimental) | `wasm` | `wasm` |
 
-Set the edition explicitly when needed, for example `ENO_EDITION=wasm eno app.wasm` or `ENO_EDITION=core-ai eno app.ts`. Unsupported systems get an error that lists the available editions for the platform; other operating systems and architectures are coming soon.
+Set the edition explicitly when needed, for example `ENO_EDITION=wasm eno app.wasm` or `ENO_EDITION=core-ai eno app.ts`. On Windows x64 the only v0.1.0 build is the experimental standalone WebAssembly edition; other editions, Windows ARM64 and other operating systems are coming soon. Unsupported systems get an error that lists the available editions for the platform.
 
-Both launchers use /bin/sh, curl, tar, gzip and sha256sum or shasum. The first run downloads the matching native archive from GitHub Releases, checks its pinned SHA-256 digest and extracts it under `$XDG_CACHE_HOME/eno-sh` (default `~/.cache/eno-sh`). Subsequent runs reuse that cache. The Rust crate compiles the launcher only. Local installation requires no registry credentials.
+On Linux and macOS the launcher uses /bin/sh, curl, tar, gzip and sha256sum or shasum. The first run downloads the matching native archive from GitHub Releases, checks its pinned SHA-256 digest and extracts it under `$XDG_CACHE_HOME/eno-sh` (default `~/.cache/eno-sh`). Subsequent runs reuse that cache.
+
+On Windows x86-64 the npm launcher uses Node's HTTPS client and the Rust crate uses PowerShell (`Invoke-WebRequest` and `Get-FileHash`). Both download the pinned Windows `.exe` once under `%LOCALAPPDATA%\eno-sh` (falling back to `%USERPROFILE%\eno-sh`), verify its SHA-256 digest and run it. The Rust crate compiles the launcher only. Local installation requires no registry credentials.
 
 Windows x64 currently has an experimental Wasm-only binary. The standalone `eno-wasm` command runs WebAssembly without a JavaScript engine.
 
@@ -38,7 +41,7 @@ Run from the repository root. Each example installs into a fresh temporary direc
 ```sh
 prefix=$(mktemp -d)
 npm pack ./packaging/manager --pack-destination "$prefix"
-npm install --prefix "$prefix" "$prefix/eno-sh-eno-0.1.0.tgz"
+npm install --prefix "$prefix" "$prefix/eno-sh-eno-0.1.1.tgz"
 "$prefix/node_modules/.bin/eno" --version
 ```
 
@@ -61,6 +64,10 @@ Use the [Eno.js Homebrew tap](https://github.com/eno-sh/homebrew-tap). Run `brew
 ### WinGet
 
 The portable Windows x64 package is experimental and provides `eno-wasm`. In PowerShell, run `winget validate .\packaging\winget\manifests\e\EnoSh\EnoWasm\0.1.0` and test in Windows Sandbox. Submit only the version directory under the matching path in microsoft/winget-pkgs after native testing.
+
+### Windows install script
+
+`scripts/install.ps1` accepts `-Edition auto` (default) and selects the first available Windows asset, which for v0.1.0 is the experimental `wasm` build. The earlier `-Edition` values remain supported.
 
 ## Maintainer checks
 

@@ -1,16 +1,17 @@
 {
   "name": "@eno-sh/eno",
-  "version": "0.1.0",
-  "description": "Launcher for Eno.js v0.1.0 editions (go, wasm, core-ai, core-container, epic) on Linux and macOS. Downloads the verified runtime on first run; other platforms are coming soon.",
+  "version": "0.1.1",
+  "description": "Launcher for Eno.js v0.1.0 editions on Linux, macOS and Windows x64 (experimental WebAssembly). Downloads the verified runtime on first run; other platforms are coming soon.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/eno-sh/enojs.git",
     "directory": "packaging/manager"
   },
-  "bin": { "eno": "eno.sh" },
-  "files": ["eno.sh", "README.md", "LICENSE"],
-  "os": ["linux", "darwin"],
+  "bin": { "eno": "eno.js" },
+  "files": ["eno.js", "eno.sh", "README.md", "LICENSE"],
+  "os": ["linux", "darwin", "win32"],
   "cpu": ["x64", "arm64"],
+  "engines": { "node": ">=16" },
   "publishConfig": { "access": "public" }
 }

@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [ValidateSet("go", "wasm", "core-ai", "core-container", "epic")]
-    [string]$Edition = "go",
+    [ValidateSet("auto", "go", "wasm", "core-ai", "core-container", "epic")]
+    [string]$Edition = "auto",
     [string]$Version = "latest",
     [string]$Repo = $(if ($env:ENO_REPO) { $env:ENO_REPO } else { "eno-sh/enojs" }),
     [string]$InstallDir = $(if ($env:ENO_INSTALL) { Join-Path $env:ENO_INSTALL "bin" } else { Join-Path $env:USERPROFILE ".eno\bin" })
@@ -39,14 +39,27 @@ try {
         }
     }
 
-    $candidates = @(
-        "eno-$ver-$Edition-windows-$arch.zip",
-        "eno-$ver-$Edition-experimental-windows-$arch.zip",
-        "eno-$ver-$Edition-windows-$arch.exe",
-        "eno-$ver-$Edition-experimental-windows-$arch.exe"
-    )
-    $assetName = $candidates | Where-Object { $sums.ContainsKey($_) } | Select-Object -First 1
+    $editionOrder = if ($Edition -eq "auto") { @("go", "wasm", "core-ai", "core-container", "epic") } else { @($Edition) }
+    $assetName = $null
+    $selectedEdition = $null
+    foreach ($ed in $editionOrder) {
+        $candidates = @(
+            "eno-$ver-$ed-windows-$arch.zip",
+            "eno-$ver-$ed-experimental-windows-$arch.zip",
+            "eno-$ver-$ed-windows-$arch.exe",
+            "eno-$ver-$ed-experimental-windows-$arch.exe"
+        )
+        $found = $candidates | Where-Object { $sums.ContainsKey($_) } | Select-Object -First 1
+        if ($found) {
+            $assetName = $found
+            $selectedEdition = $ed
+            break
+        }
+    }
     if (-not $assetName) {
+        if ($Edition -eq "auto") {
+            throw "No release asset found for any edition on windows-$arch in $tag."
+        }
         throw "No release asset found for edition=$Edition, windows-$arch in $tag."
     }
 
@@ -76,7 +89,7 @@ try {
         Write-Host "Added $InstallDir to your User PATH (restart terminal if needed)."
     }
 
-    Write-Host "Installed Eno ($Edition, $tag) to $(Join-Path $InstallDir 'eno.exe')."
+    Write-Host "Installed Eno ($selectedEdition, $tag) to $(Join-Path $InstallDir 'eno.exe')."
 } finally {
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $tmpDir
 }
