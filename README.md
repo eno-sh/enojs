@@ -1,46 +1,104 @@
 <div align="center">
-  <img src="./assets/enojs.png" alt="enojs logo" width="200" />
-  <h1>enojs</h1>
+  <img src="./assets/enojs.png" alt="Eno.js logo" width="200" />
+  <h1>Eno.js</h1>
   <p>
     <strong>A modular JavaScript, TypeScript, and WebAssembly runtime</strong><br />
-    <sub>Powered by the <a href="https://ladybird.org/">Ladybird</a> browser engine • Built with Rust</sub>
+    <sub>Built in Rust with Ladybird's LibJS and LibWasm engines</sub>
   </p>
-
   <p>
-    <img src="https://img.shields.io/badge/status-early%20alpha-111111?style=flat-square" alt="Status: Early Alpha" />
-    <img src="https://img.shields.io/badge/engine-Ladybird-222222?style=flat-square" alt="Engine: Ladybird" />
-    <img src="https://img.shields.io/badge/language-Rust-333333?style=flat-square" alt="Language: Rust" />
-    <img src="https://img.shields.io/badge/license-MIT-444444?style=flat-square" alt="License: MIT" />
+    <a href="https://eno-js.pages.dev/">Website and documentation</a> ·
+    <a href="https://eno-js.pages.dev/downloads/">Downloads</a> ·
+    <a href="https://github.com/eno-sh/enojs/releases">GitHub releases</a>
   </p>
 </div>
 
 ---
 
-## What is `enojs`?
+## Status
 
-**enojs** is a newborn, experimental runtime designed to execute **JavaScript**, **TypeScript**, and **WebAssembly** across bare-metal and cloud environments. Under the hood, it leverages **Ladybird's** `LibJS` and `LibWasm` engines wrapped in a clean, modular Rust workspace.
+Eno.js is in early alpha. APIs and edition availability may change between releases.
+Release `v0.1.0` includes prebuilt binaries; see the platform notes below before
+installing.
 
----
+## Install
 
-## Current Status
+The install scripts download a release asset, verify its SHA-256 checksum, and install
+the `eno` command. These commands pin the current release so the installed version is
+clear.
 
-> **Early Alpha — Hobby Project**  
-> `enojs` is in its very earliest stages of development. Expect missing APIs, rough edges, and frequent breaking changes.
+### Linux — JavaScript, TypeScript, and WebAssembly
 
-* **Source Code Only:** There are **no prebuilt binaries or executables** available yet.
-* **Work in Progress:**releases are still being set up.
+Linux supports all published editions. The `go` edition is the general-purpose default:
 
----
+```bash
+curl -fsSL https://eno-js.pages.dev/install.sh | bash -s -- --edition go --version v0.1.0
+```
 
-## Core Foundation
+Choose another edition by replacing `go` with `wasm`, `core-ai`, `core-container`, or
+`epic`. For example:
 
-| Component | Role |
-| :--- | :--- |
-| **`Rust`** | Modular workspace architecture & CLI foundation |
-| **`Ladybird`** | Core `LibJS` & `LibWasm` execution engines |
+```bash
+curl -fsSL https://eno-js.pages.dev/install.sh | bash -s -- --edition core-ai --version v0.1.0
+```
 
----
+On Linux and macOS, the script installs to `~/.eno/bin`. If `eno` is not on your
+`PATH`, add this to `~/.bashrc` or `~/.zshrc`, then open a new terminal:
+
+```bash
+export PATH="$HOME/.eno/bin:$PATH"
+```
+
+Debian/Ubuntu `.deb` and Fedora/RHEL `.rpm` packages are also available from the
+[Downloads page](https://eno-js.pages.dev/downloads/).
+
+### macOS — WebAssembly only in v0.1.0
+
+The prebuilt macOS release supports the `wasm` edition, not JavaScript or TypeScript:
+
+```bash
+curl -fsSL https://eno-js.pages.dev/install.sh | bash -s -- --edition wasm --version v0.1.0
+```
+
+For JavaScript and TypeScript on macOS, [build from source](#build-from-source).
+
+### Windows x64 — experimental WebAssembly only
+
+Open PowerShell and run:
+
+```powershell
+& ([scriptblock]::Create((irm https://eno-js.pages.dev/install.ps1))) -Edition wasm -Version v0.1.0
+```
+
+This experimental build installs `eno.exe` under `%USERPROFILE%\.eno\bin` and adds that
+directory to your user `PATH`. The `go`, `core-ai`, `core-container`, and `epic`
+JavaScript/TypeScript editions are not available as native Windows binaries in v0.1.0.
+
+### Verify
+
+After installation, open a new terminal if needed and run:
+
+```bash
+eno --version
+eno --features
+```
+
+## Build from source
+
+Building from source is the option for JavaScript and TypeScript on macOS, custom
+architectures, or unreleased changes. You need Git, Rust, CMake, Ninja, and a C++20
+compiler.
+
+```bash
+git clone --recursive https://github.com/eno-sh/enojs.git
+cd enojs
+./scripts/apply-patches.sh
+cargo build --release -p eno-cli --no-default-features --features js,wasm,node-std,eno-std
+```
+
+The resulting executable is `target/release/eno`. For other source-build editions and
+platform requirements, see the
+[Build from Source guide](https://eno-js.pages.dev/guides/build-from-source/).
 
 ## License
 
-Released under the **MIT License**.
+Eno.js is released under the MIT License. See [LICENSE](./LICENSE).
