@@ -13,4 +13,4 @@ fn main() {
 }
 
 #[cfg(not(unix))]
-compile_error!("This Eno.js launcher requires Linux or Apple Silicon macOS. Windows v0.1.0 is Wasm-only.");
+compile_error!("This Eno.js launcher requires Linux or macOS. Windows v0.1.0 is experimental Wasm-only; other operating systems are coming soon.");

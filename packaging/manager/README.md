@@ -2,13 +2,28 @@
 
 These launchers run [Eno.js v0.1.0](https://github.com/eno-sh/enojs/releases/tag/v0.1.0), an early alpha JavaScript, TypeScript and WebAssembly runtime. The npm package and Rust crate both install the command `eno`. Choose one to avoid PATH conflicts.
 
+## Editions
+
+The launcher selects a prebuilt edition from the v0.1.0 release. Set `ENO_EDITION` to override the default.
+
+| Edition | What it includes |
+| --- | --- |
+| `go` | Full JavaScript, TypeScript and WebAssembly runtime (baseline; no AI or container support) |
+| `wasm` | Standalone WebAssembly and WASI runtime without the JavaScript engine |
+| `core-ai` | `go` plus `eno:ai` (`llama.cpp` backends) |
+| `core-container` | `go` plus `eno:container` (`kiri`) |
+| `epic` | `go` plus both `eno:ai` and `eno:container` |
+| `core` | Legacy base archive still present in the v0.1.0 release assets (Linux x86-64 and ARM64 only) |
+
 ## Platforms
 
-| System | Edition | Prerequisites |
+| System | Default edition | Available editions |
 | --- | --- | --- |
-| Linux x86-64 or ARM64 | Go | Recent glibc, OpenSSL 3, libstdc++, zlib and zstd |
-| macOS on Intel | Go | Homebrew packages `openssl@3` and `icu4c@79` in the default prefix |
-| macOS on Apple Silicon | Epic | Native arm64 shell and Homebrew packages `openssl@3` and `icu4c@79` in the default prefix |
+| Linux x86-64 or ARM64 | `go` | `go`, `wasm`, `core`, `core-ai`, `core-container`, `epic` |
+| macOS on Intel | `go` | `go`, `wasm`, `core-ai`, `core-container` |
+| macOS on Apple Silicon | `epic` | `epic`, `wasm`, `core-ai` |
+
+Set the edition explicitly when needed, for example `ENO_EDITION=wasm eno app.wasm` or `ENO_EDITION=core-ai eno app.ts`. Unsupported systems get an error that lists the available editions for the platform; other operating systems and architectures are coming soon.
 
 Both launchers use /bin/sh, curl, tar, gzip and sha256sum or shasum. The first run downloads the matching native archive from GitHub Releases, checks its pinned SHA-256 digest and extracts it under `$XDG_CACHE_HOME/eno-sh` (default `~/.cache/eno-sh`). Subsequent runs reuse that cache. The Rust crate compiles the launcher only. Local installation requires no registry credentials.
 

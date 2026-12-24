@@ -1,7 +1,7 @@
 {
   "name": "@eno-sh/eno",
   "version": "0.1.0",
-  "description": "Launcher for Eno.js Go on Linux and Intel Macs and Epic on Apple Silicon. Downloads the verified runtime on first run.",
+  "description": "Launcher for Eno.js v0.1.0 editions (go, wasm, core-ai, core-container, epic) on Linux and macOS. Downloads the verified runtime on first run; other platforms are coming soon.",
   "license": "MIT",
   "repository": {
     "type": "git",
