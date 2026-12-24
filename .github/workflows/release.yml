@@ -641,7 +641,7 @@ jobs:
 
   release:
     needs: [prepare, build]
-    if: ${{ always() && needs.prepare.result == 'success' && needs.prepare.outputs.matrix != '{"include":[]}' && needs.build.result != 'cancelled' }}
+    if: ${{ always() && needs.prepare.result == 'success' && needs.prepare.outputs.matrix != '{"include":[]}' && needs.build.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
