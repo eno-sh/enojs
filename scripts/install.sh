@@ -146,6 +146,7 @@ mkdir -p "$STAGE" "$INSTALL_ROOT/bin" "$INSTALL_ROOT/lib/eno"
 tar -xzf "$ARCHIVE_PATH" -C "$STAGE"
 
 install -m 0755 "$STAGE/eno" "$INSTALL_ROOT/bin/eno"
+ln -sf eno "$INSTALL_ROOT/bin/enojs"
 if [ -d "$STAGE/lib" ]; then
   cp -a "$STAGE/lib/"* "$INSTALL_ROOT/lib/eno/" 2>/dev/null || true
 fi
@@ -156,6 +157,7 @@ fi
 
 echo ""
 echo "Installed Eno (${EDITION}, ${TAG}) to ${INSTALL_ROOT}/bin/eno"
+echo "Also available as ${INSTALL_ROOT}/bin/enojs"
 
 case ":${PATH}:" in
   *":${INSTALL_ROOT}/bin:"*)

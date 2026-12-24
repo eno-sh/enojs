@@ -13,6 +13,7 @@ license: "BSD-2-Clause"
 
 provides:
   - eno
+  - enojs
 
 # Conflicts/Replaces against sibling editions are rendered dynamically per edition
 # (excluding eno-${ENO_EDITION} itself) so dpkg/apt and dnf/rpm switch editions cleanly.
@@ -24,6 +25,10 @@ ${ENO_NFPM_REPLACES}
 contents:
   - src: "${ENO_STAGE_DIR}/eno"
     dst: "/usr/bin/eno"
+    file_info:
+      mode: 0755
+  - src: "${ENO_STAGE_DIR}/enojs"
+    dst: "/usr/bin/enojs"
     file_info:
       mode: 0755
   - src: "${ENO_STAGE_DIR}/lib/*.so*"

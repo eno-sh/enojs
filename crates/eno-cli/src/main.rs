@@ -64,7 +64,7 @@ mod wasm_ak_shims {
 #[derive(Parser)]
 #[command(
     name = "eno",
-    about = "Eno (enojs) — Server-side JavaScript runtime powered by Ladybird's LibJS",
+    about = "Eno / enojs — Server-side JavaScript runtime",
     trailing_var_arg = true,
     disable_help_flag = true,
     disable_version_flag = true
@@ -315,7 +315,7 @@ fn print_version_banner(color_mode: ColorMode, json_output: bool) {
             "engines": {
                 "libjs": if cfg!(feature = "js") { serde_json::json!("Ladybird 22a6f633b") } else { serde_json::Value::Null },
                 "libwasm": if cfg!(feature = "wasm") { serde_json::json!("Ladybird 22a6f633b") } else { serde_json::Value::Null },
-                "typescript": if cfg!(feature = "js") { serde_json::json!("0.53.3 (deno_ast / SWC)") } else { serde_json::Value::Null },
+                "typescript": if cfg!(feature = "js") { serde_json::json!("TypeScript") } else { serde_json::Value::Null },
             }
         });
         println!("{payload}");
@@ -343,7 +343,7 @@ fn print_version_banner(color_mode: ColorMode, json_output: bool) {
         println!(
             "{} {}",
             style_with("typescript", Style::new().cyan().bold(), colors),
-            "0.53.3 (deno_ast / SWC)"
+            "TypeScript"
         );
     }
     println!(
@@ -477,9 +477,9 @@ fn main() -> ExitCode {
 
     if cli.features {
         let engine_label = match (cfg!(feature = "js"), cfg!(feature = "wasm")) {
-            (true, true) => "Ladybird LibJS + LibWasm",
-            (true, false) => "Ladybird LibJS",
-            (false, true) => "Ladybird LibWasm",
+            (true, true) => "JavaScript + WebAssembly",
+            (true, false) => "JavaScript",
+            (false, true) => "WebAssembly",
             (false, false) => "none",
         };
         println!(
@@ -888,7 +888,7 @@ async fn run_repl(runtime: &EnoRuntime, color_mode: ColorMode) -> Result<()> {
     println!(
         "{}",
         style_with(
-            &format!("Eno {} (Ladybird LibJS) — type .help or .exit", env!("CARGO_PKG_VERSION")),
+            &format!("Eno {} — type .help or .exit", env!("CARGO_PKG_VERSION")),
             Style::new().cyan().bold(),
             use_color
         )

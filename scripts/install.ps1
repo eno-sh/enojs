@@ -79,6 +79,7 @@ try {
     } else {
         Copy-Item -Path $downloadPath -Destination (Join-Path $InstallDir "eno.exe") -Force
     }
+    Copy-Item -Path (Join-Path $InstallDir "eno.exe") -Destination (Join-Path $InstallDir "enojs.exe") -Force
 
     $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
     $parts = if ($userPath) { $userPath.Split(";") | Where-Object { $_ } } else { @() }
@@ -89,7 +90,7 @@ try {
         Write-Host "Added $InstallDir to your User PATH (restart terminal if needed)."
     }
 
-    Write-Host "Installed Eno ($selectedEdition, $tag) to $(Join-Path $InstallDir 'eno.exe')."
+    Write-Host "Installed Eno ($selectedEdition, $tag) as eno.exe and enojs.exe in $InstallDir."
 } finally {
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $tmpDir
 }

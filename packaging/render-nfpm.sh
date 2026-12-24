@@ -35,6 +35,7 @@ license: "BSD-2-Clause"
 
 provides:
   - eno
+  - enojs
 
 conflicts:
 $(render_conflict_list)
@@ -45,6 +46,10 @@ $(render_conflict_list)
 contents:
   - src: "${STAGE_DIR}/eno"
     dst: "/usr/bin/eno"
+    file_info:
+      mode: 0755
+  - src: "${STAGE_DIR}/enojs"
+    dst: "/usr/bin/enojs"
     file_info:
       mode: 0755
   - src: "${STAGE_DIR}/LICENSE"

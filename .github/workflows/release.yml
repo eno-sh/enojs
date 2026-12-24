@@ -549,6 +549,7 @@ jobs:
           mkdir -p "$STAGE/lib" out-artifacts
 
           cp "$REL_DIR/eno" "$STAGE/eno"
+          ln -s eno "$STAGE/enojs"
           if ! [[ "${{ matrix.cross }}" == "true" ]]; then
             strip "$STAGE/eno" || true
           fi
@@ -615,6 +616,7 @@ jobs:
 
           Copy-Item "$relDir/eno.exe" "out-artifacts/$exeName"
           Copy-Item "$relDir/eno.exe" "dist-stage/eno.exe"
+          Copy-Item "$relDir/eno.exe" "dist-stage/enojs.exe"
           if (Test-Path LICENSE) { Copy-Item LICENSE "dist-stage/LICENSE" } else { Copy-Item README.md "dist-stage/LICENSE" }
           Get-ChildItem "$relDir/*.dll" -ErrorAction SilentlyContinue | Copy-Item -Destination "dist-stage/"
           if ("$edition" -ne "wasm" -and $env:VCPKG_INSTALLATION_ROOT) {
