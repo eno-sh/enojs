@@ -468,8 +468,6 @@ jobs:
         if: ${{ matrix.os == 'windows' }}
         shell: pwsh
         run: |
-          $env:CC = "clang-cl"
-          $env:CXX = "clang-cl"
           $triplet = switch ("${{ matrix.arch }}") {
             "aarch64" { "arm64-windows-static-md" }
             "x86"     { "x86-windows-static-md" }
@@ -480,7 +478,7 @@ jobs:
             $env:OPENSSL_DIR = "$vcpkgRoot/installed/$triplet"
             $env:OPENSSL_STATIC = "1"
             if ("${{ matrix.edition }}" -ne "wasm") {
-              $env:ENO_LIBJS_CMAKE_ARGS = "-DCMAKE_TOOLCHAIN_FILE=$vcpkgRoot/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=$triplet -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl"
+              $env:ENO_LIBJS_CMAKE_ARGS = "-DCMAKE_TOOLCHAIN_FILE=$vcpkgRoot/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=$triplet -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl"
             }
           }
           cargo build --release --target "${{ matrix.triple }}" -p eno-cli ${{ matrix.cargo_flags }}
