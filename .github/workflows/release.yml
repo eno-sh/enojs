@@ -191,13 +191,13 @@ jobs:
                   "toolchain": "",
                   "editions": ["go", "wasm", "core-ai", "core-container", "epic"],
               },
-              # Tier 2: Windows MSVC — runtime-only `go` edition (experimental until Ladybird dirent.h is resolved)
+              # Windows MSVC — runtime-only `go` edition; vcpkg supplies Ladybird's dirent.h dependency.
               {
                   "os": "windows",
                   "arch": "x86_64",
                   "triple": "x86_64-pc-windows-msvc",
                   "runner": "windows-2025",
-                  "experimental": True,
+                  "experimental": False,
                   "cross": False,
                   "deb_arch": "",
                   "rpm_arch": "",
@@ -210,7 +210,7 @@ jobs:
                   "arch": "aarch64",
                   "triple": "aarch64-pc-windows-msvc",
                   "runner": "windows-11-arm",
-                  "experimental": True,
+                  "experimental": False,
                   "cross": False,
                   "deb_arch": "",
                   "rpm_arch": "",
@@ -375,9 +375,9 @@ jobs:
             "x86"     { "x86-windows-static-md" }
             default   { "x64-windows-static-md" }
           }
-          $pkgs = @("openssl:${triplet}")
+          $pkgs = @("dirent:${triplet}", "openssl:${triplet}")
           if ("${{ matrix.edition }}" -ne "wasm") {
-            $pkgs = @("icu:${triplet}", "openssl:${triplet}", "sqlite3:${triplet}", "zlib:${triplet}", "zstd:${triplet}")
+            $pkgs = @("dirent:${triplet}", "icu:${triplet}", "openssl:${triplet}", "sqlite3:${triplet}", "zlib:${triplet}", "zstd:${triplet}")
           }
           vcpkg install @pkgs
 
@@ -652,8 +652,20 @@ jobs:
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
-          path: release-assets
+          path: build-assets
           merge-multiple: true
+
+      - name: Merge existing release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          mkdir -p release-assets
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir release-assets
+          fi
+          cp -f build-assets/* release-assets/
 
       - name: Generate SHA256SUMS.txt, manifest.json & release notes
         shell: python3 {0}
