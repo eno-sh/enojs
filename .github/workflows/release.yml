@@ -135,7 +135,8 @@ jobs:
                   "rpm_arch": "riscv64",
                   "nfpm_arch": "riscv64",
                   "toolchain": ".github/toolchains/riscv64-linux-gnu.cmake",
-                  "editions": ["go", "wasm", "core-ai", "core-container", "epic"],
+                  # Cross-target ICU and Wasm JIT support are not available in hosted Ubuntu toolchains.
+                  "editions": [],
               },
               {
                   "os": "linux",
@@ -148,7 +149,8 @@ jobs:
                   "rpm_arch": "ppc64le",
                   "nfpm_arch": "ppc64le",
                   "toolchain": ".github/toolchains/powerpc64le-linux-gnu.cmake",
-                  "editions": ["go", "wasm", "core-ai", "core-container", "epic"],
+                  # Cross-target ICU and Wasm JIT support are not available in hosted Ubuntu toolchains.
+                  "editions": [],
               },
               {
                   "os": "linux",
@@ -161,8 +163,8 @@ jobs:
                   "rpm_arch": "s390x",
                   "nfpm_arch": "s390x",
                   "toolchain": ".github/toolchains/s390x-linux-gnu.cmake",
-                  # s390x is big-endian; LibGC/LibJS strictly require little-endian 64-bit, so s390x builds wasm only.
-                  "editions": ["wasm"],
+                  # Cross-target Wasm JIT support is unavailable for s390x.
+                  "editions": [],
               },
               # Tier 1: Native macOS
               {
@@ -305,21 +307,12 @@ jobs:
           if [[ "${{ matrix.cross }}" == "true" ]]; then
             case "${{ matrix.triple }}" in
               riscv64gc-unknown-linux-gnu)
-                sudo dpkg --add-architecture riscv64
-                sudo apt-get update
-                sudo apt-get install -y libicu-dev:riscv64
                 sudo apt-get install -y gcc-riscv64-linux-gnu g++-riscv64-linux-gnu qemu-user-static
                 ;;
               powerpc64le-unknown-linux-gnu)
-                sudo dpkg --add-architecture ppc64el
-                sudo apt-get update
-                sudo apt-get install -y libicu-dev:ppc64el
                 sudo apt-get install -y gcc-powerpc64le-linux-gnu g++-powerpc64le-linux-gnu qemu-user-static
                 ;;
               s390x-unknown-linux-gnu)
-                sudo dpkg --add-architecture s390x
-                sudo apt-get update
-                sudo apt-get install -y libicu-dev:s390x
                 sudo apt-get install -y gcc-s390x-linux-gnu g++-s390x-linux-gnu qemu-user-static
                 ;;
             esac
@@ -423,7 +416,6 @@ jobs:
                 export CC_riscv64gc_unknown_linux_gnu=riscv64-linux-gnu-gcc
                 export CXX_riscv64gc_unknown_linux_gnu=riscv64-linux-gnu-g++
                 export AR_riscv64gc_unknown_linux_gnu=riscv64-linux-gnu-ar
-                ICU_MULTIARCH=riscv64-linux-gnu
                 export PKG_CONFIG_ALLOW_CROSS=1
                 export PKG_CONFIG_PATH=/usr/lib/riscv64-linux-gnu/pkgconfig
                 ;;
@@ -432,7 +424,6 @@ jobs:
                 export CC_powerpc64le_unknown_linux_gnu=powerpc64le-linux-gnu-gcc
                 export CXX_powerpc64le_unknown_linux_gnu=powerpc64le-linux-gnu-g++
                 export AR_powerpc64le_unknown_linux_gnu=powerpc64le-linux-gnu-ar
-                ICU_MULTIARCH=powerpc64le-linux-gnu
                 export PKG_CONFIG_ALLOW_CROSS=1
                 export PKG_CONFIG_PATH=/usr/lib/powerpc64le-linux-gnu/pkgconfig
                 ;;
@@ -441,17 +432,12 @@ jobs:
                 export CC_s390x_unknown_linux_gnu=s390x-linux-gnu-gcc
                 export CXX_s390x_unknown_linux_gnu=s390x-linux-gnu-g++
                 export AR_s390x_unknown_linux_gnu=s390x-linux-gnu-ar
-                ICU_MULTIARCH=s390x-linux-gnu
                 export PKG_CONFIG_ALLOW_CROSS=1
                 export PKG_CONFIG_PATH=/usr/lib/s390x-linux-gnu/pkgconfig
                 ;;
             esac
             if [[ -n "${{ matrix.toolchain }}" ]]; then
               export ENO_LIBJS_CMAKE_ARGS="-DCMAKE_TOOLCHAIN_FILE=${GITHUB_WORKSPACE}/${{ matrix.toolchain }}"
-              if [[ -n "${ICU_MULTIARCH:-}" ]]; then
-                ICU_LIB_DIR="/usr/lib/${ICU_MULTIARCH}"
-                export ENO_LIBJS_CMAKE_ARGS+=" -DICU_INCLUDE_DIR=/usr/include -DICU_LIBRARY=${ICU_LIB_DIR}/libicuuc.so -DICU_UC_LIBRARY=${ICU_LIB_DIR}/libicuuc.so -DICU_I18N_LIBRARY=${ICU_LIB_DIR}/libicui18n.so -DICU_DATA_LIBRARY=${ICU_LIB_DIR}/libicudata.so"
-              fi
             fi
           fi
 
