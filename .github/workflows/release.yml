@@ -38,6 +38,11 @@ on:
         required: false
         default: true
         type: boolean
+      publish_packages:
+        description: "Publish edition launchers to npm and crates.io (versions must match the release tag)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -775,3 +780,113 @@ jobs:
           body_path: RELEASE_NOTES.md
           prerelease: ${{ inputs.prerelease || false }}
           files: release-assets/*
+
+  publish-packages:
+    name: Publish edition launchers (npm + crates.io)
+    needs: [prepare, build, release]
+    if: >-
+      ${{
+        always() &&
+        needs.prepare.result == 'success' &&
+        needs.build.result == 'success' &&
+        needs.release.result == 'success' &&
+        (
+          (github.event_name == 'push' && github.ref_type == 'tag') ||
+          (github.event_name == 'workflow_dispatch' && inputs.publish_packages == true)
+        )
+      }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Verify package versions and required credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$NODE_AUTH_TOKEN" || { echo "::error::Repository secret NPM_TOKEN is required"; exit 1; }
+          test -n "$CARGO_REGISTRY_TOKEN" || { echo "::error::Repository secret CARGO_REGISTRY_TOKEN is required"; exit 1; }
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import tomllib
+          version = os.environ["RELEASE_VERSION"]
+          npm = sorted(pathlib.Path("packaging/npm").glob("*/package.json"))
+          crates = sorted(pathlib.Path("packaging/cargo-launchers").glob("*/Cargo.toml"))
+          if len(npm) != 6 or len(crates) != 6:
+              raise SystemExit(f"Expected 6 npm packages and 6 Cargo crates; found {len(npm)} and {len(crates)}")
+          for path in npm:
+              data = json.loads(path.read_text())
+              if data["version"] != version:
+                  raise SystemExit(f"{path}: version {data['version']} does not match release {version}")
+          for path in crates:
+              with path.open("rb") as file:
+                  data = tomllib.load(file)
+              if data["package"]["version"] != version:
+                  raise SystemExit(f"{path}: version {data['package']['version']} does not match release {version}")
+          print(f"Validated all 12 package manifests at version {version}")
+          PY
+
+      - name: Publish or verify npm packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          npmrc="$RUNNER_TEMP/eno-npmrc"
+          printf '//registry.npmjs.org/:_authToken=%s\n@eno-sh:registry=https://registry.npmjs.org/\n' "$NODE_AUTH_TOKEN" > "$npmrc"
+          chmod 600 "$npmrc"
+          export NPM_CONFIG_USERCONFIG="$npmrc"
+          mkdir -p "$RUNNER_TEMP/eno-npm"
+
+          for manifest in packaging/npm/*/package.json; do
+            package_dir="$(dirname "$manifest")"
+            name="$(node -p 'require("./" + process.argv[1]).name' "$manifest")"
+            version="$(node -p 'require("./" + process.argv[1]).version' "$manifest")"
+            pack_json="$(npm pack "$package_dir" --json --pack-destination "$RUNNER_TEMP/eno-npm")"
+            local_integrity="$(printf '%s' "$pack_json" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s)[0].integrity))')"
+            published_integrity="$(npm view "$name@$version" dist.integrity --json --registry=https://registry.npmjs.org/ 2>/dev/null || true)"
+            published_integrity="${published_integrity%\"}"
+            published_integrity="${published_integrity#\"}"
+
+            if [[ -n "$published_integrity" ]]; then
+              if [[ "$published_integrity" != "$local_integrity" ]]; then
+                echo "::error::$name@$version already exists with different contents"
+                exit 1
+              fi
+              echo "$name@$version already published with matching integrity; skipping"
+            else
+              npm publish "$package_dir" --access public --registry=https://registry.npmjs.org/
+            fi
+          done
+
+      - name: Publish or verify Cargo crates
+        shell: bash
+        run: |
+          set -euo pipefail
+          for manifest in packaging/cargo-launchers/*/Cargo.toml; do
+            crate_dir="$(dirname "$manifest")"
+            name="$(sed -n 's/^name = "\([^"]*\)"/\1/p' "$manifest" | head -n1)"
+            version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' "$manifest" | head -n1)"
+            cargo package --manifest-path "$manifest" --locked --no-verify
+            crate_file="$crate_dir/target/package/$name-$version.crate"
+            local_checksum="$(sha256sum "$crate_file" | cut -d' ' -f1)"
+            published_checksum="$(curl -fsSL -H 'User-Agent: enojs-release-workflow' "https://crates.io/api/v1/crates/$name/versions" | jq -r --arg version "$version" '.versions[] | select(.num == $version) | .checksum' | head -n1 || true)"
+
+            if [[ -n "$published_checksum" ]]; then
+              if [[ "$published_checksum" != "$local_checksum" ]]; then
+                echo "::warning::$name@$version is immutable and already exists with different contents; leaving the published crate unchanged"
+              else
+                echo "$name@$version already published with matching checksum; skipping"
+              fi
+            else
+              cargo publish --manifest-path "$manifest" --locked --token "$CARGO_REGISTRY_TOKEN"
+            fi
+          done
