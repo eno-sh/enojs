@@ -14,6 +14,8 @@
 Eno.js is in early alpha. For current releases, binaries, and installation information,
 see [GitHub Releases](https://github.com/eno-sh/enojs/releases).
 
+Visit the [Eno.js website](https://eno.js.org).
+
 ## License
 
 Eno.js is released under the MIT License. See [LICENSE](./LICENSE).
