@@ -1,6 +1,6 @@
 {
-  "name": "@eno-sh/eno",
-  "version": "0.1.1",
+  "name": "@eno-sh/enojs",
+  "version": "0.1.0",
   "description": "Launcher for Eno.js v0.1.0 editions on Linux, macOS and Windows x64 (experimental WebAssembly). Downloads the verified runtime on first run; other platforms are coming soon.",
   "license": "MIT",
   "repository": {
@@ -8,7 +8,7 @@
     "url": "git+https://github.com/eno-sh/enojs.git",
     "directory": "packaging/manager"
   },
-  "bin": { "eno": "eno.js" },
+  "bin": { "enojs": "eno.js" },
   "files": ["eno.js", "eno.sh", "README.md", "LICENSE"],
   "os": ["linux", "darwin", "win32"],
   "cpu": ["x64", "arm64"],

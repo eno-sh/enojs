@@ -1,0 +1,36 @@
+{
+  "name": "@eno-sh/enojs-core",
+  "version": "0.1.0",
+  "description": "Eno.js v0.1.0 core runtime launcher for Linux, macOS and Windows x64 where available.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eno-sh/enojs.git",
+    "directory": "packaging/npm/enojs-core"
+  },
+  "bin": {
+    "enojs-core": "launcher.js"
+  },
+  "files": [
+    "launcher.js",
+    "eno.js",
+    "eno.sh",
+    "README.md",
+    "LICENSE"
+  ],
+  "os": [
+    "linux",
+    "darwin",
+    "win32"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

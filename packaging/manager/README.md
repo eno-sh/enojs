@@ -1,6 +1,23 @@
 # Eno.js package launchers
 
-These launchers run [Eno.js v0.1.0](https://github.com/eno-sh/enojs/releases/tag/v0.1.0), an early alpha JavaScript, TypeScript and WebAssembly runtime. The npm package and Rust crate both install the command `eno`. Choose one to avoid PATH conflicts.
+These launchers run [Eno.js v0.1.0](https://github.com/eno-sh/enojs/releases/tag/v0.1.0), an early alpha JavaScript, TypeScript and WebAssembly runtime. The npm and Cargo launchers are edition-specific packages, all versioned `0.1.0`.
+
+## Separate npm packages
+
+The unscoped npm name `enojs` belongs to an unrelated project, so use the EnoSh scope:
+
+| Edition | Install | Command |
+| --- | --- | --- |
+| Platform default (`go`, or `epic` on Apple Silicon) | `npm install --global @eno-sh/enojs` | `enojs` |
+| Standalone Wasm | `npm install --global @eno-sh/enojs-wasm` | `enojs-wasm` |
+| Core AI | `npm install --global @eno-sh/enojs-ai` | `enojs-ai` |
+| Core Container | `npm install --global @eno-sh/enojs-container` | `enojs-container` |
+| Epic (AI + Container) | `npm install --global @eno-sh/enojs-epic` | `enojs-epic` |
+| Legacy Core | `npm install --global @eno-sh/enojs-core` | `enojs-core` |
+
+## Separate Cargo crates
+
+Install the selected edition with `cargo install <crate> --version 0.1.0`. Available crates and installed commands are `enojs-go` → `enojs`, `enojs-wasm` → `enojs-wasm`, `enojs-ai` → `enojs-ai`, `enojs-container` → `enojs-container`, `enojs-epic` → `enojs-epic`, and `enojs-core` → `enojs-core`.
 
 ## Editions
 
@@ -39,10 +56,8 @@ Run from the repository root. Each example installs into a fresh temporary direc
 ### npm
 
 ```sh
-prefix=$(mktemp -d)
-npm pack ./packaging/manager --pack-destination "$prefix"
-npm install --prefix "$prefix" "$prefix/eno-sh-eno-0.1.1.tgz"
-"$prefix/node_modules/.bin/eno" --version
+npm install --global @eno-sh/enojs
+enojs --version
 ```
 
 ### Cargo

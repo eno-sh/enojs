@@ -1,8 +1,15 @@
 // Embed the same launcher shipped to npm. No downloads at compile time.
 #[cfg(unix)]
 fn main() {
+    use std::env;
     use std::os::unix::process::CommandExt;
     use std::process::Command;
+
+    if env::var_os("ENO_EDITION").is_none() {
+        if let Some(edition) = option_env!("ENO_DEFAULT_EDITION") {
+            env::set_var("ENO_EDITION", edition);
+        }
+    }
 
     let err = Command::new("/bin/sh")
         .args(["-c", include_str!("eno.sh"), "eno"])
@@ -28,6 +35,12 @@ fn main() {
     use std::env;
     use std::path::PathBuf;
     use std::process::{self, Command};
+
+    if env::var_os("ENO_EDITION").is_none() {
+        if let Some(edition) = option_env!("ENO_DEFAULT_EDITION") {
+            env::set_var("ENO_EDITION", edition);
+        }
+    }
 
     let arch = env::consts::ARCH;
     if arch != "x86_64" {

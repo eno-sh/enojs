@@ -1,0 +1,15 @@
+[workspace]
+
+[package]
+name = "enojs-epic"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/eno-sh/enojs"
+description = "Launcher for the Eno.js v0.1.0 epic edition"
+readme = "README.md"
+include = ["main.rs", "eno.sh", "README.md", "LICENSE"]
+
+[[bin]]
+name = "enojs-epic"
+path = "main.rs"
