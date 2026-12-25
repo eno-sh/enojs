@@ -1,4 +1,4 @@
-// Embed the same launcher shipped to npm. No downloads at compile time.
+// Embed the verified Unix launcher. No runtime downloads happen at compile time.
 #[cfg(unix)]
 fn main() {
     use std::env;
