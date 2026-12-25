@@ -19,8 +19,8 @@
           aarch64-darwin = "55c418a48e02b3d2af5749bc54ae8966a243911a9f633d08340cbc777e7c93a2";
         };
         core = {
-          x86_64-linux = "bac12998aa6358285a565ac8103ef923545881b0d87d3ca536bf2b9b959e0244";
-          aarch64-linux = "18c559a961ad1bcc6018d9d9c78823446604023216ad2d3c3a2b9fb82d1e8ef3";
+          x86_64-linux = "990a6d7c03abfb357b36049277bd91ededa459b115cda70c80d50d74ea8009eb";
+          aarch64-linux = "a72ed84d72436aa375294221419a76616eea8d16e063a05f8b55992c9079abb2";
           x86_64-darwin = "5446016dbad1ca0388a77fdfae548a9ba5ff5712a61bcc7ca19d5aec560e7610";
           aarch64-darwin = "f929554741dec095b57ad70bf64a2508bf062d3d95e289dedd28d4a75ae1d5f2";
         };
@@ -49,7 +49,7 @@
           pkgs = nixpkgs.legacyPackages.${system};
           os = if pkgs.stdenv.isDarwin then "macos" else "linux";
           arch = if pkgs.stdenv.isAarch64 then "aarch64" else "x86_64";
-          artifactEdition = if edition == "core" && pkgs.stdenv.isDarwin then "go" else edition;
+          artifactEdition = if edition == "core" then "go" else edition;
           archive = "eno-${version}-${artifactEdition}-${os}-${arch}.tar.gz";
           runtime = pkgs.stdenv.mkDerivation {
             pname = "eno-${edition}";

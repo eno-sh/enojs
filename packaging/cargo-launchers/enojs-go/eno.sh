@@ -14,14 +14,15 @@ if [ "$os" = windows ] && [ "$arch" != x86_64 ]; then fail "Eno v$version has no
 
 edition=${ENO_EDITION:-auto}
 if [ "$edition" = auto ]; then case "$target" in macos-aarch64) edition=epic ;; windows-*) edition=wasm ;; *) edition=go ;; esac; fi
-if [ "$os" = macos ] && [ "$edition" = core ]; then edition=go; fi
+if [ "$edition" = core ]; then edition=go; fi
+if [ "$os" = windows ] && [ "$edition" = go ]; then edition=wasm; fi
 case "$edition" in core|core-ai|core-container|epic|go|wasm) ;; *) fail "Unknown ENO_EDITION '$edition'" ;; esac
 
 available_editions() {
   case "$1" in
-    linux-x86_64|linux-aarch64) printf '%s' "go, wasm, core, core-ai, core-container, epic" ;;
+    linux-x86_64|linux-aarch64) printf '%s' "go, core (go), wasm, core-ai, core-container, epic" ;;
     macos-x86_64|macos-aarch64) printf '%s' "core (go), go, wasm, core-ai, core-container, epic" ;;
-    windows-x86_64) printf '%s' "wasm" ;;
+    windows-x86_64) printf '%s' "core/go (Wasm fallback), wasm" ;;
   esac
 }
 
