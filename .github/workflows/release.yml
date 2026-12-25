@@ -544,6 +544,8 @@ jobs:
             done
             shopt -u nullglob
             export DYLD_FALLBACK_LIBRARY_PATH="${LLAMA_LIBS:+$LLAMA_LIBS:}${PWD}/target/${{ matrix.triple }}/release:${PWD}/target/${{ matrix.triple }}/release/deps:${PWD}/target/${{ matrix.triple }}/release/build:${PWD}/target/${{ matrix.triple }}/release/build/deps:${PWD}/target/libjs-build/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}"
+          elif [[ "${{ matrix.os }}" == "windows" ]]; then
+            export PATH="${PWD}/target/${{ matrix.triple }}/release:${PWD}/target/${{ matrix.triple }}/release/deps:${PWD}/target/libjs-build/bin:${PATH}"
           fi
           chmod +x "$BIN_PATH" || true
           VER_OUT="$("$BIN_PATH" --version)"
