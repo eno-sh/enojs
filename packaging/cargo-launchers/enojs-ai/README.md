@@ -1,6 +1,6 @@
 # enojs-ai
 
-Launcher for Eno.js v0.1.0 `core-ai` edition. Install with `cargo install enojs-ai --version 0.1.0`. The first run downloads the pinned release asset and verifies its SHA-256 digest.
+Launcher for Eno.js v0.1.0 `core-ai` edition. Install with `cargo install enojs-ai --version 0.1.0-alpha`. The first run downloads the pinned release asset and verifies its SHA-256 digest.
 
 Windows x64 only has the experimental WebAssembly build in v0.1.0.
 

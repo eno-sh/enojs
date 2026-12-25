@@ -1,6 +1,6 @@
 {
   "name": "@eno-sh/enojs-container",
-  "version": "0.1.0",
+  "version": "0.1.0-alpha",
   "description": "Eno.js v0.1.0 core-container runtime launcher for Linux, macOS and Windows x64 where available.",
   "license": "MIT",
   "repository": {
