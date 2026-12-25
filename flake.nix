@@ -1,53 +1,106 @@
 {
-  description = "Eno.js Go binary for Linux";
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
+  description = "Eno.js runtime editions for Linux and macOS";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
 
   outputs = { self, nixpkgs }:
     let
-      releases = {
-        x86_64-linux = {
-          url = "https://github.com/eno-sh/enojs/releases/download/v0.1.0/eno-0.1.0-go-linux-x86_64.tar.gz";
-          sha256 = "18677a87e58f66e73f53b461e8ef1173c01409e8085b73382b688101ff93419d";
+      version = "0.1.0";
+      editions = {
+        go = {
+          x86_64-linux = "990a6d7c03abfb357b36049277bd91ededa459b115cda70c80d50d74ea8009eb";
+          aarch64-linux = "a72ed84d72436aa375294221419a76616eea8d16e063a05f8b55992c9079abb2";
+          x86_64-darwin = "5446016dbad1ca0388a77fdfae548a9ba5ff5712a61bcc7ca19d5aec560e7610";
+          aarch64-darwin = "f929554741dec095b57ad70bf64a2508bf062d3d95e289dedd28d4a75ae1d5f2";
         };
-        aarch64-linux = {
-          url = "https://github.com/eno-sh/enojs/releases/download/v0.1.0/eno-0.1.0-go-linux-aarch64.tar.gz";
-          sha256 = "eecdba30a62e90e59bb58d61ba8e98ff5003a3e7389e8de842a08828829a2bd2";
+        wasm = {
+          x86_64-linux = "b8b99cc0bc4fda2352b626585f031a43492935f34618284d6a0da071514053ce";
+          aarch64-linux = "6cdfb084718418436e2bf823657c6e774b59f99a8c64cef72346e7d3d511113d";
+          x86_64-darwin = "cd4b404857b2e1dc847d00018b579a8b68e5fcad41e022b78845a3af25e155b3";
+          aarch64-darwin = "55c418a48e02b3d2af5749bc54ae8966a243911a9f633d08340cbc777e7c93a2";
+        };
+        core = {
+          x86_64-linux = "bac12998aa6358285a565ac8103ef923545881b0d87d3ca536bf2b9b959e0244";
+          aarch64-linux = "18c559a961ad1bcc6018d9d9c78823446604023216ad2d3c3a2b9fb82d1e8ef3";
+        };
+        core-ai = {
+          x86_64-linux = "06ae30f9acb7d8be5d6100a0c7241929ce441274584ca0fa1dca489c467c81df";
+          aarch64-linux = "32650b8d1fa666c331d86dc730c960a2864a657fcc256a566eb1a0dd8f8f2c0b";
+          x86_64-darwin = "b34f700f09b15c5b30c441392cea94b507fba3f19a2cb1c15b36ba2512e0afdc";
+          aarch64-darwin = "bc5e1ed77d94247a13b5f9be66dd7c32a2664efed9a4e1bc2a6481b6e3057387";
+        };
+        core-container = {
+          x86_64-linux = "9d063b18817d37fd10717f1da4afceac20a28c2798ef1b25eb9b84415b2a517a";
+          aarch64-linux = "2345c206cba424969bacacdaa198d4b952e8c3e8d412ee2c02ae46dd667f2fdb";
+          x86_64-darwin = "7b1dd04870b1d8eae872bb3359bd45eff8e1a2393d1de2017337a10eb51c0094";
+          aarch64-darwin = "147e25ad28e9d27ad19be512bcec8ff70c5c6d8350a52cf257a6a80b470abac8";
+        };
+        epic = {
+          x86_64-linux = "3be4b6a821a3f2ca4ff7a16fca275e41ee574fe4f6ccca86dc88d62469c72bcd";
+          aarch64-linux = "01a0280f82bfe1697c0dd154be0ed132bf599712194cfc8cfe8697b25aa17bf2";
+          x86_64-darwin = "e0d1a3dfbf541c3b377a39b28b78369c433ceda0f17c9282444ffb4a0025569a";
+          aarch64-darwin = "43cf5780b8f2b79eeca32523adb16d7b2c6e38548080c9ad06a9d17647ffd8a4";
         };
       };
-    in {
-      packages = builtins.mapAttrs (system: source:
+      systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
+      mkEdition = system: edition: hash:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          eno = pkgs.stdenv.mkDerivation {
-            pname = "eno-go";
-            version = "0.1.0";
-            src = pkgs.fetchurl source;
+          os = if pkgs.stdenv.isDarwin then "macos" else "linux";
+          arch = if pkgs.stdenv.isAarch64 then "aarch64" else "x86_64";
+          archive = "eno-${version}-${edition}-${os}-${arch}.tar.gz";
+          runtime = pkgs.stdenv.mkDerivation {
+            pname = "eno-${edition}";
+            inherit version;
+            src = pkgs.fetchurl {
+              url = "https://github.com/eno-sh/enojs/releases/download/v${version}/${archive}";
+              sha256 = hash;
+            };
             sourceRoot = ".";
-            nativeBuildInputs = [ pkgs.autoPatchelfHook ];
-            buildInputs = [ pkgs.stdenv.cc.cc.lib pkgs.openssl pkgs.zlib pkgs.zstd ];
+            nativeBuildInputs = pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.autoPatchelfHook ];
+            buildInputs = pkgs.lib.optionals pkgs.stdenv.isLinux [
+              pkgs.stdenv.cc.cc.lib
+              pkgs.openssl
+              pkgs.zlib
+              pkgs.zstd
+            ];
             dontBuild = true;
             dontStrip = true;
             installPhase = ''
               runHook preInstall
               install -Dm755 eno "$out/bin/eno"
               cp -a lib "$out/lib"
-              install -Dm644 LICENSE "$out/share/licenses/eno/LICENSE"
+              if [ -d ggml-backends ]; then cp -a ggml-backends "$out/"; fi
+              install -Dm644 LICENSE "$out/share/licenses/eno-${edition}/LICENSE"
               runHook postInstall
             '';
             doInstallCheck = true;
             installCheckPhase = ''
-              "$out/bin/eno" --version | grep -F "0.1.0"
+              "$out/bin/eno" --version | grep -F "${version}"
               echo 'const x: number = 42; console.log(x);' > hello.ts
               "$out/bin/eno" run hello.ts | grep -Fx 42
             '';
             meta = {
-              description = "Eno.js Go runtime, prebuilt Linux edition";
+              description = "Eno.js ${edition} runtime";
               homepage = "https://github.com/eno-sh/enojs";
               mainProgram = "eno";
-              platforms = builtins.attrNames releases;
+              platforms = builtins.attrNames editions.${edition};
             };
           };
-        in { inherit eno; default = eno; }
-      ) releases;
+        in runtime;
+      packageSet = system:
+        let
+          available = builtins.filter
+            (edition: builtins.hasAttr system editions.${edition})
+            (builtins.attrNames editions);
+          packages = builtins.listToAttrs (map (edition: {
+            name = edition;
+            value = mkEdition system edition editions.${edition}.${system};
+          }) available);
+        in packages // { default = packages.go; };
+    in {
+      packages = builtins.listToAttrs (map (system: {
+        name = system;
+        value = packageSet system;
+      }) systems);
     };
 }
