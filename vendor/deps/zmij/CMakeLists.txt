@@ -9,7 +9,12 @@ option(ZMIJ_USE_SIMD "Use SIMD instructions" ON)
 option(ZMIJ_TEST "Generate the test targets" ON)
 option(ZMIJ_EXAMPLE "Generate the example targets" ON)
 
-add_library(zmij zmij.cc zmij.h)
+if (WIN32)
+  # zmij's header API is templated and not exported from a Windows DLL.
+  add_library(zmij STATIC zmij.cc zmij.h)
+else ()
+  add_library(zmij zmij.cc zmij.h)
+endif ()
 add_library(zmij::zmij ALIAS zmij)
 target_include_directories(
   zmij PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>

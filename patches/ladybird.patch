@@ -1,0 +1,16 @@
+diff --git a/AK/CMakeLists.txt b/AK/CMakeLists.txt
+index 02ef7b185..dccd1bdf7 100644
+--- a/AK/CMakeLists.txt
++++ b/AK/CMakeLists.txt
+@@ -146,4 +146,9 @@
+ if (WIN32)
+-    # FIXME: Windows on ARM
+-    target_link_libraries(AK PRIVATE clang_rt.builtins-x86_64.lib)
++    if (CMAKE_SYSTEM_PROCESSOR MATCHES "^(ARM64|arm64|aarch64)$")
++        target_link_libraries(AK PRIVATE clang_rt.builtins-aarch64.lib)
++    else()
++        target_link_libraries(AK PRIVATE clang_rt.builtins-x86_64.lib)
++    endif()
++    # Rust's Windows std uses WaitOnAddress/WakeByAddressAll.
++    target_link_libraries(AK PRIVATE Synchronization.lib)
+     target_link_libraries(AK PRIVATE Bcrypt.lib)
