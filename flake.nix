@@ -21,6 +21,8 @@
         core = {
           x86_64-linux = "bac12998aa6358285a565ac8103ef923545881b0d87d3ca536bf2b9b959e0244";
           aarch64-linux = "18c559a961ad1bcc6018d9d9c78823446604023216ad2d3c3a2b9fb82d1e8ef3";
+          x86_64-darwin = "5446016dbad1ca0388a77fdfae548a9ba5ff5712a61bcc7ca19d5aec560e7610";
+          aarch64-darwin = "f929554741dec095b57ad70bf64a2508bf062d3d95e289dedd28d4a75ae1d5f2";
         };
         core-ai = {
           x86_64-linux = "06ae30f9acb7d8be5d6100a0c7241929ce441274584ca0fa1dca489c467c81df";
@@ -47,7 +49,8 @@
           pkgs = nixpkgs.legacyPackages.${system};
           os = if pkgs.stdenv.isDarwin then "macos" else "linux";
           arch = if pkgs.stdenv.isAarch64 then "aarch64" else "x86_64";
-          archive = "eno-${version}-${edition}-${os}-${arch}.tar.gz";
+          artifactEdition = if edition == "core" && pkgs.stdenv.isDarwin then "go" else edition;
+          archive = "eno-${version}-${artifactEdition}-${os}-${arch}.tar.gz";
           runtime = pkgs.stdenv.mkDerivation {
             pname = "eno-${edition}";
             inherit version;
