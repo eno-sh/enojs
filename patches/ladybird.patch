@@ -1,8 +1,10 @@
 diff --git a/AK/CMakeLists.txt b/AK/CMakeLists.txt
-index 02ef7b185..dccd1bdf7 100644
+index 02ef7b185..a861e90ed 100644
 --- a/AK/CMakeLists.txt
 +++ b/AK/CMakeLists.txt
-@@ -146,4 +146,9 @@
+@@ -144,8 +144,13 @@ if (BUILD_SHARED_LIBS AND NOT CMAKE_SKIP_INSTALL_RULES AND NOT "${VCPKG_INSTALLE
+ endif()
+ 
  if (WIN32)
 -    # FIXME: Windows on ARM
 -    target_link_libraries(AK PRIVATE clang_rt.builtins-x86_64.lib)
@@ -14,3 +16,92 @@ index 02ef7b185..dccd1bdf7 100644
 +    # Rust's Windows std uses WaitOnAddress/WakeByAddressAll.
 +    target_link_libraries(AK PUBLIC Synchronization.lib)
      target_link_libraries(AK PRIVATE Bcrypt.lib)
+     ladybird_delay_load(AK dbghelp.dll)
+     # FIXME: Add support for building LibUnicode in sanitize
+diff --git a/Libraries/LibCore/CrashHandlerWindows.cpp b/Libraries/LibCore/CrashHandlerWindows.cpp
+index df54b5a1d..7ef8c113d 100644
+--- a/Libraries/LibCore/CrashHandlerWindows.cpp
++++ b/Libraries/LibCore/CrashHandlerWindows.cpp
+@@ -65,13 +65,18 @@ NEVER_INLINE static DWORD64 read_stack_word(DWORD64 address)
+ 
+ static bool unwind_frame(CONTEXT& context)
+ {
++#if defined(_M_ARM64) || defined(__aarch64__)
++    auto program_counter = context.Pc;
++#else
++    auto program_counter = context.Rip;
++#endif
+     DWORD64 image_base = 0;
+-    auto* function = RtlLookupFunctionEntry(context.Rip, &image_base, nullptr);
++    auto* function = RtlLookupFunctionEntry(program_counter, &image_base, nullptr);
+     if (!function)
+         return false;
+     void* handler_data = nullptr;
+     DWORD64 establisher_frame = 0;
+-    RtlVirtualUnwind(UNW_FLAG_NHANDLER, image_base, context.Rip, function, &context, &handler_data, &establisher_frame, nullptr);
++    RtlVirtualUnwind(UNW_FLAG_NHANDLER, image_base, program_counter, function, &context, &handler_data, &establisher_frame, nullptr);
+     return true;
+ }
+ 
+@@ -85,7 +90,11 @@ static u32 walk_stack(CONTEXT& context, bool first_frame_follows_a_call)
+     u32 frames_without_unwind_info = 0;
+     __try {
+         while (frame_count < maximum_frames) {
++#if defined(_M_ARM64) || defined(__aarch64__)
++            auto program_counter = context.Pc;
++#else
+             auto program_counter = context.Rip;
++#endif
+             if (!program_counter && frame_count)
+                 break;
+             s_frame.binary.size = 0;
+@@ -97,7 +106,12 @@ static u32 walk_stack(CONTEXT& context, bool first_frame_follows_a_call)
+                 break;
+             ++frame_count;
+ 
+-            auto stack_pointer = context.Rsp;
++            auto stack_pointer =
++#if defined(_M_ARM64) || defined(__aarch64__)
++                context.Sp;
++#else
++                context.Rsp;
++#endif
+             if (stack_pointer < stack_low || stack_pointer >= stack_high || stack_pointer % alignof(DWORD64))
+                 break;
+             if (program_counter && unwind_frame(context)) {
+@@ -105,10 +119,21 @@ static u32 walk_stack(CONTEXT& context, bool first_frame_follows_a_call)
+             } else {
+                 if (++frames_without_unwind_info == 2 || stack_high - stack_pointer < sizeof(DWORD64))
+                     break;
++#if defined(_M_ARM64) || defined(__aarch64__)
++                context.Pc = read_stack_word(stack_pointer);
++                context.Sp = stack_pointer + sizeof(DWORD64);
++#else
+                 context.Rip = read_stack_word(stack_pointer);
+                 context.Rsp = stack_pointer + sizeof(DWORD64);
++#endif
+             }
+-            if (context.Rsp <= stack_pointer)
++            if (
++#if defined(_M_ARM64) || defined(__aarch64__)
++                context.Sp <= stack_pointer
++#else
++                context.Rsp <= stack_pointer
++#endif
++            )
+                 break;
+         }
+     } __except (EXCEPTION_EXECUTE_HANDLER) {
+diff --git a/Libraries/LibGC/RustAPI/src/capi.rs b/Libraries/LibGC/RustAPI/src/capi.rs
+index d5cae4e59..36f792f75 100644
+--- a/Libraries/LibGC/RustAPI/src/capi.rs
++++ b/Libraries/LibGC/RustAPI/src/capi.rs
+@@ -252,6 +252,8 @@ unsafe extern "C" {
+ #[cfg_attr(all(windows, ladybird_shared_libs), link(name = "lagom-gc", kind = "dylib"))]
+ unsafe extern "C" {
+     /// The base NaN-boxed cell values are relative to; zero until gc_heap_region_base() first runs.
++    #[cfg_attr(all(windows, ladybird_shared_libs), link_name = "__imp_js_heap_region_base")]
+     pub static js_heap_region_base: usize;
++    #[cfg_attr(all(windows, ladybird_shared_libs), link_name = "__imp_gc_card_table")]
+     pub static gc_card_table: *mut u8;
+ }
