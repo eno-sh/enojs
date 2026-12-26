@@ -1,5 +1,5 @@
 #!/bin/sh
-# Shared by Cargo launcher binaries; downloads only verified v0.1.0 release assets.
+# Shared by the npm bin entry and the Rust launcher.
 set -eu
 fail() { printf 'eno: %s\n' "$*" >&2; exit 1; }
 version=0.1.0
@@ -7,13 +7,34 @@ release_url="https://github.com/eno-sh/enojs/releases/tag/v$version"
 
 raw_os=$(uname -s)
 raw_arch=$(uname -m)
-case "$raw_os" in Linux) os=linux ;; Darwin) os=macos ;; MINGW*|MSYS*|CYGWIN*) os=windows ;; *) fail "Eno v$version has no launcher for $raw_os yet. See $release_url" ;; esac
-case "$raw_arch" in x86_64|amd64) arch=x86_64 ;; arm64|aarch64) arch=aarch64 ;; *) fail "Eno v$version has no launcher for $os-$raw_arch yet. See $release_url" ;; esac
+case "$raw_os" in
+  Linux) os=linux ;;
+  Darwin) os=macos ;;
+  MINGW*|MSYS*|CYGWIN*) os=windows ;;
+  *)
+    fail "Eno v$version has no launcher for $raw_os yet. Other operating systems are coming soon. See $release_url" ;;
+esac
+case "$raw_arch" in
+  x86_64|amd64) arch=x86_64 ;;
+  arm64|aarch64) arch=aarch64 ;;
+  *)
+    fail "Eno v$version has no launcher for $os-$raw_arch yet. Other platforms are coming soon. See $release_url" ;;
+esac
 target="$os-$arch"
-if [ "$os" = windows ] && [ "$arch" != x86_64 ]; then fail "Eno v$version has no launcher for $target yet. See $release_url"; fi
+
+if [ "$os" = windows ] && [ "$arch" != x86_64 ]; then
+  fail "Eno v$version has no launcher for $target yet. Other platforms are coming soon. See $release_url"
+fi
 
 edition=${ENO_EDITION:-auto}
-if [ "$edition" = auto ]; then case "$target" in macos-aarch64) edition=epic ;; windows-*) edition=wasm ;; *) edition=go ;; esac; fi
+if [ "$edition" = auto ]; then
+  case "$target" in
+    macos-aarch64) edition=epic ;;
+    windows-*) edition=wasm ;;
+    *) edition=go ;;
+  esac
+fi
+
 if [ "$edition" = core ]; then edition=go; fi
 if [ "$os" = windows ] && [ "$edition" = go ]; then edition=wasm; fi
 case "$edition" in core|core-ai|core-container|epic|go|wasm) ;; *) fail "Unknown ENO_EDITION '$edition'" ;; esac
@@ -35,9 +56,6 @@ case "$edition:$target" in
   wasm:linux-x86_64)
     variant=wasm-linux-x86_64
     digest=b8b99cc0bc4fda2352b626585f031a43492935f34618284d6a0da071514053ce ;;
-  core:linux-x86_64)
-    variant=core-linux-x86_64
-    digest=bac12998aa6358285a565ac8103ef923545881b0d87d3ca536bf2b9b959e0244 ;;
   core-ai:linux-x86_64)
     variant=core-ai-linux-x86_64
     digest=06ae30f9acb7d8be5d6100a0c7241929ce441274584ca0fa1dca489c467c81df ;;
@@ -53,9 +71,6 @@ case "$edition:$target" in
   wasm:linux-aarch64)
     variant=wasm-linux-aarch64
     digest=6cdfb084718418436e2bf823657c6e774b59f99a8c64cef72346e7d3d511113d ;;
-  core:linux-aarch64)
-    variant=core-linux-aarch64
-    digest=18c559a961ad1bcc6018d9d9c78823446604023216ad2d3c3a2b9fb82d1e8ef3 ;;
   core-ai:linux-aarch64)
     variant=core-ai-linux-aarch64
     digest=32650b8d1fa666c331d86dc730c960a2864a657fcc256a566eb1a0dd8f8f2c0b ;;
@@ -117,18 +132,38 @@ if [ ! -x "$root/$exe_name" ]; then
     trap 'exit 1' HUP INT TERM
     archive="eno-$version-$variant.$ext"
     printf 'eno: fetching %s from eno-sh/enojs\n' "$archive" >&2
-    curl -q -fsSL --proto '=https' --proto-redir '=https' --retry 2 -o "$work/archive" "https://github.com/eno-sh/enojs/releases/download/v$version/$archive"
-    if command -v sha256sum >/dev/null 2>&1; then sum=$(sha256sum < "$work/archive"); else sum=$(shasum -a 256 < "$work/archive"); fi
-    [ "${sum%% *}" = "$digest" ] || fail "SHA-256 mismatch for $archive"
-    if [ "$format" = tar ]; then
-      mkdir -p "$work/unpacked"
-      tar -xzf "$work/archive" -C "$work/unpacked"
-      mkdir -p "$root"
-      cp -a "$work/unpacked/." "$root/"
+    curl -q -fsSL --proto '=https' --proto-redir '=https' --retry 2 \
+      -o "$work/archive" "https://github.com/eno-sh/enojs/releases/download/v$version/$archive"
+    if command -v sha256sum >/dev/null 2>&1; then
+      sum=$(sha256sum < "$work/archive")
     else
-      mkdir -p "$root"
-      install -m 0755 "$work/archive" "$root/$exe_name"
+      sum=$(shasum -a 256 < "$work/archive")
+    fi
+    [ "${sum%% *}" = "$digest" ] || fail "SHA-256 mismatch for $archive"
+    mkdir "$work/runtime"
+    if [ "$format" = exe ]; then
+      cp "$work/archive" "$work/runtime/eno.exe"
+      chmod 755 "$work/runtime/eno.exe"
+    else
+      tar -xzf "$work/archive" -C "$work/runtime"
+      [ -f "$work/runtime/eno" ] && [ ! -L "$work/runtime/eno" ] || fail "Archive missing eno"
+      chmod 755 "$work/runtime/eno"
+    fi
+    # Publish the completed tree in one rename. Concurrent launches may share a winner.
+    if mkdir "$root.lock" 2>/dev/null; then
+      trap 'rmdir "$root.lock"; rm -rf "$work"' EXIT
+      if [ ! -x "$root/$exe_name" ]; then
+        [ ! -e "$root" ] || fail "Remove incomplete cache $root and retry"
+        mv "$work/runtime" "$root"
+      fi
+    else
+      [ -x "$root/$exe_name" ] || sleep 1
+      [ -x "$root/$exe_name" ] || fail "Cache busy. Retry or inspect $root.lock"
     fi
   )
 fi
+case "$os" in
+  linux) export LD_LIBRARY_PATH="$root/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;;
+  macos) export DYLD_LIBRARY_PATH="$root/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}" ;;
+esac
 exec "$root/$exe_name" "$@"

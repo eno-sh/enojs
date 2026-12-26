@@ -53,8 +53,8 @@ fn main() {
     let raw_edition = env::var("ENO_EDITION").unwrap_or_else(|_| "auto".to_string());
     let edition = raw_edition.to_ascii_lowercase();
     match edition.as_str() {
-        "auto" | "wasm" => {}
-        "core" | "core-ai" | "core-container" | "epic" | "go" => {
+        "auto" | "wasm" | "core" | "go" => {}
+        "core-ai" | "core-container" | "epic" => {
             eprintln!(
                 "eno: Eno v{RUNTIME_VERSION} has no '{edition}' edition for windows-x86_64. Available editions: wasm. See {RELEASE_URL}"
             );

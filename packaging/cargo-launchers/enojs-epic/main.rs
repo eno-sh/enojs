@@ -54,7 +54,7 @@ fn main() {
     let edition = raw_edition.to_ascii_lowercase();
     match edition.as_str() {
         "auto" | "wasm" | "core" | "go" => {}
-        "core" | "core-ai" | "core-container" | "epic" | "go" => {
+        "core-ai" | "core-container" | "epic" => {
             eprintln!(
                 "eno: Eno v{RUNTIME_VERSION} has no '{edition}' edition for windows-x86_64. Available editions: wasm. See {RELEASE_URL}"
             );

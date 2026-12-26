@@ -2,7 +2,7 @@
 
 Eno.js v0.1.0 launcher for the `wasm` edition.
 
-Install globally with `npm install --global @eno-sh/enojs-wasm`. This installs the `enojs-wasm` command.
+Install globally with `npm install --global @eno-sh/enojs-wasm@0.1.0-alpha`. This installs the `enojs-wasm` command.
 Set `ENO_EDITION` to override the default. Runtime artifacts are downloaded from the pinned Eno.js v0.1.0 GitHub release and SHA-256 verified on first run.
 
 Windows x64 currently only has the experimental WebAssembly runtime; other Windows editions/platforms are not included in the v0.1.0 release.

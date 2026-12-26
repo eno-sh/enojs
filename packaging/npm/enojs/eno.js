@@ -41,8 +41,8 @@ function runUnix() {
 function windowsEdition() {
   const raw = process.env.ENO_EDITION || 'auto';
   const edition = raw.toLowerCase();
-  if (edition === 'auto' || edition === 'wasm') return;
-  if (['core', 'core-ai', 'core-container', 'epic', 'go'].includes(edition)) {
+  if (['auto', 'wasm', 'core', 'go'].includes(edition)) return;
+  if (['core-ai', 'core-container', 'epic'].includes(edition)) {
     fail(`Eno v${RUNTIME_VERSION} has no '${edition}' edition for windows-x86_64. Available editions: wasm. See ${RELEASE_URL}`);
   }
   fail(`Unknown ENO_EDITION '${raw}' (expected: wasm on Windows x64)`);

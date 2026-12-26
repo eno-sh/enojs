@@ -1,6 +1,6 @@
 # Eno.js package launchers
 
-These launchers run [Eno.js v0.1.0](https://github.com/eno-sh/enojs/releases/tag/v0.1.0), an early alpha JavaScript, TypeScript and WebAssembly runtime. The npm and Cargo launchers are edition-specific packages, all versioned `0.1.0`.
+These launchers run [Eno.js v0.1.0](https://github.com/eno-sh/enojs/releases/tag/v0.1.0), an early alpha JavaScript, TypeScript and WebAssembly runtime. The npm and Cargo launchers are edition-specific packages, all versioned `0.1.0-alpha`.
 
 ## Separate npm packages
 
@@ -8,16 +8,16 @@ The unscoped npm name `enojs` belongs to an unrelated project, so use the EnoSh 
 
 | Edition | Install | Command |
 | --- | --- | --- |
-| Platform default (`go`, or `epic` on Apple Silicon) | `npm install --global @eno-sh/enojs` | `enojs` |
-| Standalone Wasm | `npm install --global @eno-sh/enojs-wasm` | `enojs-wasm` |
-| Core AI | `npm install --global @eno-sh/enojs-ai` | `enojs-ai` |
-| Core Container | `npm install --global @eno-sh/enojs-container` | `enojs-container` |
-| Epic (AI + Container) | `npm install --global @eno-sh/enojs-epic` | `enojs-epic` |
-| Legacy Core | `npm install --global @eno-sh/enojs-core` | `enojs-core` |
+| Platform default (`go`, or `epic` on Apple Silicon) | `npm install --global @eno-sh/enojs@0.1.0-alpha` | `enojs` |
+| Standalone Wasm | `npm install --global @eno-sh/enojs-wasm@0.1.0-alpha` | `enojs-wasm` |
+| Core AI | `npm install --global @eno-sh/enojs-ai@0.1.0-alpha` | `enojs-ai` |
+| Core Container | `npm install --global @eno-sh/enojs-container@0.1.0-alpha` | `enojs-container` |
+| Epic (AI + Container) | `npm install --global @eno-sh/enojs-epic@0.1.0-alpha` | `enojs-epic` |
+| Legacy Core | `npm install --global @eno-sh/enojs-core@0.1.0-alpha` | `enojs-core` |
 
 ## Separate Cargo crates
 
-Install the selected edition with `cargo install <crate> --version 0.1.0`. Available crates and installed commands are `enojs-go` → `enojs`, `enojs-wasm` → `enojs-wasm`, `enojs-ai` → `enojs-ai`, `enojs-container` → `enojs-container`, `enojs-epic` → `enojs-epic`, and `enojs-core` → `enojs-core`.
+Install the selected edition with `cargo install <crate> --version 0.1.0-alpha`. Available crates and installed commands are `enojs-go` → `enojs`, `enojs-wasm` → `enojs-wasm`, `enojs-ai` → `enojs-ai`, `enojs-container` → `enojs-container`, `enojs-epic` → `enojs-epic`, and `enojs-core` → `enojs-core`.
 
 ## Editions
 
@@ -30,18 +30,18 @@ The launcher selects a prebuilt edition from the v0.1.0 release. Set `ENO_EDITIO
 | `core-ai` | `go` plus `eno:ai` (`llama.cpp` backends) |
 | `core-container` | `go` plus `eno:container` (`kiri`) |
 | `epic` | `go` plus both `eno:ai` and `eno:container` |
-| `core` | Legacy base archive still present in the v0.1.0 release assets (Linux x86-64 and ARM64 only) |
+| `core` | Alias for `go` on every supported platform |
 
 ## Platforms
 
 | System | Default edition | Available editions |
 | --- | --- | --- |
 | Linux x86-64 or ARM64 | `go` | `go`, `wasm`, `core`, `core-ai`, `core-container`, `epic` |
-| macOS on Intel | `go` | `go`, `wasm`, `core-ai`, `core-container` |
-| macOS on Apple Silicon | `epic` | `epic`, `wasm`, `core-ai` |
-| Windows x86-64 (experimental) | `wasm` | `wasm` |
+| macOS on Intel | `go` | `go`, `wasm`, `core`, `core-ai`, `core-container`, `epic` |
+| macOS on Apple Silicon | `epic` | `go`, `wasm`, `core`, `core-ai`, `core-container`, `epic` |
+| Windows x86-64 (experimental) | `wasm` | `wasm` (`core`/`go` fall back to `wasm`) |
 
-Set the edition explicitly when needed, for example `ENO_EDITION=wasm eno app.wasm` or `ENO_EDITION=core-ai eno app.ts`. On Windows x64 the only v0.1.0 build is the experimental standalone WebAssembly edition; other editions, Windows ARM64 and other operating systems are coming soon. Unsupported systems get an error that lists the available editions for the platform.
+Set the edition explicitly when needed, for example `ENO_EDITION=wasm eno app.wasm` or `ENO_EDITION=core-ai eno app.ts`. On Windows x64 the only v0.1.0 build is the experimental standalone WebAssembly edition, and `core`/`go` fall back to it; other editions, Windows ARM64 and other operating systems are coming soon. Unsupported systems get an error that lists the available editions for the platform.
 
 On Linux and macOS the launcher uses /bin/sh, curl, tar, gzip and sha256sum or shasum. The first run downloads the matching native archive from GitHub Releases, checks its pinned SHA-256 digest and extracts it under `$XDG_CACHE_HOME/eno-sh` (default `~/.cache/eno-sh`). Subsequent runs reuse that cache.
 
@@ -70,7 +70,7 @@ cargo install --offline --path packaging/cargo-launchers/enojs-go --root "$prefi
 
 ### Nix on Linux
 
-With flakes enabled, run `nix run . -- --version` or `nix profile install .`. The flake provides the Go edition for x86_64-linux and aarch64-linux.
+With flakes enabled, run `nix run . -- --version` or `nix profile install .`. The flake provides each edition as a package attribute on x86_64-linux and aarch64-linux.
 
 ### Homebrew
 

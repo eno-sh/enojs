@@ -79,8 +79,14 @@
             doInstallCheck = true;
             installCheckPhase = ''
               "$out/bin/eno" --version | grep -F "${version}"
-              echo 'const x: number = 42; console.log(x);' > hello.ts
-              "$out/bin/eno" run hello.ts | grep -Fx 42
+              ${if edition == "wasm" then ''
+                # A minimal WASI command exporting a no-op _start.
+                printf '\000asm\001\000\000\000\001\004\001\140\000\000\003\002\001\000\007\012\001\006_start\000\000\012\004\001\002\000\013' > hello.wasm
+                "$out/bin/eno" hello.wasm
+              '' else ''
+                echo 'const x: number = 42; console.log(x);' > hello.ts
+                "$out/bin/eno" run hello.ts | grep -Fx 42
+              ''}
             '';
             meta = {
               description = "Eno.js ${edition} runtime";
