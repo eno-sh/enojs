@@ -231,6 +231,21 @@ index ef3daddb5..612dbef8f 100644
                  native_function_table_data: Cell::new(native_function_table.as_ptr()),
                  debugger: Cell::new(core::ptr::null_mut()),
                  execution_context_stack_entries: Cell::new(Vec::<ExecutionContextStackEntry>::as_mut_ptr(
+diff --git a/Libraries/LibJS/Rust/src/runtime/string_prototype.rs b/Libraries/LibJS/Rust/src/runtime/string_prototype.rs
+index 2f08723ea..33af52862 100644
+--- a/Libraries/LibJS/Rust/src/runtime/string_prototype.rs
++++ b/Libraries/LibJS/Rust/src/runtime/string_prototype.rs
+@@ -22,9 +22,7 @@ use crate::runtime::abstract_operations::{
+ };
+ use crate::runtime::array::Array;
+ use crate::runtime::common_property_names::NAMES;
+-#[cfg(feature = "jit")]
+-use crate::runtime::completion::Must;
+-use crate::runtime::completion::ThrowCompletionOr;
++use crate::runtime::completion::{Must, ThrowCompletionOr};
+ use crate::runtime::error::ErrorKind;
+ use crate::runtime::error_types::ErrorType;
+ use crate::runtime::intl::abstract_operations::{canonicalize_locale_list, lookup_matching_locale_by_prefix};
 diff --git a/Libraries/LibJS/Rust/src/runtime/value_storage.rs b/Libraries/LibJS/Rust/src/runtime/value_storage.rs
 index e59224de4..15ca4bffa 100644
 --- a/Libraries/LibJS/Rust/src/runtime/value_storage.rs
