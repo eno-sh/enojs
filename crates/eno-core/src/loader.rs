@@ -314,11 +314,13 @@ impl ModuleLoader {
                 let parsed = parse_config(fmt, &source)
                     .map_err(|msg| vm.create_error(ErrorKind::SyntaxError, &msg, None))?;
                 let default_json = serde_json::to_string(&parsed).unwrap_or_else(|_| "null".into());
+                let default_lit = serde_json::to_string(&default_json).unwrap_or_else(|_| "\"null\"".into());
                 let named = extract_named_exports(&parsed, fmt == ConfigFormat::Xml);
-                let mut code = format!("const __default = {default_json};\nexport default __default;\n");
+                let mut code = format!("const __default = JSON.parse({default_lit});\nexport default __default;\n");
                 for (name, val) in named {
-                    let val_json = serde_json::to_string(&val).unwrap_or_else(|_| "undefined".into());
-                    code.push_str(&format!("export const {name} = {val_json};\n"));
+                    let val_json = serde_json::to_string(&val).unwrap_or_else(|_| "null".into());
+                    let val_lit = serde_json::to_string(&val_json).unwrap_or_else(|_| "\"null\"".into());
+                    code.push_str(&format!("export const {name} = JSON.parse({val_lit});\n"));
                 }
                 return vm.parse_source_module(&code, &cache_key);
             }
@@ -356,7 +358,7 @@ impl ModuleLoader {
         if self.registry.borrow().has_builtin(base_spec) {
             return Ok(base_spec.to_string());
         }
-        let path = resolve_file_specifier_with_mode(parent_dir, base_spec, true).ok_or_else(|| {
+        let (path, _) = resolve_target_path(parent_dir, base_spec, true).ok_or_else(|| {
             vm.create_error(
                 ErrorKind::Error,
                 &format!("Cannot find module '{specifier}' from '{}'", parent_dir.display()),
@@ -596,16 +598,20 @@ fn resolve_to_meta_url(
             return Ok(vm.string(&canon));
         }
     }
-    let resolved = resolve_file_specifier(referrer_dir, base_spec).ok_or_else(|| {
+    let resolved = resolve_target_path(referrer_dir, base_spec, false).ok_or_else(|| {
         vm.create_error(
             ErrorKind::Error,
             &format!("Cannot find module '{specifier}' imported from '{referrer_display}'"),
             Some("ERR_MODULE_NOT_FOUND"),
         )
     })?;
-    let base_url = url::Url::from_file_path(&resolved)
-        .map(|u| u.to_string())
-        .unwrap_or_else(|_| format!("file://{}", resolved.display()));
+    let base_url = if resolved.1 {
+        format!("eno-vfs://{}", resolved.0.display())
+    } else {
+        url::Url::from_file_path(&resolved.0)
+            .map(|u| u.to_string())
+            .unwrap_or_else(|_| format!("file://{}", resolved.0.display()))
+    };
     let full = if suffix.is_empty() {
         base_url
     } else {
@@ -773,6 +779,13 @@ fn find_nearest_package_type(file_path: &Path) -> Option<String> {
 }
 
 fn referrer_directory(referrer: &str) -> PathBuf {
+    if let Some(vfs_rel) = referrer.strip_prefix("eno-vfs://") {
+        let (clean, _, _) = split_specifier_suffix(vfs_rel);
+        return Path::new(clean)
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| PathBuf::from("/"));
+    }
     if let Ok(url) = url::Url::parse(referrer) {
         if url.scheme() == "file" {
             if let Ok(p) = url.to_file_path() {
@@ -802,6 +815,9 @@ pub fn resolve_file_specifier_with_mode(
     specifier: &str,
     is_require: bool,
 ) -> Option<PathBuf> {
+    if specifier.contains('\0') {
+        return None;
+    }
     let (base_spec, _, _) = split_specifier_suffix(specifier);
 
     if let Ok(u) = url::Url::parse(base_spec) {
@@ -809,10 +825,14 @@ pub fn resolve_file_specifier_with_mode(
             if let Ok(file_path) = u.to_file_path() {
                 return probe_file_or_dir_with_mode(&file_path, is_require);
             }
+            return None;
         }
     }
     if let Some(file_path) = base_spec.strip_prefix("file://") {
-        return probe_file_or_dir_with_mode(Path::new(file_path), is_require);
+        if file_path.starts_with('/') {
+            return probe_file_or_dir_with_mode(Path::new(file_path), is_require);
+        }
+        return None;
     }
 
     if base_spec.starts_with('/') || base_spec.starts_with("./") || base_spec.starts_with("../") {
@@ -929,9 +949,7 @@ fn resolve_package_subpath(pkg_dir: &Path, subpath: &str, is_require: bool) -> O
         if let Ok(content) = std::fs::read_to_string(&pkg_json_path) {
             if let Ok(json) = serde_json::from_str::<serde_json::Value>(&content) {
                 if let Some(exports) = json.get("exports") {
-                    if let Some(found) = resolve_exports_map(pkg_dir, exports, subpath, is_require) {
-                        return Some(found);
-                    }
+                    return resolve_exports_map(pkg_dir, exports, subpath, is_require);
                 }
                 if subpath == "." {
                     if let Some(entry) = json.get("main").and_then(|v| v.as_str()) {

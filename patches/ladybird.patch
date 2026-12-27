@@ -19,7 +19,7 @@ index 9ccb33826..252de6676 100644
      ladybird_delay_load(AK dbghelp.dll)
      # FIXME: Add support for building LibUnicode in sanitize
 diff --git a/Libraries/LibCore/CrashHandlerWindows.cpp b/Libraries/LibCore/CrashHandlerWindows.cpp
-index df54b5a1d..7ef8c113d 100644
+index df54b5a1d..07d2bfc63 100644
 --- a/Libraries/LibCore/CrashHandlerWindows.cpp
 +++ b/Libraries/LibCore/CrashHandlerWindows.cpp
 @@ -65,13 +65,18 @@ NEVER_INLINE static DWORD64 read_stack_word(DWORD64 address)
@@ -55,7 +55,7 @@ index df54b5a1d..7ef8c113d 100644
              if (!program_counter && frame_count)
                  break;
              s_frame.binary.size = 0;
-@@ -97,7 +106,12 @@ static u32 walk_stack(CONTEXT& context, bool first_frame_follows_a_call)
+@@ -97,18 +106,42 @@ static u32 walk_stack(CONTEXT& context, bool first_frame_follows_a_call)
                  break;
              ++frame_count;
  
@@ -69,14 +69,23 @@ index df54b5a1d..7ef8c113d 100644
              if (stack_pointer < stack_low || stack_pointer >= stack_high || stack_pointer % alignof(DWORD64))
                  break;
              if (program_counter && unwind_frame(context)) {
-@@ -105,10 +119,21 @@ static u32 walk_stack(CONTEXT& context, bool first_frame_follows_a_call)
+                 frames_without_unwind_info = 0;
              } else {
-                 if (++frames_without_unwind_info == 2 || stack_high - stack_pointer < sizeof(DWORD64))
-                     break;
+-                if (++frames_without_unwind_info == 2 || stack_high - stack_pointer < sizeof(DWORD64))
++                ++frames_without_unwind_info;
 +#if defined(_M_ARM64) || defined(__aarch64__)
++                if (frames_without_unwind_info == 1 && context.Lr != 0) {
++                    context.Pc = context.Lr;
++                    context.Lr = 0;
++                    continue;
++                }
++                if (frames_without_unwind_info >= 2 || stack_high - stack_pointer < sizeof(DWORD64))
++                    break;
 +                context.Pc = read_stack_word(stack_pointer);
 +                context.Sp = stack_pointer + sizeof(DWORD64);
 +#else
++                if (frames_without_unwind_info == 2 || stack_high - stack_pointer < sizeof(DWORD64))
+                     break;
                  context.Rip = read_stack_word(stack_pointer);
                  context.Rsp = stack_pointer + sizeof(DWORD64);
 +#endif

@@ -8,7 +8,7 @@ EDITION="${ENO_EDITION:?ENO_EDITION is required}"
 NFPM_ARCH="${ENO_NFPM_ARCH:?ENO_NFPM_ARCH is required}"
 NFPM_VERSION="${ENO_NFPM_VERSION:?ENO_NFPM_VERSION is required}"
 STAGE_DIR="${ENO_STAGE_DIR:?ENO_STAGE_DIR is required}"
-OUT_FILE="${ENO_NFPM_OUT:-/tmp/nfpm-${EDITION}-${NFPM_ARCH}.yaml}"
+OUT_FILE="${ENO_NFPM_OUT:-$(mktemp -t "nfpm-${EDITION}-${NFPM_ARCH}-XXXXXX.yaml")}"
 
 ALL_EDITIONS=(go wasm core-ai core-container epic)
 

@@ -273,10 +273,14 @@ pub fn compile_binary(opts: &CompileOptions) -> Result<CompileReport> {
     }
 
     if is_macho && cfg!(target_os = "macos") {
-        let _ = std::process::Command::new("codesign")
+        let status = std::process::Command::new("codesign")
             .args(["--force", "--sign", "-"])
             .arg(&out_path)
-            .status();
+            .status()
+            .context("Failed launching `codesign` for ad-hoc macOS signing")?;
+        if !status.success() {
+            anyhow::bail!("`codesign --force --sign -` failed with status {status}");
+        }
     }
 
     let total_binary_bytes = std::fs::metadata(&out_path)?.len();
@@ -353,12 +357,29 @@ fn collect_bundle_files(entry_abs: &Path, embed: &[PathBuf]) -> Result<Vec<PathB
 }
 
 fn walk_dir_recursive(dir: &Path, queue: &mut VecDeque<PathBuf>) -> Result<()> {
+    let mut seen_dirs = HashSet::new();
+    walk_dir_recursive_inner(dir, queue, &mut seen_dirs)
+}
+
+fn walk_dir_recursive_inner(
+    dir: &Path,
+    queue: &mut VecDeque<PathBuf>,
+    seen_dirs: &mut HashSet<PathBuf>,
+) -> Result<()> {
+    let canon = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    if !seen_dirs.insert(canon) {
+        return Ok(());
+    }
     for entry in std::fs::read_dir(dir)? {
         let entry = entry?;
+        let ftype = entry.file_type()?;
+        if ftype.is_symlink() {
+            continue;
+        }
         let p = entry.path();
-        if p.is_dir() {
-            walk_dir_recursive(&p, queue)?;
-        } else if p.is_file() {
+        if ftype.is_dir() {
+            walk_dir_recursive_inner(&p, queue, seen_dirs)?;
+        } else if ftype.is_file() {
             queue.push_back(p);
         }
     }
@@ -420,13 +441,80 @@ fn classify_and_prepare(path: &Path, raw: Vec<u8>, minify: bool) -> Result<(Vec<
 
 fn minify_js_light(src: &str) -> String {
     let mut out = String::with_capacity(src.len());
-    for line in src.lines() {
-        let t = line.trim();
-        if t.is_empty() || t.starts_with("//") {
-            continue;
+    let mut in_template = false;
+    let mut in_block_comment = false;
+    let mut escaped = false;
+    for line in src.split_inclusive('\n') {
+        if !in_template && !in_block_comment {
+            let t = line.trim();
+            if t.is_empty() || t.starts_with("//") {
+                continue;
+            }
+            out.push_str(line.trim_start());
+        } else {
+            out.push_str(line);
         }
-        out.push_str(t);
-        out.push('\n');
+        let bytes = line.as_bytes();
+        let mut i = 0;
+        let mut in_sq = false;
+        let mut in_dq = false;
+        while i < bytes.len() {
+            let b = bytes[i];
+            if escaped {
+                escaped = false;
+                i += 1;
+                continue;
+            }
+            if in_block_comment {
+                if b == b'*' && i + 1 < bytes.len() && bytes[i + 1] == b'/' {
+                    in_block_comment = false;
+                    i += 2;
+                    continue;
+                }
+                i += 1;
+                continue;
+            }
+            if in_template {
+                if b == b'\\' {
+                    escaped = true;
+                } else if b == b'`' {
+                    in_template = false;
+                }
+                i += 1;
+                continue;
+            }
+            if in_sq {
+                if b == b'\\' {
+                    escaped = true;
+                } else if b == b'\'' {
+                    in_sq = false;
+                }
+                i += 1;
+                continue;
+            }
+            if in_dq {
+                if b == b'\\' {
+                    escaped = true;
+                } else if b == b'"' {
+                    in_dq = false;
+                }
+                i += 1;
+                continue;
+            }
+            match b {
+                b'\'' => in_sq = true,
+                b'"' => in_dq = true,
+                b'`' => in_template = true,
+                b'/' if i + 1 < bytes.len() && bytes[i + 1] == b'/' => break,
+                b'/' if i + 1 < bytes.len() && bytes[i + 1] == b'*' => {
+                    in_block_comment = true;
+                    i += 2;
+                    continue;
+                }
+                _ => {}
+            }
+            i += 1;
+        }
     }
     out
 }
@@ -443,7 +531,11 @@ fn read_clean_stub(stub_path: &Path) -> Result<Vec<u8>> {
         if &trailer[0..8] == ENOCMP_MAGIC {
             let vfs_offset = u64::from_le_bytes(trailer[8..16].try_into().unwrap());
             let vfs_len = u64::from_le_bytes(trailer[16..24].try_into().unwrap());
-            if vfs_offset + vfs_len + ENOCMP_TRAILER_LEN == total {
+            if vfs_offset
+                .checked_add(vfs_len)
+                .and_then(|end| end.checked_add(ENOCMP_TRAILER_LEN))
+                == Some(total)
+            {
                 trim_len = vfs_offset;
             }
         }

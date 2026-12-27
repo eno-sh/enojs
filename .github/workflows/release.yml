@@ -45,7 +45,7 @@ on:
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
@@ -331,7 +331,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL https://github.com/unicode-org/icu/releases/download/release-76-1/icu4c-76_1-src.tgz -o /tmp/icu4c.tgz
+          curl -fsSL --proto =https --tlsv1.2 https://github.com/unicode-org/icu/releases/download/release-76-1/icu4c-76_1-src.tgz -o /tmp/icu4c.tgz
           rm -rf /tmp/icu-src && mkdir -p /tmp/icu-src
           tar -xzf /tmp/icu4c.tgz -C /tmp/icu-src
           cd /tmp/icu-src/icu/source
@@ -350,7 +350,7 @@ jobs:
           if [[ "$(uname -m)" == "aarch64" ]]; then
             NFPM_ARCH="arm64"
           fi
-          curl -fsSL "https://github.com/goreleaser/nfpm/releases/download/v2.41.1/nfpm_2.41.1_Linux_${NFPM_ARCH}.tar.gz" | sudo tar -xz -C /usr/local/bin nfpm
+          curl -fsSL --proto =https --tlsv1.2 "https://github.com/goreleaser/nfpm/releases/download/v2.41.1/nfpm_2.41.1_Linux_${NFPM_ARCH}.tar.gz" | sudo tar -xz -C /usr/local/bin nfpm
           nfpm --version
 
       - name: Install macOS dependencies
@@ -601,9 +601,14 @@ jobs:
           cp LICENSE "$STAGE/LICENSE" || cp vendor/ladybird/LICENSE "$STAGE/LICENSE" || touch "$STAGE/LICENSE"
           cp README.md "$STAGE/README.md"
 
-          # Collect companion shared libraries & ggml backends (empty for pure wasm edition)
+          # Collect companion runtime shared libraries & ggml backends (empty for pure wasm edition)
           shopt -s nullglob
-          for f in "$REL_DIR"/*.so* "$REL_DIR"/*.dylib "$REL_DIR"/deps/*.so* "$REL_DIR"/deps/*.dylib "$REL_DIR"/build/*.so* "$REL_DIR"/build/*.dylib "$REL_DIR"/build/deps/*.so* "$REL_DIR"/build/deps/*.dylib "$REL_DIR"/build/llama-cpp-sys-2/*/out/lib/*.so* "$REL_DIR"/build/llama-cpp-sys-2/*/out/lib64/*.so* "$REL_DIR"/build/llama-cpp-sys-2/*/out/lib/*.dylib target/libjs-build/lib/*.so* target/libjs-build/lib/*.dylib; do
+          for prefix in liblagom libeno_ libllama libggml libmtmd libicu; do
+            for f in "$REL_DIR"/${prefix}*.so* "$REL_DIR"/${prefix}*.dylib "$REL_DIR"/deps/${prefix}*.so* "$REL_DIR"/deps/${prefix}*.dylib "$REL_DIR"/build/${prefix}*.so* "$REL_DIR"/build/${prefix}*.dylib "$REL_DIR"/build/deps/${prefix}*.so* "$REL_DIR"/build/deps/${prefix}*.dylib; do
+              cp -a "$f" "$STAGE/lib/"
+            done
+          done
+          for f in "$REL_DIR"/build/llama-cpp-sys-2/*/out/lib/*.so* "$REL_DIR"/build/llama-cpp-sys-2/*/out/lib64/*.so* "$REL_DIR"/build/llama-cpp-sys-2/*/out/lib/*.dylib target/libjs-build/lib/*.so* target/libjs-build/lib/*.dylib; do
             cp -a "$f" "$STAGE/lib/"
           done
           if [[ "${{ matrix.os }}" == "linux" && "${{ matrix.edition }}" != "wasm" && -d /opt/icu-76/lib ]]; then
@@ -693,6 +698,8 @@ jobs:
     needs: [prepare, build]
     if: ${{ always() && needs.prepare.result == 'success' && needs.prepare.outputs.matrix != '{"include":[]}' && needs.build.result == 'success' }}
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -856,7 +863,7 @@ jobs:
         needs.release.result == 'success' &&
         (
           (github.event_name == 'push' && github.ref_type == 'tag') ||
-          (github.event_name == 'workflow_dispatch' && inputs.publish_packages == true)
+          (github.event_name == 'workflow_dispatch' && inputs.publish_packages == true && inputs.publish_release == true)
         )
       }}
     runs-on: ubuntu-24.04
@@ -946,11 +953,12 @@ jobs:
 
             if [[ -n "$published_checksum" ]]; then
               if [[ "$published_checksum" != "$local_checksum" ]]; then
-                echo "::warning::$name@$version is immutable and already exists with different contents; leaving the published crate unchanged"
+                echo "::error::$name@$version is immutable and already exists on crates.io with a different checksum ($published_checksum != $local_checksum)"
+                exit 1
               else
                 echo "$name@$version already published with matching checksum; skipping"
               fi
             else
-              cargo publish --manifest-path "$manifest" --locked --token "$CARGO_REGISTRY_TOKEN"
+              cargo publish --manifest-path "$manifest" --locked
             fi
           done

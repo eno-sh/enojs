@@ -135,18 +135,21 @@ impl EnoVfs {
         }
 
         // Read trailing 8-byte manifest length at end of VFS payload.
-        f.seek(SeekFrom::Start(vfs_offset + vfs_len - 8))?;
+        let len_pos = vfs_offset
+            .checked_add(vfs_len - 8)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "ENOCMP01 offset overflow"))?;
+        f.seek(SeekFrom::Start(len_pos))?;
         let mut len_buf = [0u8; 8];
         f.read_exact(&mut len_buf)?;
         let manifest_len = u64::from_le_bytes(len_buf);
-        if manifest_len + 8 > vfs_len {
+        if manifest_len.checked_add(8).is_none_or(|total| total > vfs_len) {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
                 "ENOCMP01 manifest length out of bounds",
             ));
         }
 
-        let manifest_offset = vfs_offset + vfs_len - 8 - manifest_len;
+        let manifest_offset = vfs_offset + (vfs_len - 8 - manifest_len);
         f.seek(SeekFrom::Start(manifest_offset))?;
         let mut manifest_bytes = vec![0u8; manifest_len as usize];
         f.read_exact(&mut manifest_bytes)?;
@@ -196,8 +199,12 @@ impl EnoVfs {
             )
         })?;
 
+        let entry_pos = self
+            .vfs_offset
+            .checked_add(entry.offset)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "ENOCMP01 entry offset overflow"))?;
         let mut f = File::open(&self.archive_path)?;
-        f.seek(SeekFrom::Start(self.vfs_offset + entry.offset))?;
+        f.seek(SeekFrom::Start(entry_pos))?;
         let mut compressed = vec![0u8; entry.compressed_size as usize];
         f.read_exact(&mut compressed)?;
 
@@ -206,9 +213,16 @@ impl EnoVfs {
             COMPRESSION_LZ4 => lz4_flex::decompress(&compressed, entry.raw_size as usize)
                 .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("LZ4 decompress: {e}"))),
             COMPRESSION_DEFLATE => {
-                let mut dec = flate2::read::DeflateDecoder::new(&compressed[..]);
-                let mut out = Vec::with_capacity(entry.raw_size as usize);
-                dec.read_to_end(&mut out)?;
+                let dec = flate2::read::DeflateDecoder::new(&compressed[..]);
+                let limit = entry.raw_size.saturating_add(1);
+                let mut out = Vec::with_capacity(entry.raw_size.min(16 * 1024 * 1024) as usize);
+                dec.take(limit).read_to_end(&mut out)?;
+                if out.len() as u64 > entry.raw_size {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        "ENOCMP01 deflate output exceeded declared raw_size",
+                    ));
+                }
                 Ok(out)
             }
             other => Err(io::Error::new(
@@ -315,6 +329,23 @@ mod tests {
         assert_eq!(vfs.read_bytes("/main.js").unwrap(), raw_text);
         assert_eq!(vfs.read_slice("/logo.png", 1, 4).unwrap(), vec![b'P', b'N', b'G']);
 
+        let _ = std::fs::remove_file(&tmp);
+    }
+
+    #[test]
+    fn rejects_corrupt_trailer_bounds() {
+        use std::io::Write;
+        let tmp = std::env::temp_dir().join(format!("eno_vfs_bad_{}.bin", std::process::id()));
+        let mut out = File::create(&tmp).unwrap();
+        out.write_all(b"stub").unwrap();
+        out.write_all(b"payload").unwrap();
+        out.write_all(ENOCMP_MAGIC).unwrap();
+        out.write_all(&u64::MAX.to_le_bytes()).unwrap();
+        out.write_all(&100u64.to_le_bytes()).unwrap();
+        out.write_all(&0u32.to_le_bytes()).unwrap();
+        out.flush().unwrap();
+
+        assert!(EnoVfs::try_from_file(&tmp).is_err());
         let _ = std::fs::remove_file(&tmp);
     }
 }

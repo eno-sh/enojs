@@ -54,16 +54,40 @@ fn format_for_config_path(path: &Path) -> Option<ConfigFormat> {
 
 /// Walks upward from `start_dir` for `eno.json`, `eno.jsonc`, or `eno.toml`.
 pub fn find_project_config_file(start_dir: &Path) -> Option<PathBuf> {
-    let start = if start_dir.is_file() {
-        start_dir.parent().unwrap_or(start_dir)
+    if crate::vfs::global_vfs().is_some() {
+        return None;
+    }
+    let abs_raw = if start_dir.is_absolute() {
+        start_dir.to_path_buf()
     } else {
-        start_dir
+        std::env::current_dir()
+            .unwrap_or_else(|_| PathBuf::from("."))
+            .join(start_dir)
     };
-    let mut cur = Some(start);
+    let abs_norm = normalize_lexical(&abs_raw);
+    let start = if abs_norm.is_file() {
+        abs_norm.parent()?.to_path_buf()
+    } else {
+        abs_norm
+    };
+    #[cfg(unix)]
+    let owner_uid = std::fs::metadata(&start).ok().map(|m| {
+        use std::os::unix::fs::MetadataExt;
+        m.uid()
+    });
+    let mut cur = Some(start.as_path());
     while let Some(dir) = cur {
         for name in CONFIG_FILENAMES {
             let candidate = dir.join(name);
             if candidate.is_file() {
+                #[cfg(unix)]
+                if let (Some(expected_uid), Ok(meta)) = (owner_uid, std::fs::metadata(&candidate)) {
+                    use std::os::unix::fs::MetadataExt;
+                    let uid = meta.uid();
+                    if uid != expected_uid && uid != 0 {
+                        continue;
+                    }
+                }
                 return Some(candidate);
             }
         }
@@ -82,13 +106,17 @@ pub fn load_project_config_file(path: &Path) -> Result<LoadedProjectConfig> {
         .map_err(|msg| anyhow::anyhow!("Invalid config '{}': {msg}", path.display()))?;
     let config: EnoProjectConfig = serde_json::from_value(raw.clone())
         .with_context(|| format!("Invalid Eno config schema in '{}'", path.display()))?;
-    let canon = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
-    let dir = canon
+    let abs = if path.is_absolute() {
+        normalize_lexical(path)
+    } else {
+        normalize_lexical(&std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")).join(path))
+    };
+    let dir = abs
         .parent()
         .map(Path::to_path_buf)
         .unwrap_or_else(|| PathBuf::from("."));
     Ok(LoadedProjectConfig {
-        path: canon,
+        path: abs,
         dir,
         raw,
         config,
@@ -97,6 +125,9 @@ pub fn load_project_config_file(path: &Path) -> Result<LoadedProjectConfig> {
 
 /// Discovers and loads the nearest project config from `start_dir` (or `cwd` if `None`).
 pub fn discover_project_config(start_dir: Option<&Path>) -> Result<Option<LoadedProjectConfig>> {
+    if crate::vfs::global_vfs().is_some() {
+        return Ok(None);
+    }
     let owned_cwd;
     let base = match start_dir {
         Some(p) => p,
@@ -116,12 +147,25 @@ pub fn discover_project_config(start_dir: Option<&Path>) -> Result<Option<Loaded
 
 /// Injects `config.env` entries into the current process environment when unset.
 pub fn apply_project_env_defaults(loaded: &LoadedProjectConfig) {
+    if crate::vfs::global_vfs().is_some() {
+        return;
+    }
     for (k, v) in &loaded.config.env {
-        if !k.trim().is_empty() && std::env::var_os(k).is_none() {
-            // SAFETY: Applied during startup/before task spawn on single-threaded CLI dispatch.
-            unsafe { std::env::set_var(k, v) };
+        let key = k.trim();
+        if key.is_empty() || key.contains('=') || key.contains('\0') || v.contains('\0') {
+            continue;
+        }
+        if std::env::var_os(key).is_none() {
+            // SAFETY: Applied during CLI dispatch before async fan-out; keys/values validated against NUL and '='.
+            unsafe { std::env::set_var(key, v) };
         }
     }
+}
+
+fn is_within_project_dir(root: &Path, candidate: &Path) -> bool {
+    let root_norm = normalize_lexical(root);
+    let cand_norm = normalize_lexical(candidate);
+    cand_norm.starts_with(&root_norm)
 }
 
 /// Resolves an import specifier against `eno.json`/`eno.jsonc`/`eno.toml` `"imports"` map.
@@ -130,6 +174,9 @@ pub fn resolve_project_import_alias(
     specifier: &str,
     probe: &dyn Fn(&Path) -> Option<PathBuf>,
 ) -> Option<PathBuf> {
+    if specifier.contains('\0') {
+        return None;
+    }
     let loaded = discover_project_config(Some(referrer_dir)).ok().flatten()?;
     if loaded.config.imports.is_empty() {
         return None;
@@ -137,32 +184,46 @@ pub fn resolve_project_import_alias(
 
     // 1. Exact key match first
     if let Some(target) = loaded.config.imports.get(specifier) {
-        let candidate = if target.starts_with("./") || target.starts_with("../") {
-            normalize_lexical(&loaded.dir.join(target))
-        } else if Path::new(target).is_absolute() {
-            PathBuf::from(target)
-        } else {
-            normalize_lexical(&loaded.dir.join(target))
-        };
-        if let Some(found) = probe(&candidate) {
-            return Some(found);
+        if target.contains('\0') || Path::new(target).is_absolute() {
+            return None;
+        }
+        let candidate = normalize_lexical(&loaded.dir.join(target));
+        if is_within_project_dir(&loaded.dir, &candidate) {
+            if let Some(found) = probe(&candidate) {
+                return Some(found);
+            }
         }
     }
 
-    // 2. Prefix / wildcard aliases (`@/`: `./src/` or `@/*`: `./src/*`)
-    for (lhs, rhs) in &loaded.config.imports {
+    // 2. Prefix / wildcard aliases sorted longest-match-first (`@/components/` before `@/`)
+    let mut rules: Vec<(&String, &String)> = loaded.config.imports.iter().collect();
+    rules.sort_by(|a, b| b.0.len().cmp(&a.0.len()).then_with(|| a.0.cmp(b.0)));
+
+    for (lhs, rhs) in rules {
+        if rhs.contains('\0') || Path::new(rhs).is_absolute() {
+            continue;
+        }
         if let Some(stem) = specifier.strip_prefix(lhs) {
             if lhs.ends_with('/') {
                 let joined = format!("{rhs}{stem}");
-                if let Some(found) = probe(&normalize_lexical(&loaded.dir.join(joined))) {
-                    return Some(found);
+                let candidate = normalize_lexical(&loaded.dir.join(joined));
+                if is_within_project_dir(&loaded.dir, &candidate) {
+                    if let Some(found) = probe(&candidate) {
+                        return Some(found);
+                    }
                 }
             }
         }
         if let Some((_, stem)) = match_alias_lhs(lhs, specifier) {
             let target = substitute_alias_rhs(rhs, stem);
-            if let Some(found) = probe(&normalize_lexical(&loaded.dir.join(target))) {
-                return Some(found);
+            if Path::new(&target).is_absolute() {
+                continue;
+            }
+            let candidate = normalize_lexical(&loaded.dir.join(target));
+            if is_within_project_dir(&loaded.dir, &candidate) {
+                if let Some(found) = probe(&candidate) {
+                    return Some(found);
+                }
             }
         }
     }
@@ -181,7 +242,7 @@ entry = "src/index.ts"
 [tasks]
 dev = "eno run src/index.ts"
 start = "eno run src/index.ts"
-test = "eno test"
+test = "eno test ./tests"
 build = "eno compile src/index.ts -o dist/app"
 
 [imports]
@@ -204,7 +265,7 @@ jsx = "react-jsx"
   "tasks": {{
     "dev": "eno run src/index.ts",
     "start": "eno run src/index.ts",
-    "test": "eno test",
+    "test": "eno test ./tests",
     "build": "eno compile src/index.ts -o dist/app"
   }},
   "imports": {{
@@ -229,7 +290,7 @@ jsx = "react-jsx"
                 "tasks": {
                     "dev": "eno run src/index.ts",
                     "start": "eno run src/index.ts",
-                    "test": "eno test",
+                    "test": "eno test ./tests",
                     "build": "eno compile src/index.ts -o dist/app"
                 },
                 "imports": {
@@ -370,6 +431,48 @@ mod tests {
         let loaded2 = discover_project_config(Some(&nested)).unwrap().unwrap();
         assert_eq!(loaded2.config.name.as_deref(), Some("demo-jsonc"));
 
+        // Red-team checks: reject escaping import aliases, verify longest-prefix wins, and check starter test script
+        let outside = root.join("../eno_outside_secret.ts");
+        std::fs::write(&outside, "export const secret = true;").unwrap();
+        std::fs::write(
+            &jsonc_path,
+            r#"{
+              "name": "sec-test",
+              "imports": {
+                "@/": "./src/",
+                "@/special/": "./src/nested/",
+                "@bad/": "../",
+                "@abs/": "/etc/"
+              }
+            }"#,
+        )
+        .unwrap();
+        assert!(resolve_project_import_alias(&nested, "@bad/eno_outside_secret.ts", &|p| {
+            p.is_file().then(|| p.to_path_buf())
+        })
+        .is_none());
+        assert!(resolve_project_import_alias(&nested, "@abs/passwd", &|_| {
+            Some(PathBuf::from("/etc/passwd"))
+        })
+        .is_none());
+        let specific_target = root.join("src/nested/item.ts");
+        std::fs::write(&specific_target, "export const item = 1;").unwrap();
+        let resolved_spec = resolve_project_import_alias(&nested, "@/special/item.ts", &|p| {
+            p.is_file().then(|| p.to_path_buf())
+        })
+        .unwrap();
+        assert_eq!(
+            std::fs::canonicalize(resolved_spec).unwrap(),
+            std::fs::canonicalize(&specific_target).unwrap()
+        );
+        let starter_json = render_starter_config("json", "safe");
+        let parsed_starter: Value = serde_json::from_str(&starter_json).unwrap();
+        assert_ne!(
+            parsed_starter.get("tasks").and_then(|t| t.get("test")).and_then(|v| v.as_str()),
+            Some("eno test")
+        );
+
+        let _ = std::fs::remove_file(&outside);
         let _ = std::fs::remove_dir_all(&root);
     }
 }

@@ -53,7 +53,8 @@ When `eno` is invoked via a symlink whose filename stem is `"node"` or `"bun"`:
 | `ci` | — | — | Clean install exact versions from `package-lock.json`. |
 | `add` | — | `-D`/`--dev` (`save-dev`), `-O`/`--optional` (`save-optional`), `-E`/`--exact` (`save-exact`), `<specs...>` | Install and record dependencies in `package.json`. |
 | `remove` | `rm` | `<pkgs...>` | Remove packages from `package.json` and `node_modules`. |
-| `update` | `up`, `upgrade` | `[pkgs...]` | Update installed dependencies. |
+| `update` | `up` | `[pkgs...]` | Update installed dependencies. |
+| `upgrade` | — | `--version <VER>`, `--edition <ED>`, `--check`, `--force` | Self-upgrade the `eno` runtime binary from GitHub Releases (`SHA256SUMS.txt` verified). |
 | `exec` | `x`, `dlx` | `<PACKAGE_AND_ARGS...>` | Run a package binary. |
 | `compile` | — | `<ENTRY>`, `-o`/`--output`, `--target`, `--embed`, `--minify`, `--features`, `--stub`, `-v`/`--verbose` | Build a standalone executable (see [compile.md](./compile.md)). |
 

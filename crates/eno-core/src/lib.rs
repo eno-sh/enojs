@@ -151,6 +151,9 @@ impl EnoRuntime {
                     .first()
                     .and_then(|v| vm.to_utf8(*v).ok())
                     .unwrap_or_default();
+                if path_s.contains('\0') {
+                    return vm.throw_type_error("Invalid null byte in asset path");
+                }
                 let embedded = args.get(1).is_some_and(|v| v.to_bool());
                 let ef = if embedded {
                     eno_file::EnoFile::from_embedded(&path_s)
@@ -169,6 +172,9 @@ impl EnoRuntime {
                     .first()
                     .and_then(|v| vm.to_utf8(*v).ok())
                     .unwrap_or_default();
+                if path_s.contains('\0') {
+                    return vm.throw_type_error("Invalid null byte in asset path");
+                }
                 let embedded = args.get(1).is_some_and(|v| v.to_bool());
                 let ef = if embedded {
                     eno_file::EnoFile::from_embedded(&path_s)

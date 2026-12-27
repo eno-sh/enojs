@@ -440,37 +440,46 @@ fn unescape_js_char(src: &str, i: &mut usize) -> String {
             String::new()
         }
         b'x' if *i + 2 <= bytes.len() => {
-            if let Ok(v) = u8::from_str_radix(&src[*i..*i + 2], 16) {
-                *i += 2;
-                return char::from(v).to_string();
+            if let Ok(hex_str) = std::str::from_utf8(&bytes[*i..*i + 2]) {
+                if let Ok(v) = u8::from_str_radix(hex_str, 16) {
+                    *i += 2;
+                    return char::from(v).to_string();
+                }
             }
             "x".into()
         }
         b'u' => {
             if *i < bytes.len() && bytes[*i] == b'{' {
-                if let Some(end) = src[*i + 1..].find('}') {
-                    let hex = &src[*i + 1..*i + 1 + end];
-                    if let Some(ch) = u32::from_str_radix(hex, 16).ok().and_then(char::from_u32) {
-                        *i += end + 2;
-                        return ch.to_string();
+                if let Some(end) = bytes[*i + 1..].iter().position(|&b| b == b'}') {
+                    if let Ok(hex) = std::str::from_utf8(&bytes[*i + 1..*i + 1 + end]) {
+                        if let Some(ch) = u32::from_str_radix(hex, 16).ok().and_then(char::from_u32) {
+                            *i += end + 2;
+                            return ch.to_string();
+                        }
                     }
                 }
             } else if *i + 4 <= bytes.len() {
-                if let Some(ch) = u32::from_str_radix(&src[*i..*i + 4], 16)
-                    .ok()
-                    .and_then(char::from_u32)
-                {
-                    *i += 4;
-                    return ch.to_string();
+                if let Ok(hex) = std::str::from_utf8(&bytes[*i..*i + 4]) {
+                    if let Some(ch) = u32::from_str_radix(hex, 16)
+                        .ok()
+                        .and_then(char::from_u32)
+                    {
+                        *i += 4;
+                        return ch.to_string();
+                    }
                 }
             }
             "u".into()
         }
         other => {
-            let s = &src[*i - 1..];
-            let ch = s.chars().next().unwrap_or(char::from(other));
-            *i += ch.len_utf8() - 1;
-            ch.to_string()
+            if src.is_char_boundary(*i - 1) {
+                let s = &src[*i - 1..];
+                let ch = s.chars().next().unwrap_or(char::from(other));
+                *i += ch.len_utf8() - 1;
+                ch.to_string()
+            } else {
+                char::from(other).to_string()
+            }
         }
     }
 }
@@ -1623,6 +1632,24 @@ mod tests {
         let custom = r#"import.meta.glob = () => ({}); const x = import.meta.glob("./a/*.js");"#;
         let out_custom = transform_import_meta_glob(custom, None, Path::new("."));
         assert_eq!(out_custom, custom);
+    }
+
+    #[test]
+    fn unescape_handles_multibyte_utf8_and_invalid_escapes() {
+        let s = r"hello \u{1F600} \u{zzzz} \😀";
+        let bytes = s.as_bytes();
+        let mut i = 0;
+        let mut out = String::new();
+        while i < bytes.len() {
+            if bytes[i] == b'\\' {
+                out.push_str(&unescape_js_char(s, &mut i));
+            } else {
+                let ch = s[i..].chars().next().unwrap();
+                out.push(ch);
+                i += ch.len_utf8();
+            }
+        }
+        assert!(out.contains('😀'));
     }
 }
 

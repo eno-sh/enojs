@@ -102,10 +102,10 @@ impl EnoFile {
     }
 
     pub fn slice(&self, start: Option<i64>, end: Option<i64>) -> Self {
-        let len = self.size as i64;
+        let len = i64::try_from(self.size).unwrap_or(i64::MAX);
         let norm_idx = |idx: i64| -> u64 {
             if idx < 0 {
-                (len + idx).max(0).min(len) as u64
+                len.saturating_add(idx).clamp(0, len) as u64
             } else {
                 idx.min(len) as u64
             }
@@ -119,14 +119,14 @@ impl EnoFile {
                 let base_start = slice.map(|(s, _)| s).unwrap_or(0);
                 FileBacking::Disk {
                     path: path.clone(),
-                    slice: Some((base_start + rel_start, base_start + rel_end)),
+                    slice: Some((base_start.saturating_add(rel_start), base_start.saturating_add(rel_end))),
                 }
             }
             FileBacking::Embedded { vfs_path, slice } => {
                 let base_start = slice.map(|(s, _)| s).unwrap_or(0);
                 FileBacking::Embedded {
                     vfs_path: vfs_path.clone(),
-                    slice: Some((base_start + rel_start, base_start + rel_end)),
+                    slice: Some((base_start.saturating_add(rel_start), base_start.saturating_add(rel_end))),
                 }
             }
         };
@@ -149,15 +149,24 @@ impl EnoFile {
             FileBacking::Disk { path, slice } => match slice {
                 None => std::fs::read(path),
                 Some((start, end)) => {
-                    let len = end.saturating_sub(*start) as usize;
+                    let len = usize::try_from(end.saturating_sub(*start))
+                        .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "Slice too large"))?;
                     if len == 0 {
                         return Ok(Vec::new());
                     }
                     let mut f = File::open(path)?;
                     f.seek(SeekFrom::Start(*start))?;
                     let mut buf = vec![0u8; len];
-                    let n = f.read(&mut buf)?;
-                    buf.truncate(n);
+                    let mut read_total = 0;
+                    while read_total < len {
+                        match f.read(&mut buf[read_total..]) {
+                            Ok(0) => break,
+                            Ok(n) => read_total += n,
+                            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                            Err(e) => return Err(e),
+                        }
+                    }
+                    buf.truncate(read_total);
                     Ok(buf)
                 }
             },
@@ -327,10 +336,14 @@ where
         let cap = vm.create_promise()?;
         let promise = cap.promise();
         match op() {
-            Ok(val) => {
-                let js_val = build_js(vm, val)?;
-                let _ = cap.resolve(vm, js_val);
-            }
+            Ok(val) => match build_js(vm, val) {
+                Ok(js_val) => {
+                    let _ = cap.resolve(vm, js_val);
+                }
+                Err(js_err) => {
+                    let _ = cap.reject(vm, js_err);
+                }
+            },
             Err(e) => {
                 let err = vm.create_error(ErrorKind::Error, &e.to_string(), None);
                 let _ = cap.reject(vm, err);
@@ -522,7 +535,9 @@ struct StreamCursor {
 }
 
 fn read_next_chunk(cursor: &Arc<Mutex<StreamCursor>>, chunk_size: u64) -> io::Result<Option<Vec<u8>>> {
-    let mut guard = cursor.lock().unwrap();
+    let mut guard = cursor
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     let total = guard.file.size;
     if guard.offset >= total {
         return Ok(None);

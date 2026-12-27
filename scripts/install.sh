@@ -57,6 +57,27 @@ case "$EDITION" in
     ;;
 esac
 
+case "$REPO" in
+  *[!A-Za-z0-9._/-]*|""|*..*|*/*/*)
+    echo "Invalid repository slug '$REPO' (expected owner/repo)" >&2
+    exit 1
+    ;;
+  */*) ;;
+  *)
+    echo "Invalid repository slug '$REPO' (expected owner/repo)" >&2
+    exit 1
+    ;;
+esac
+
+if [ "$VERSION" != "latest" ]; then
+  case "$VERSION" in
+    *[!A-Za-z0-9._+-]*|""|*..*)
+      echo "Invalid version string '$VERSION'" >&2
+      exit 1
+      ;;
+  esac
+fi
+
 UNAME_S="$(uname -s)"
 UNAME_M="$(uname -m)"
 
@@ -105,9 +126,9 @@ curl -fsSL "${BASE_URL}/SHA256SUMS.txt" -o "$SUMS_FILE"
 CAND_STD="eno-${VER}-${EDITION}-${OS}-${ARCH}.tar.gz"
 CAND_EXP="eno-${VER}-${EDITION}-experimental-${OS}-${ARCH}.tar.gz"
 
-if grep -q "  ${CAND_STD}\$" "$SUMS_FILE"; then
+if grep -Fq "  ${CAND_STD}" "$SUMS_FILE"; then
   ARCHIVE_NAME="$CAND_STD"
-elif grep -q "  ${CAND_EXP}\$" "$SUMS_FILE"; then
+elif grep -Fq "  ${CAND_EXP}" "$SUMS_FILE"; then
   ARCHIVE_NAME="$CAND_EXP"
   echo "Note: installing experimental target build (${ARCHIVE_NAME})."
 else
@@ -143,7 +164,7 @@ fi
 
 STAGE="$TMP_DIR/extract"
 mkdir -p "$STAGE" "$INSTALL_ROOT/bin" "$INSTALL_ROOT/lib/eno"
-tar -xzf "$ARCHIVE_PATH" -C "$STAGE"
+tar --no-same-owner --no-same-permissions -xzf "$ARCHIVE_PATH" -C "$STAGE"
 
 install -m 0755 "$STAGE/eno" "$INSTALL_ROOT/bin/eno"
 ln -sf eno "$INSTALL_ROOT/bin/enojs"

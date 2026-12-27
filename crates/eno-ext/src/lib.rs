@@ -236,7 +236,8 @@ pub fn is_valid_js_export_ident(name: &str) -> bool {
         "do", "else", "enum", "export", "extends", "false", "finally", "for", "function", "if",
         "import", "in", "instanceof", "new", "null", "return", "super", "switch", "this", "throw",
         "true", "try", "typeof", "var", "void", "while", "with", "yield", "let", "static",
-        "implements", "interface", "package", "private", "protected", "public", "await",
+        "implements", "interface", "package", "private", "protected", "public", "await", "eval",
+        "arguments",
     ];
     if RESERVED.contains(&name) {
         return false;

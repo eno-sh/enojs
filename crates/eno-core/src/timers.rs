@@ -133,7 +133,12 @@ fn schedule_timer(
         .filter(|v| !v.is_undefined())
         .and_then(|v| v.as_f64())
         .map_or(if repeat { 1u64 } else { 0u64 }, |n| {
-            let clamped = n.max(0.0) as u64;
+            let max_delay = f64::from(i32::MAX);
+            let clamped = if !n.is_finite() || n < 0.0 || n > max_delay {
+                if repeat { 1u64 } else { 0u64 }
+            } else {
+                n as u64
+            };
             if repeat && clamped == 0 { 1 } else { clamped }
         });
 

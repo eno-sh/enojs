@@ -18,7 +18,7 @@ switch ($rawArch) {
 }
 
 if ($Version -eq "latest") {
-    $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ "User-Agent" = "eno-installer" }
+    $rel = Invoke-RestMethod -UseBasicParsing -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ "User-Agent" = "eno-installer" }
     $tag = $rel.tag_name
 } else {
     $tag = if ($Version.StartsWith("v")) { $Version } else { "v$Version" }
@@ -84,8 +84,17 @@ try {
     $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
     $parts = if ($userPath) { $userPath.Split(";") | Where-Object { $_ } } else { @() }
     if ($parts -notcontains $InstallDir) {
-        $newPath = (($parts + $InstallDir) -join ";")
-        [Environment]::SetEnvironmentVariable("Path", $newPath, "User")
+        $regKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("Environment", $true)
+        $rawPath = if ($regKey) { $regKey.GetValue("Path", "", [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames) } else { $userPath }
+        $rawParts = if ($rawPath) { $rawPath.Split(";") | Where-Object { $_ } } else { @() }
+        $newRawPath = (($rawParts + $InstallDir) -join ";")
+        if ($regKey) {
+            $valKind = try { $regKey.GetValueKind("Path") } catch { [Microsoft.Win32.RegistryValueKind]::ExpandString }
+            $regKey.SetValue("Path", $newRawPath, $valKind)
+            $regKey.Close()
+        } else {
+            [Environment]::SetEnvironmentVariable("Path", $newRawPath, "User")
+        }
         $env:Path = "$InstallDir;$env:Path"
         Write-Host "Added $InstallDir to your User PATH (restart terminal if needed)."
     }

@@ -1,5 +1,6 @@
 #[cfg(feature = "js")]
 mod npm;
+mod upgrade;
 
 use anyhow::Result;
 use clap::{CommandFactory, Parser, Subcommand};
@@ -201,7 +202,7 @@ enum Commands {
     Add {
         #[arg(short = 'D', long = "dev", visible_alias = "save-dev")]
         dev: bool,
-        #[arg(short = 'O', long = "optional", visible_alias = "save-optional")]
+        #[arg(short = 'O', long = "save-optional", visible_alias = "optional")]
         optional: bool,
         #[arg(short = 'E', long = "exact", visible_alias = "save-exact")]
         exact: bool,
@@ -215,9 +216,30 @@ enum Commands {
         pkgs: Vec<String>,
     },
     /// Update dependencies matching package.json ranges
-    #[command(aliases = ["up", "upgrade"])]
+    #[command(alias = "up")]
     Update {
         pkgs: Vec<String>,
+    },
+    /// Upgrade the eno runtime binary from GitHub Releases
+    #[command(disable_help_flag = true)]
+    Upgrade {
+        #[arg(short = 'h', long = "help")]
+        help: bool,
+        /// Target release version or tag (defaults to latest)
+        #[arg(long = "version", value_name = "VERSION")]
+        version: Option<String>,
+        /// Target edition (go, wasm, core-ai, core-container, epic)
+        #[arg(long = "edition", value_name = "EDITION")]
+        edition: Option<String>,
+        /// Check for updates without installing
+        #[arg(long = "check")]
+        check: bool,
+        /// Reinstall even if already at the target version and edition
+        #[arg(long = "force")]
+        force: bool,
+        /// Override GitHub repository (owner/repo)
+        #[arg(long = "repo", value_name = "OWNER/REPO")]
+        repo: Option<String>,
     },
     /// Execute a local or registry package binary
     #[command(aliases = ["x", "dlx"], trailing_var_arg = true, disable_help_flag = true)]
@@ -422,8 +444,18 @@ fn preprocess_shim_args() -> Option<Vec<String>> {
         out.push(first.clone());
     }
     let mut seen_positional = false;
+    let mut skip_next = false;
     for arg in raw.iter().skip(1) {
+        if skip_next {
+            skip_next = false;
+            continue;
+        }
         if !seen_positional {
+            if arg == "--" {
+                seen_positional = true;
+                out.push(arg.clone());
+                continue;
+            }
             if arg == "-v" || arg == "--version" {
                 println!("{}", if kind == "bun" { "1.2.0" } else { "v22.23.4" });
                 std::process::exit(0);
@@ -436,14 +468,21 @@ fn preprocess_shim_args() -> Option<Vec<String>> {
                 out.push("--cjs".to_string());
                 continue;
             }
+            if matches!(
+                arg.as_str(),
+                "--max-old-space-size" | "--dns-result-order" | "--conditions"
+            ) {
+                skip_next = true;
+                continue;
+            }
             if arg == "--bun"
                 || arg == "--enable-source-maps"
                 || arg == "--no-deprecation"
                 || arg == "--trace-warnings"
                 || arg == "--preserve-symlinks"
                 || arg == "--expose-gc"
-                || arg.starts_with("--max-old-space-size")
-                || arg.starts_with("--dns-result-order")
+                || arg.starts_with("--max-old-space-size=")
+                || arg.starts_with("--dns-result-order=")
                 || arg.starts_with("--conditions=")
                 || arg.starts_with("--experimental-")
             {
@@ -467,31 +506,41 @@ fn main() -> ExitCode {
 
     // Zero-extraction self-boot hook for `eno compile` standalone binaries.
     #[cfg(feature = "js")]
-    if let Ok(Some(vfs)) = eno_core::vfs::EnoVfs::try_from_current_exe() {
-        let _ = eno_core::vfs::init_global_vfs(vfs.clone());
-        let mut user_args = vec![vfs.entry_point().to_string()];
-        user_args.extend(std::env::args().skip(1));
-        let rt = tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()
-            .expect("failed to build Tokio runtime");
-        let local = tokio::task::LocalSet::new();
-        let res = local.block_on(&rt, async move {
-            let runtime = EnoRuntime::new(RuntimeConfig {
-                args: user_args,
-                color_mode: ColorMode::Auto,
-            })?;
-            let run_res = runtime.run_file(Path::new(vfs.entry_point()), None).await;
-            runtime.shutdown().await;
-            run_res
-        });
-        return match res {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(err) => {
-                eprintln!("{err:#}");
-                ExitCode::FAILURE
-            }
-        };
+    match eno_core::vfs::EnoVfs::try_from_current_exe() {
+        Ok(Some(vfs)) => {
+            let _ = eno_core::vfs::init_global_vfs(vfs.clone());
+            let mut user_args = vec![vfs.entry_point().to_string()];
+            user_args.extend(std::env::args().skip(1));
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .expect("failed to build Tokio runtime");
+            let local = tokio::task::LocalSet::new();
+            let res = local.block_on(&rt, async move {
+                let runtime = EnoRuntime::new(RuntimeConfig {
+                    args: user_args,
+                    color_mode: ColorMode::Auto,
+                })?;
+                let run_res = runtime.run_file(Path::new(vfs.entry_point()), None).await;
+                runtime.shutdown().await;
+                run_res
+            });
+            return match res {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(err) => {
+                    eprintln!("{err:#}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        Ok(None) => {}
+        Err(err) => {
+            print_err(
+                ColorMode::Auto,
+                &anyhow::anyhow!("Corrupt ENOCMP01 standalone bundle: {err}"),
+            );
+            return ExitCode::FAILURE;
+        }
     }
 
     let cli = if let Some(filtered) = preprocess_shim_args() {
@@ -538,6 +587,11 @@ fn main() -> ExitCode {
     match res {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
+            #[cfg(feature = "js")]
+            if let Some(child) = err.downcast_ref::<npm::ChildExitError>() {
+                let code = child.0.clamp(1, 255) as u8;
+                return ExitCode::from(code);
+            }
             print_err(color_mode, &err);
             ExitCode::from(1)
         }
@@ -650,10 +704,13 @@ async fn resolve_and_run_target(
     #[cfg(feature = "js")]
     {
         let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+        let active_task = std::env::var("ENO_ACTIVE_TASK").ok();
         if let Ok(Some(proj_cfg)) = eno_core::project_config::discover_project_config(Some(&cwd)) {
             eno_core::project_config::apply_project_env_defaults(&proj_cfg);
-            if let Some(cmd_str) = proj_cfg.config.tasks.get(first) {
-                return npm::run_project_task(&proj_cfg.dir, first, cmd_str, rest_args);
+            if active_task.as_deref() != Some(first) {
+                if let Some(cmd_str) = proj_cfg.config.tasks.get(first) {
+                    return npm::run_project_task(&proj_cfg.dir, first, cmd_str, rest_args);
+                }
             }
         }
         let bin_opt = npm::find_bin_in_ancestors(&cwd, first);
@@ -692,6 +749,27 @@ async fn async_main(cli: Cli, color_mode: ColorMode) -> Result<()> {
                 return Ok(());
             }
             resolve_and_run_target(&args[0], &args[1..], None, cli.check, color_mode, true).await
+        }
+        Some(Commands::Upgrade {
+            help,
+            version,
+            edition,
+            check,
+            force,
+            repo,
+        }) => {
+            if help {
+                print_subcommand_help("upgrade");
+                return Ok(());
+            }
+            upgrade::cmd_upgrade(upgrade::UpgradeOptions {
+                version,
+                edition,
+                check,
+                force,
+                repo,
+            })
+            .await
         }
         None => {
             if let Some(first) = cli.rest.first() {
@@ -829,6 +907,27 @@ async fn async_main(cli: Cli, color_mode: ColorMode) -> Result<()> {
         }
         Some(Commands::Remove { pkgs }) => npm::cmd_remove(&pkgs).await,
         Some(Commands::Update { pkgs }) => npm::cmd_update(&pkgs).await,
+        Some(Commands::Upgrade {
+            help,
+            version,
+            edition,
+            check,
+            force,
+            repo,
+        }) => {
+            if help {
+                print_subcommand_help("upgrade");
+                return Ok(());
+            }
+            upgrade::cmd_upgrade(upgrade::UpgradeOptions {
+                version,
+                edition,
+                check,
+                force,
+                repo,
+            })
+            .await
+        }
         Some(Commands::Exec { help, args }) => {
             if help || args.is_empty() {
                 print_subcommand_help("exec");
@@ -863,13 +962,22 @@ async fn async_main(cli: Cli, color_mode: ColorMode) -> Result<()> {
                 }
             };
             let resolved_output = output
-                .or_else(|| comp_defaults.and_then(|c| c.output.as_ref()).map(PathBuf::from))
+                .or_else(|| {
+                    comp_defaults
+                        .and_then(|c| c.output.as_ref())
+                        .map(|o| proj_cfg.as_ref().map(|c| c.dir.join(o)).unwrap_or_else(|| PathBuf::from(o)))
+                })
                 .unwrap_or_else(|| PathBuf::from("app"));
             let resolved_target = target.or_else(|| comp_defaults.and_then(|c| c.target.clone()));
             let resolved_minify = minify || comp_defaults.and_then(|c| c.minify).unwrap_or(false);
             let resolved_embed = if embed.is_empty() {
                 comp_defaults
-                    .map(|c| c.embed.iter().map(PathBuf::from).collect())
+                    .map(|c| {
+                        c.embed
+                            .iter()
+                            .map(|p| proj_cfg.as_ref().map(|cfg| cfg.dir.join(p)).unwrap_or_else(|| PathBuf::from(p)))
+                            .collect()
+                    })
                     .unwrap_or_default()
             } else {
                 embed
@@ -1184,6 +1292,21 @@ mod tests {
                 assert!(force);
             }
             _ => panic!("expected Config Init subcommand"),
+        }
+
+        let upg_cli = Cli::try_parse_from(["eno", "upgrade", "--check", "--edition", "core-ai"]).unwrap();
+        match upg_cli.command {
+            Some(Commands::Upgrade {
+                check,
+                edition,
+                force,
+                ..
+            }) => {
+                assert!(check);
+                assert!(!force);
+                assert_eq!(edition.as_deref(), Some("core-ai"));
+            }
+            _ => panic!("expected Upgrade subcommand"),
         }
     }
 }

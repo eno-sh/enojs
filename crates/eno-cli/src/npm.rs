@@ -463,28 +463,122 @@ fn strip_workspace_or_npm_prefix(raw: &str) -> &str {
     r
 }
 
+/// Validated package name check (`pkg` or `@scope/pkg`, no traversal/separators).
+pub fn is_valid_npm_pkg_name(name: &str) -> bool {
+    if name.is_empty()
+        || name.len() > 214
+        || name.contains('\0')
+        || name.contains('\\')
+        || name.chars().any(char::is_whitespace)
+    {
+        return false;
+    }
+    let is_seg = |seg: &str| !seg.is_empty() && seg != "." && seg != ".." && !seg.contains('/');
+    if let Some(rest) = name.strip_prefix('@') {
+        let Some((scope, pkg)) = rest.split_once('/') else {
+            return false;
+        };
+        !scope.is_empty() && scope != "." && scope != ".." && is_seg(pkg)
+    } else {
+        !name.starts_with('.') && is_seg(name)
+    }
+}
+
+fn is_safe_node_modules_rel_path(rel: &str) -> bool {
+    if rel.is_empty() || rel.contains('\0') || rel.contains('\\') || rel.starts_with('/') {
+        return false;
+    }
+    let mut parts = rel.split('/');
+    let Some(first) = parts.next() else {
+        return false;
+    };
+    if first != "node_modules" {
+        return false;
+    }
+    let mut saw_pkg = false;
+    loop {
+        let Some(seg) = parts.next() else {
+            return saw_pkg;
+        };
+        if seg == "node_modules" {
+            saw_pkg = false;
+            continue;
+        }
+        let pkg_name = if seg.starts_with('@') {
+            let Some(sub) = parts.next() else {
+                return false;
+            };
+            format!("{seg}/{sub}")
+        } else {
+            seg.to_string()
+        };
+        if !is_valid_npm_pkg_name(&pkg_name) {
+            return false;
+        }
+        saw_pkg = true;
+    }
+}
+
+fn is_valid_bin_cmd(cmd: &str) -> bool {
+    !cmd.is_empty()
+        && cmd != "."
+        && cmd != ".."
+        && !cmd.contains('/')
+        && !cmd.contains('\\')
+        && !cmd.contains('\0')
+}
+
+fn sanitize_rel_subpath(raw: &str) -> Option<PathBuf> {
+    if raw.is_empty() || raw.contains('\0') {
+        return None;
+    }
+    let normalized = raw.replace('\\', "/");
+    let stripped = normalized.trim_start_matches("./");
+    if stripped.is_empty() || stripped.starts_with('/') {
+        return None;
+    }
+    let mut clean = PathBuf::new();
+    for comp in Path::new(stripped).components() {
+        match comp {
+            Component::Normal(p) => clean.push(p),
+            Component::CurDir => {}
+            _ => return None,
+        }
+    }
+    if clean.as_os_str().is_empty() {
+        None
+    } else {
+        Some(clean)
+    }
+}
+
 /// Splits a specifier like `@scope/pkg@^1.2.3` or `astro@latest` into `(name, Option<range>)`.
 pub fn split_pkg_spec(spec: &str) -> Option<(String, Option<String>)> {
     let s = spec.trim();
     if s.is_empty() {
         return None;
     }
-    if let Some(rest) = s.strip_prefix('@') {
+    let (name, ver) = if let Some(rest) = s.strip_prefix('@') {
         if let Some(slash) = rest.find('/') {
             let after_slash = &rest[slash + 1..];
             if let Some(at_pos) = after_slash.find('@') {
                 let name_len = 1 + slash + 1 + at_pos;
-                return Some((s[..name_len].to_string(), Some(s[name_len + 1..].to_string())));
+                (s[..name_len].to_string(), Some(s[name_len + 1..].to_string()))
+            } else {
+                (s.to_string(), None)
             }
-            return Some((s.to_string(), None));
+        } else {
+            return None;
         }
+    } else if let Some((name, ver)) = s.split_once('@') {
+        (name.to_string(), Some(ver.to_string()))
+    } else {
+        (s.to_string(), None)
+    };
+    if !is_valid_npm_pkg_name(&name) {
         return None;
     }
-    if let Some((name, ver)) = s.split_once('@') {
-        Some((name.to_string(), Some(ver.to_string())))
-    } else {
-        Some((s.to_string(), None))
-    }
+    Some((name, ver))
 }
 
 /// Resolves an npm alias specifier (`alias@npm:real@^1.0.0`) or normal spec into `(install_name, registry_name, range)`.
@@ -527,11 +621,42 @@ impl Drop for ShimGuard {
     }
 }
 
+/// Error wrapper preserving child process exit code while allowing RAII drops (`ShimGuard`).
+#[derive(Debug)]
+pub struct ChildExitError(pub i32);
+
+impl std::fmt::Display for ChildExitError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Command exited with status {}", self.0)
+    }
+}
+
+impl std::error::Error for ChildExitError {}
+
+fn create_exclusive_temp_dir(prefix: &str) -> Result<PathBuf> {
+    let base = std::env::temp_dir();
+    let pid = std::process::id();
+    for _ in 0..64 {
+        let id = SHIM_COUNTER.fetch_add(1, AtomicOrdering::Relaxed);
+        let candidate = base.join(format!("{prefix}-{pid}-{id}"));
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        match builder.create(&candidate) {
+            Ok(()) => return Ok(candidate),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e.into()),
+        }
+    }
+    bail!("Failed to create exclusive temporary directory under {}", base.display())
+}
+
 /// Prepends `extra_bin_dirs` and a temporary `node` / `bun` -> `eno` symlink directory to `PATH`.
 pub fn install_runtime_path_shims(extra_bin_dirs: &[PathBuf]) -> Result<ShimGuard> {
-    let id = SHIM_COUNTER.fetch_add(1, AtomicOrdering::Relaxed);
-    let shim_dir = std::env::temp_dir().join(format!("eno-shim-{}-{id}", std::process::id()));
-    fs::create_dir_all(&shim_dir)?;
+    let shim_dir = create_exclusive_temp_dir("eno-shim")?;
 
     let exe = std::env::current_exe()?;
     for shim_name in ["eno", "node", "bun"] {
@@ -686,7 +811,7 @@ pub async fn exec_bin_target(
         .status()
         .with_context(|| format!("Failed to execute '{}'", bin_path.display()))?;
     if !status.success() {
-        std::process::exit(status.code().unwrap_or(1));
+        return Err(anyhow!(ChildExitError(status.code().unwrap_or(1))));
     }
     Ok(())
 }
@@ -731,16 +856,18 @@ pub fn run_project_task(
     let init_cwd = std::env::current_dir().unwrap_or_else(|_| project_dir.to_path_buf());
     let bin_dirs = collect_ancestor_bin_dirs(project_dir);
     let _shim = install_runtime_path_shims(&bin_dirs)?;
-    run_shell_step(
+    run_shell_step_inner(
         project_dir,
         &Value::Null,
         task_name,
         command_str,
         extra_args,
         &init_cwd,
+        Some(task_name),
     )
 }
 
+#[cfg(not(windows))]
 fn shell_quote_arg(s: &str) -> String {
     if !s.is_empty()
         && s.bytes()
@@ -751,6 +878,29 @@ fn shell_quote_arg(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
 }
 
+#[cfg(windows)]
+fn shell_quote_arg(s: &str) -> String {
+    let cleaned = s.replace(['\0', '\r', '\n'], " ");
+    if !cleaned.is_empty()
+        && cleaned
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"./_-:".contains(&b))
+    {
+        return cleaned;
+    }
+    let mut out = String::with_capacity(cleaned.len() + 8);
+    for ch in cleaned.chars() {
+        if matches!(
+            ch,
+            '&' | '|' | '<' | '>' | '^' | '(' | ')' | '%' | '!' | ';' | '"' | ' ' | '\t'
+        ) {
+            out.push('^');
+        }
+        out.push(ch);
+    }
+    out
+}
+
 fn run_shell_step(
     pkg_dir: &Path,
     pkg_json: &Value,
@@ -758,6 +908,18 @@ fn run_shell_step(
     script: &str,
     extra_args: &[String],
     init_cwd: &Path,
+) -> Result<()> {
+    run_shell_step_inner(pkg_dir, pkg_json, event, script, extra_args, init_cwd, None)
+}
+
+fn run_shell_step_inner(
+    pkg_dir: &Path,
+    pkg_json: &Value,
+    event: &str,
+    script: &str,
+    extra_args: &[String],
+    init_cwd: &Path,
+    active_task: Option<&str>,
 ) -> Result<()> {
     let mut full_cmd = script.to_string();
     for a in extra_args {
@@ -783,6 +945,9 @@ fn run_shell_step(
         .env("npm_lifecycle_script", script)
         .env("INIT_CWD", init_cwd);
 
+    if let Some(task) = active_task {
+        cmd.env("ENO_ACTIVE_TASK", task);
+    }
     if let Ok(exe) = std::env::current_exe() {
         cmd.env("npm_execpath", exe);
     }
@@ -797,7 +962,7 @@ fn run_shell_step(
         .status()
         .with_context(|| format!("Failed to run script '{event}'"))?;
     if !status.success() {
-        std::process::exit(status.code().unwrap_or(1));
+        return Err(anyhow!(ChildExitError(status.code().unwrap_or(1))));
     }
     Ok(())
 }
@@ -806,11 +971,14 @@ fn run_shell_step(
 // Tarball (.tgz) Extractor & Integrity Verification
 // ============================================================================
 
+const MAX_TAR_ENTRY_BYTES: u64 = 256 * 1024 * 1024;
+const MAX_TAR_TOTAL_BYTES: u64 = 512 * 1024 * 1024;
+
 fn parse_tar_num(field: &[u8]) -> u64 {
     if !field.is_empty() && (field[0] & 0x80) != 0 {
         let mut acc: u64 = u64::from(field[0] & 0x7f);
         for &b in &field[1..] {
-            acc = (acc << 8) | u64::from(b);
+            acc = acc.saturating_mul(256) | u64::from(b);
         }
         return acc;
     }
@@ -832,15 +1000,16 @@ fn parse_pax_records(data: &[u8]) -> HashMap<String, String> {
     let mut map = HashMap::new();
     let mut pos = 0usize;
     while pos < data.len() {
-        let Some(space) = data[pos..].iter().position(|&b| b == b' ') else {
+        let rest = &data[pos..];
+        let Some(space) = rest.iter().position(|&b| b == b' ') else {
             break;
         };
-        let len_str = std::str::from_utf8(&data[pos..pos + space]).unwrap_or("0");
+        let len_str = std::str::from_utf8(&rest[..space]).unwrap_or("0");
         let rec_len = len_str.parse::<usize>().unwrap_or(0);
-        if rec_len == 0 || pos + rec_len > data.len() {
+        if rec_len <= space + 1 || rec_len > rest.len() {
             break;
         }
-        let body = &data[pos + space + 1..pos + rec_len];
+        let body = &rest[space + 1..rec_len];
         let trimmed = body.strip_suffix(b"\n").unwrap_or(body);
         if let Some((k, v)) = String::from_utf8_lossy(trimmed).split_once('=') {
             map.insert(k.to_string(), v.to_string());
@@ -851,16 +1020,23 @@ fn parse_pax_records(data: &[u8]) -> HashMap<String, String> {
 }
 
 fn sanitize_tar_rel_path(raw: &str) -> Option<PathBuf> {
+    if raw.contains('\0') {
+        return None;
+    }
     let normalized = raw.replace('\\', "/");
-    let without_top = match normalized.trim_start_matches("./").split_once('/') {
-        Some((_, rest)) => rest,
-        None => return None,
-    };
-    if without_top.is_empty() {
+    let mut stripped = normalized.as_str();
+    while let Some(next) = stripped.strip_prefix("./") {
+        stripped = next;
+    }
+    if stripped.starts_with('/') {
+        return None;
+    }
+    let (_, rest) = stripped.split_once('/')?;
+    if rest.is_empty() {
         return None;
     }
     let mut clean = PathBuf::new();
-    for comp in Path::new(without_top).components() {
+    for comp in Path::new(rest).components() {
         match comp {
             Component::Normal(p) => clean.push(p),
             Component::CurDir => {}
@@ -874,11 +1050,57 @@ fn sanitize_tar_rel_path(raw: &str) -> Option<PathBuf> {
     }
 }
 
+fn ensure_no_symlink_components(dest_dir: &Path, rel: &Path) -> Result<()> {
+    let mut cur = dest_dir.to_path_buf();
+    for comp in rel.components() {
+        cur.push(comp);
+        match fs::symlink_metadata(&cur) {
+            Ok(meta) if meta.file_type().is_symlink() => {
+                bail!(
+                    "Refusing tarball write through symlinked path '{}'",
+                    cur.display()
+                );
+            }
+            Ok(_) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => break,
+            Err(e) => return Err(e.into()),
+        }
+    }
+    Ok(())
+}
+
+/// Validates that a symlink `linkname` placed at `link_rel` stays strictly inside `dest_dir`.
+fn is_safe_relative_symlink(link_rel: &Path, linkname: &str) -> bool {
+    if linkname.is_empty() || linkname.contains('\0') || linkname.starts_with('/') || linkname.starts_with('\\') {
+        return false;
+    }
+    let normalized = linkname.replace('\\', "/");
+    let mut depth: i32 = link_rel
+        .parent()
+        .map(|p| p.components().count() as i32)
+        .unwrap_or(0);
+    for comp in Path::new(&normalized).components() {
+        match comp {
+            Component::Normal(_) => depth += 1,
+            Component::CurDir => {}
+            Component::ParentDir => {
+                depth -= 1;
+                if depth < 0 {
+                    return false;
+                }
+            }
+            Component::RootDir | Component::Prefix(_) => return false,
+        }
+    }
+    true
+}
+
 /// Extracts an npm `.tgz` archive into `dest_dir`, stripping the leading `package/` component.
 pub fn extract_npm_tarball(tgz_bytes: &[u8], dest_dir: &Path) -> Result<()> {
     fs::create_dir_all(dest_dir)?;
     let mut decoder = GzDecoder::new(Cursor::new(tgz_bytes));
     let mut hdr = [0u8; 512];
+    let mut total_bytes: u64 = 0;
     let mut next_long_name: Option<String> = None;
     let mut next_long_link: Option<String> = None;
     let mut next_pax: HashMap<String, String> = HashMap::new();
@@ -922,9 +1144,22 @@ pub fn extract_npm_tarball(tgz_bytes: &[u8], dest_dir: &Path) -> Result<()> {
             size = pax_size;
         }
 
-        let mut content = vec![0u8; size as usize];
+        if size > MAX_TAR_ENTRY_BYTES {
+            bail!("Tarball entry '{full_name}' exceeds maximum entry size ({size} bytes)");
+        }
+        total_bytes = total_bytes
+            .checked_add(size)
+            .ok_or_else(|| anyhow!("Tarball size overflow"))?;
+        if total_bytes > MAX_TAR_TOTAL_BYTES {
+            bail!("Tarball exceeds maximum decompressed size ({MAX_TAR_TOTAL_BYTES} bytes)");
+        }
+
+        let mut content = Vec::with_capacity(size.min(64 * 1024) as usize);
         if size > 0 {
-            decoder.read_exact(&mut content)?;
+            let read_n = (&mut decoder).take(size).read_to_end(&mut content)?;
+            if read_n as u64 != size {
+                bail!("Unexpected EOF reading tarball entry '{full_name}'");
+            }
             let pad = (512 - (size % 512)) % 512;
             if pad > 0 {
                 let mut skip = [0u8; 512];
@@ -957,6 +1192,7 @@ pub fn extract_npm_tarball(tgz_bytes: &[u8], dest_dir: &Path) -> Result<()> {
         let Some(rel) = sanitize_tar_rel_path(&full_name) else {
             continue;
         };
+        ensure_no_symlink_components(dest_dir, &rel)?;
         let target_path = dest_dir.join(&rel);
 
         match typeflag {
@@ -964,19 +1200,28 @@ pub fn extract_npm_tarball(tgz_bytes: &[u8], dest_dir: &Path) -> Result<()> {
                 fs::create_dir_all(&target_path)?;
             }
             b'2' => {
+                if !is_safe_relative_symlink(&rel, &linkname) {
+                    bail!(
+                        "Refusing unsafe tarball symlink '{full_name}' -> '{linkname}'"
+                    );
+                }
                 if let Some(parent) = target_path.parent() {
                     fs::create_dir_all(parent)?;
                 }
                 #[cfg(unix)]
                 {
                     let _ = fs::remove_file(&target_path);
-                    let _ = std::os::unix::fs::symlink(&linkname, &target_path);
+                    std::os::unix::fs::symlink(&linkname, &target_path)?;
                 }
             }
             b'1' => {
-                if let Some(link_rel) = sanitize_tar_rel_path(&linkname) {
-                    let src = dest_dir.join(link_rel);
-                    if src.is_file() {
+                let Some(link_rel) = sanitize_tar_rel_path(&linkname) else {
+                    bail!("Refusing unsafe tarball hardlink '{full_name}' -> '{linkname}'");
+                };
+                ensure_no_symlink_components(dest_dir, &link_rel)?;
+                let src = dest_dir.join(link_rel);
+                if let Ok(meta) = fs::symlink_metadata(&src) {
+                    if !meta.file_type().is_symlink() && meta.is_file() {
                         if let Some(parent) = target_path.parent() {
                             fs::create_dir_all(parent)?;
                         }
@@ -1006,31 +1251,42 @@ pub fn extract_npm_tarball(tgz_bytes: &[u8], dest_dir: &Path) -> Result<()> {
 pub fn verify_sri_integrity(bytes: &[u8], integrity: &str) -> Result<()> {
     let tokens: Vec<&str> = integrity.split_whitespace().collect();
     if tokens.is_empty() {
-        return Ok(());
+        bail!("Missing SRI integrity checksum for tarball");
     }
+    let mut saw_supported = false;
+    let mut any_error: Option<anyhow::Error> = None;
     for token in &tokens {
         if let Some(b64) = token.strip_prefix("sha512-") {
-            let expected = BASE64
-                .decode(b64.as_bytes())
-                .map_err(|e| anyhow!("Invalid sha512 integrity encoding: {e}"))?;
-            let actual = Sha512::digest(bytes);
-            if actual.as_slice() == expected.as_slice() {
-                return Ok(());
+            saw_supported = true;
+            match BASE64.decode(b64.as_bytes()) {
+                Ok(expected) if Sha512::digest(bytes).as_slice() == expected.as_slice() => {
+                    return Ok(());
+                }
+                Ok(_) => any_error = Some(anyhow!("Tarball sha512 integrity mismatch")),
+                Err(e) => {
+                    any_error = Some(anyhow!("Invalid sha512 integrity encoding: {e}"))
+                }
             }
-            bail!("Tarball sha512 integrity mismatch");
-        }
-        if let Some(b64) = token.strip_prefix("sha256-") {
-            let expected = BASE64
-                .decode(b64.as_bytes())
-                .map_err(|e| anyhow!("Invalid sha256 integrity encoding: {e}"))?;
-            let actual = Sha256::digest(bytes);
-            if actual.as_slice() == expected.as_slice() {
-                return Ok(());
+        } else if let Some(b64) = token.strip_prefix("sha256-") {
+            saw_supported = true;
+            match BASE64.decode(b64.as_bytes()) {
+                Ok(expected) if Sha256::digest(bytes).as_slice() == expected.as_slice() => {
+                    return Ok(());
+                }
+                Ok(_) => any_error = Some(anyhow!("Tarball sha256 integrity mismatch")),
+                Err(e) => {
+                    any_error = Some(anyhow!("Invalid sha256 integrity encoding: {e}"))
+                }
             }
-            bail!("Tarball sha256 integrity mismatch");
         }
     }
-    Ok(())
+    if let Some(err) = any_error {
+        return Err(err);
+    }
+    if !saw_supported {
+        bail!("No supported SRI digest (sha512/sha256) found in '{integrity}'");
+    }
+    unreachable!()
 }
 
 // ============================================================================
@@ -1251,11 +1507,17 @@ fn collect_v1_deps(
     out: &mut BTreeMap<String, PlannedPkg>,
 ) {
     for (name, entry) in deps_obj {
+        if !is_valid_npm_pkg_name(name) {
+            continue;
+        }
         let rel = if prefix.is_empty() {
             format!("node_modules/{name}")
         } else {
             format!("{prefix}/node_modules/{name}")
         };
+        if !is_safe_node_modules_rel_path(&rel) {
+            continue;
+        }
         let version = entry
             .get("version")
             .and_then(|v| v.as_str())
@@ -1305,7 +1567,7 @@ fn plan_from_lockfile(lock: &Value) -> BTreeMap<String, PlannedPkg> {
     let mut plan = BTreeMap::new();
     if let Some(packages) = lock.get("packages").and_then(|v| v.as_object()) {
         for (key, entry) in packages {
-            if key.is_empty() || !key.contains("node_modules/") {
+            if key.is_empty() || !is_safe_node_modules_rel_path(key) {
                 continue;
             }
             if entry.get("link").and_then(|v| v.as_bool()).unwrap_or(false) {
@@ -1710,6 +1972,9 @@ fn cached_tarball_path(url: &str) -> PathBuf {
 }
 
 async fn download_and_install_one(pkg: &PlannedPkg, project_dir: &Path) -> Result<()> {
+    if !is_safe_node_modules_rel_path(&pkg.rel_path) {
+        bail!("Unsafe package install path '{}'", pkg.rel_path);
+    }
     let dest = project_dir.join(&pkg.rel_path);
     if is_already_installed(&dest, &pkg.name, &pkg.version) {
         return Ok(());
@@ -1776,8 +2041,13 @@ fn link_bin_entries(project_dir: &Path, plan: &BTreeMap<String, PlannedPkg>) -> 
         fs::create_dir_all(&bin_dir)?;
 
         for (cmd, rel_target) in bins {
-            let clean_target = rel_target.trim_start_matches("./");
-            let abs_target = pkg_dir.join(clean_target);
+            if !is_valid_bin_cmd(&cmd) {
+                continue;
+            }
+            let Some(clean_target) = sanitize_rel_subpath(&rel_target) else {
+                continue;
+            };
+            let abs_target = pkg_dir.join(&clean_target);
             if !abs_target.exists() {
                 continue;
             }
@@ -1792,7 +2062,7 @@ fn link_bin_entries(project_dir: &Path, plan: &BTreeMap<String, PlannedPkg>) -> 
                 let link_path = bin_dir.join(&cmd);
                 let _ = fs::remove_file(&link_path);
                 let rel_link = if let Some(pkg_rel_from_nm) = pkg_dir.strip_prefix(&nm_dir).ok() {
-                    Path::new("..").join(pkg_rel_from_nm).join(clean_target)
+                    Path::new("..").join(pkg_rel_from_nm).join(&clean_target)
                 } else {
                     abs_target.clone()
                 };
@@ -2179,6 +2449,14 @@ pub async fn cmd_exec(
     let pack = fetch_packument(&registry, &reg_name, &pack_cache).await?;
     let (selected_ver, _) = select_version(&pack, &range)?;
 
+    if !is_valid_npm_pkg_name(&reg_name)
+        || selected_ver.contains("..")
+        || selected_ver.contains('/')
+        || selected_ver.contains('\\')
+        || selected_ver.contains('\0')
+    {
+        bail!("Unsafe package version or name for dlx cache: '{reg_name}@{selected_ver}'");
+    }
     let dlx_key = format!(
         "{}@{}",
         reg_name.replace('/', "_"),
@@ -2340,5 +2618,58 @@ mod tests {
         assert!(out_dir.join("package.json").is_file());
         assert!(out_dir.join("bin/cli.js").is_file());
         let _ = fs::remove_dir_all(&out_dir);
+    }
+
+    #[test]
+    fn redteam_rejects_tar_slip_and_sri_bypass() {
+        fn push_raw_tar(buf: &mut Vec<u8>, name: &str, typeflag: u8, linkname: &str, body: &[u8]) {
+            let mut hdr = [0u8; 512];
+            hdr[..name.len()].copy_from_slice(name.as_bytes());
+            hdr[100..108].copy_from_slice(b"0000644\0");
+            hdr[108..116].copy_from_slice(b"0000000\0");
+            hdr[116..124].copy_from_slice(b"0000000\0");
+            let sz = format!("{:011o}\0", body.len());
+            hdr[124..136].copy_from_slice(sz.as_bytes());
+            hdr[136..148].copy_from_slice(b"00000000000\0");
+            hdr[148..156].fill(b' ');
+            hdr[156] = typeflag;
+            hdr[157..157 + linkname.len()].copy_from_slice(linkname.as_bytes());
+            hdr[257..263].copy_from_slice(b"ustar\0");
+            hdr[263..265].copy_from_slice(b"00");
+            let sum: u32 = hdr.iter().map(|&b| u32::from(b)).sum();
+            let csum = format!("{sum:06o}\0 ");
+            hdr[148..156].copy_from_slice(csum.as_bytes());
+            buf.extend_from_slice(&hdr);
+            buf.extend_from_slice(body);
+            let rem = body.len() % 512;
+            if rem != 0 {
+                buf.resize(buf.len() + (512 - rem), 0);
+            }
+        }
+
+        let mut tar = Vec::new();
+        push_raw_tar(&mut tar, "package/escape", b'2', "../../../etc", b"");
+        tar.resize(tar.len() + 1024, 0);
+        let mut gz = GzEncoder::new(Vec::new(), Compression::default());
+        gz.write_all(&tar).unwrap();
+        let tgz = gz.finish().unwrap();
+
+        let out_dir = std::env::temp_dir().join(format!("eno-tarslip-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&out_dir);
+        assert!(extract_npm_tarball(&tgz, &out_dir).is_err());
+        let _ = fs::remove_dir_all(&out_dir);
+
+        // SRI bypass regression checks
+        assert!(verify_sri_integrity(b"hello", "").is_err());
+        assert!(verify_sri_integrity(b"hello", "sha1-deadbeef").is_err());
+        let real_sha256 = format!("sha256-{}", BASE64.encode(&Sha256::digest(b"hello")));
+        assert!(verify_sri_integrity(b"hello", &real_sha256).is_ok());
+        assert!(verify_sri_integrity(b"hello", &format!("sha512-AAAA {real_sha256}")).is_ok());
+
+        // Lockfile & package path traversal checks
+        assert!(!is_safe_node_modules_rel_path("node_modules/../../../evil"));
+        assert!(!is_safe_node_modules_rel_path("../node_modules/foo"));
+        assert!(is_safe_node_modules_rel_path("node_modules/@scope/pkg"));
+        assert!(!is_valid_bin_cmd("../evil"));
     }
 }
