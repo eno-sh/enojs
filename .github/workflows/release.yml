@@ -545,7 +545,7 @@ jobs:
             shopt -u nullglob
             export DYLD_FALLBACK_LIBRARY_PATH="${LLAMA_LIBS:+$LLAMA_LIBS:}${PWD}/target/${{ matrix.triple }}/release:${PWD}/target/${{ matrix.triple }}/release/deps:${PWD}/target/${{ matrix.triple }}/release/build:${PWD}/target/${{ matrix.triple }}/release/build/deps:${PWD}/target/libjs-build/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}"
           elif [[ "${{ matrix.os }}" == "windows" ]]; then
-            export PATH="${PWD}/target/${{ matrix.triple }}/release:${PWD}/target/${{ matrix.triple }}/release/deps:${PWD}/target/libjs-build/bin:${PATH}"
+            export PATH="${PWD}/target/${{ matrix.triple }}/release:${PWD}/target/${{ matrix.triple }}/release/deps:${PWD}/target/${{ matrix.triple }}/release/build:${PWD}/target/${{ matrix.triple }}/release/build/deps:${PWD}/target/libjs-build/bin:${PWD}/target/libjs-build/lib:${PATH}"
           fi
           chmod +x "$BIN_PATH" || true
           VER_OUT="$("$BIN_PATH" --version)"
@@ -663,6 +663,10 @@ jobs:
           Copy-Item "$relDir/eno.exe" "dist-stage/enojs.exe"
           if (Test-Path LICENSE) { Copy-Item LICENSE "dist-stage/LICENSE" } else { Copy-Item README.md "dist-stage/LICENSE" }
           Get-ChildItem "$relDir/*.dll" -ErrorAction SilentlyContinue | Copy-Item -Destination "dist-stage/"
+          Get-ChildItem "$relDir/deps/*.dll" -ErrorAction SilentlyContinue | Copy-Item -Destination "dist-stage/"
+          Get-ChildItem "$relDir/build/*.dll" -ErrorAction SilentlyContinue | Copy-Item -Destination "dist-stage/"
+          Get-ChildItem "target/libjs-build/bin/*.dll" -ErrorAction SilentlyContinue | Copy-Item -Destination "dist-stage/"
+          Get-ChildItem "target/libjs-build/lib/*.dll" -ErrorAction SilentlyContinue | Copy-Item -Destination "dist-stage/"
           if ("$edition" -ne "wasm" -and $env:VCPKG_INSTALLATION_ROOT) {
             $triplet = switch ("$arch") {
               "aarch64" { "arm64-windows-static-md" }
@@ -788,6 +792,8 @@ jobs:
           # Generate grouped release notes
           notes = [
               f"# Eno `{tag}`",
+              "",
+              "Website: https://eno.js.org | Source: https://github.com/eno-sh/enojs",
               "",
               "## Quick Install",
               "",

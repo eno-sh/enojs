@@ -216,7 +216,7 @@ fn load_nearest_ts_compiler_config(path: &Path) -> TsCompilerConfig {
     let mut cfg = TsCompilerConfig::default();
     let mut dir = path.parent();
     while let Some(d) = dir {
-        for name in ["deno.json", "deno.jsonc", "tsconfig.json"] {
+        for name in ["eno.json", "eno.jsonc", "eno.toml", "deno.json", "deno.jsonc", "tsconfig.json"] {
             let candidate = d.join(name);
             if !candidate.is_file() {
                 continue;
@@ -224,11 +224,26 @@ fn load_nearest_ts_compiler_config(path: &Path) -> TsCompilerConfig {
             let Ok(raw) = std::fs::read_to_string(&candidate) else {
                 continue;
             };
-            let clean = strip_jsonc_comments(&raw);
-            let Ok(val) = serde_json::from_str::<serde_json::Value>(&clean) else {
-                continue;
+            let val: serde_json::Value = if name.ends_with(".toml") {
+                let Ok(tv) = toml::from_str::<toml::Value>(&raw) else {
+                    continue;
+                };
+                let Ok(jv) = serde_json::to_value(tv) else {
+                    continue;
+                };
+                jv
+            } else {
+                let clean = strip_jsonc_comments(&raw);
+                let Ok(jv) = serde_json::from_str::<serde_json::Value>(&clean) else {
+                    continue;
+                };
+                jv
             };
-            if let Some(comp) = val.get("compilerOptions").and_then(|v| v.as_object()) {
+            let comp_opt = val
+                .get("compilerOptions")
+                .or_else(|| val.get("compiler_options"))
+                .and_then(|v| v.as_object());
+            if let Some(comp) = comp_opt {
                 if let Some(b) = comp.get("experimentalDecorators").and_then(|v| v.as_bool()) {
                     cfg.experimental_decorators = b;
                 }

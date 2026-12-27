@@ -4,4 +4,5 @@ Launcher for Eno.js v0.1.0 `core-container` edition. Install with `cargo install
 
 Windows x64 only has the experimental WebAssembly build in v0.1.0.
 
+Website: https://eno.js.org
 Release: https://github.com/eno-sh/enojs/releases/tag/v0.1.0

@@ -133,41 +133,66 @@ pub fn run_wasm_bytes(bytes: &[u8], cfg: WasiConfig) -> Result<i32> {
 mod tests {
     use super::*;
 
+    fn push_section(out: &mut Vec<u8>, id: u8, payload: &[u8]) {
+        out.push(id);
+        let mut len = payload.len();
+        loop {
+            let mut byte = (len & 0x7f) as u8;
+            len >>= 7;
+            if len != 0 {
+                byte |= 0x80;
+            }
+            out.push(byte);
+            if len == 0 {
+                break;
+            }
+        }
+        out.extend_from_slice(payload);
+    }
+
     #[test]
     fn standalone_wasm_runs_without_libjs_using_wasi_and_eno_imports() {
         // Hand-assembled minimal Wasm module:
         // - imports `wasi_snapshot_preview1.fd_write(i32, i32, i32, i32) -> i32`
         // - imports `eno.sha256(i32, i32, i32) -> i32`
         // - exports memory (1 page) and `_start()` which hashes "abc" via `eno.sha256` and returns cleanly.
-        let wasm: Vec<u8> = vec![
-            0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, // magic + version
-            // Type section (id=1): 3 types
-            // type 0: (i32, i32, i32, i32) -> i32
-            // type 1: (i32, i32, i32) -> i32
-            // type 2: () -> ()
-            0x01, 0x11, 0x03,
-            0x60, 0x04, 0x7f, 0x7f, 0x7f, 0x7f, 0x01, 0x7f,
-            0x60, 0x03, 0x7f, 0x7f, 0x7f, 0x01, 0x7f,
-            0x60, 0x00, 0x00,
-            // Import section (id=2): 2 imports
-            0x02, 0x2c, 0x02,
-            0x16, b'w', b'a', b's', b'i', b'_', b's', b'n', b'a', b'p', b's', b'h', b'o', b't',
-            b'_', b'p', b'r', b'e', b'v', b'i', b'e', b'w', b'1',
-            0x08, b'f', b'd', b'_', b'w', b'r', b'i', b't', b'e', 0x00, 0x00,
-            0x03, b'e', b'n', b'o',
-            0x06, b's', b'h', b'a', b'2', b'5', b'6', 0x00, 0x01,
-            // Function section (id=3): 1 func of type 2
-            0x03, 0x02, 0x01, 0x02,
-            // Memory section (id=5): 1 memory min=1
-            0x05, 0x03, 0x01, 0x00, 0x01,
-            // Export section (id=7): memory, _start
-            0x07, 0x13, 0x02,
-            0x06, b'm', b'e', b'm', b'o', b'r', b'y', 0x02, 0x00,
-            0x06, b'_', b's', b't', b'a', b'r', b't', 0x00, 0x02,
-            // Code section (id=10): call eno.sha256(0, 3, 64), drop
-            0x0a, 0x0b, 0x01, 0x09, 0x00,
-            0x41, 0x00, 0x41, 0x03, 0x41, 0x40, 0x10, 0x01, 0x1a, 0x0b,
-        ];
+        let mut wasm: Vec<u8> = vec![0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00];
+        push_section(
+            &mut wasm,
+            1,
+            &[
+                0x03,
+                0x60, 0x04, 0x7f, 0x7f, 0x7f, 0x7f, 0x01, 0x7f,
+                0x60, 0x03, 0x7f, 0x7f, 0x7f, 0x01, 0x7f,
+                0x60, 0x00, 0x00,
+            ],
+        );
+        let mut imports = vec![0x02];
+        imports.push(22);
+        imports.extend_from_slice(b"wasi_snapshot_preview1");
+        imports.push(8);
+        imports.extend_from_slice(b"fd_write");
+        imports.extend_from_slice(&[0x00, 0x00]);
+        imports.push(3);
+        imports.extend_from_slice(b"eno");
+        imports.push(6);
+        imports.extend_from_slice(b"sha256");
+        imports.extend_from_slice(&[0x00, 0x01]);
+        push_section(&mut wasm, 2, &imports);
+        push_section(&mut wasm, 3, &[0x01, 0x02]);
+        push_section(&mut wasm, 5, &[0x01, 0x00, 0x01]);
+        let mut exports = vec![0x02];
+        exports.push(6);
+        exports.extend_from_slice(b"memory");
+        exports.extend_from_slice(&[0x02, 0x00]);
+        exports.push(6);
+        exports.extend_from_slice(b"_start");
+        exports.extend_from_slice(&[0x00, 0x02]);
+        push_section(&mut wasm, 7, &exports);
+        let body = [0x00, 0x41, 0x00, 0x41, 0x03, 0x41, 0x40, 0x10, 0x01, 0x1a, 0x0b];
+        let mut code = vec![0x01, body.len() as u8];
+        code.extend_from_slice(&body);
+        push_section(&mut wasm, 10, &code);
 
         let code = run_wasm_bytes(&wasm, WasiConfig::default()).unwrap();
         assert_eq!(code, 0);

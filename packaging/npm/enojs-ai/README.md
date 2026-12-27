@@ -7,4 +7,5 @@ Set `ENO_EDITION` to override the default. Runtime artifacts are downloaded from
 
 Windows x64 currently only has the experimental WebAssembly runtime; other Windows editions/platforms are not included in the v0.1.0 release.
 
+Website: https://eno.js.org
 Release: https://github.com/eno-sh/enojs/releases/tag/v0.1.0

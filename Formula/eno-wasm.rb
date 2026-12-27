@@ -1,6 +1,6 @@
 class EnoWasm < Formula
   desc "Standalone WebAssembly edition of Eno.js"
-  homepage "https://github.com/eno-sh/enojs"
+  homepage "https://eno.js.org"
   version "0.1.0"
   license "MIT"
 

@@ -3,6 +3,7 @@ pub mod host;
 pub mod import_meta_glob;
 pub mod loader;
 pub mod parsers;
+pub mod project_config;
 pub mod timers;
 pub mod vfs;
 
@@ -42,6 +43,9 @@ pub struct EnoRuntime {
 
 impl EnoRuntime {
     pub fn new(config: RuntimeConfig) -> Result<Self> {
+        if let Ok(Some(proj_cfg)) = project_config::discover_project_config(None) {
+            project_config::apply_project_env_defaults(&proj_cfg);
+        }
         let vm = JsVm::new()?;
         let host = Rc::new(EnoRuntimeHost::new(config.args.clone(), config.color_mode));
         let registry = Rc::new(RefCell::new(SubsystemRegistry::new()));
@@ -56,6 +60,7 @@ impl EnoRuntime {
             }));
             #[cfg(feature = "eno-std")]
             reg.register(Box::new(eno_api::EnoApiSubsystem));
+            reg.register(Box::new(project_config::EnoConfigSubsystem));
             #[cfg(feature = "ai")]
             reg.register(Box::new(eno_ai::EnoAiSubsystem));
             reg.register_future_stubs();

@@ -824,6 +824,15 @@ pub fn resolve_file_specifier_with_mode(
         return probe_file_or_dir_with_mode(&joined, is_require);
     }
 
+    // 0. Project config `imports` (eno.json / eno.jsonc / eno.toml)
+    if let Some(found) = crate::project_config::resolve_project_import_alias(
+        referrer_dir,
+        base_spec,
+        &|candidate| probe_file_or_dir_with_mode(candidate, is_require),
+    ) {
+        return Some(found);
+    }
+
     // 1. package.json `#imports`
     if base_spec.starts_with('#') {
         if let Some((pkg_dir, pkg_json)) = find_nearest_json(referrer_dir, "package.json") {

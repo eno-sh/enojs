@@ -57,6 +57,7 @@ set(ENABLE_INSTALL_HEADERS OFF CACHE BOOL "" FORCE)
 set(LADYBIRD_ENABLE_CPPTRACE OFF CACHE BOOL "" FORCE)
 set(LADYBIRD_ENABLE_UPDATE_CHECK OFF CACHE BOOL "" FORCE)
 set(LADYBIRD_ENABLE_CCACHE OFF CACHE BOOL "" FORCE)
+set(LADYBIRD_CARGO_REPLAY OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
 
 include(cmake_options)
@@ -139,7 +140,6 @@ set(LIBJS_FOLDED_INTO_LIBWEB OFF)
 add_subdirectory("${LADYBIRD_SOURCE_DIR}/AK" AK)
 add_subdirectory("${LADYBIRD_SOURCE_DIR}/Libraries/LibThreading" Libraries/LibThreading)
 add_subdirectory("${LADYBIRD_SOURCE_DIR}/Libraries/LibTextCodec" Libraries/LibTextCodec)
-add_subdirectory("${LADYBIRD_SOURCE_DIR}/Libraries/LibSyntax" Libraries/LibSyntax)
 add_subdirectory("${LADYBIRD_SOURCE_DIR}/Libraries/LibUnicode" Libraries/LibUnicode)
 add_subdirectory("${LADYBIRD_SOURCE_DIR}/Libraries/LibCore" Libraries/LibCore)
 add_subdirectory("${LADYBIRD_SOURCE_DIR}/Libraries/LibGC" Libraries/LibGC)
@@ -172,6 +172,7 @@ add_library(eno_js_bridge SHARED
 target_include_directories(eno_js_bridge PUBLIC
     "${ENO_ROOT_DIR}/crates/eno-js/cpp"
 )
+target_compile_definitions(eno_js_bridge PRIVATE LibJS_EXPORTS)
 target_link_libraries(eno_js_bridge PRIVATE
     eno_js_shim_libraries
     LibUnicode

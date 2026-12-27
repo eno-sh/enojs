@@ -4,9 +4,9 @@ PackageIdentifier: EnoSh.EnoWasm
 PackageVersion: 0.1.0
 PackageLocale: en-US
 Publisher: eno-sh
-PublisherUrl: https://github.com/eno-sh
+PublisherUrl: https://eno.js.org
 PackageName: Eno.js Wasm (Experimental)
-PackageUrl: https://github.com/eno-sh/enojs
+PackageUrl: https://eno.js.org
 License: MIT
 LicenseUrl: https://github.com/eno-sh/enojs/blob/main/LICENSE
 ShortDescription: Experimental standalone WebAssembly runtime for Windows x64. This edition does not include the JavaScript engine.

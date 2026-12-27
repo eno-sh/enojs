@@ -3,6 +3,7 @@
   "version": "0.1.0-alpha",
   "description": "Eno.js v0.1.0 wasm runtime launcher for Linux, macOS and Windows x64 where available.",
   "license": "MIT",
+  "homepage": "https://eno.js.org",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/eno-sh/enojs.git",

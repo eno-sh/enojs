@@ -721,6 +721,26 @@ pub async fn run_package_script(
     Ok(())
 }
 
+/// Executes a command defined in `eno.json` / `eno.jsonc` / `eno.toml` `"tasks"` with Eno PATH shims.
+pub fn run_project_task(
+    project_dir: &Path,
+    task_name: &str,
+    command_str: &str,
+    extra_args: &[String],
+) -> Result<()> {
+    let init_cwd = std::env::current_dir().unwrap_or_else(|_| project_dir.to_path_buf());
+    let bin_dirs = collect_ancestor_bin_dirs(project_dir);
+    let _shim = install_runtime_path_shims(&bin_dirs)?;
+    run_shell_step(
+        project_dir,
+        &Value::Null,
+        task_name,
+        command_str,
+        extra_args,
+        &init_cwd,
+    )
+}
+
 fn shell_quote_arg(s: &str) -> String {
     if !s.is_empty()
         && s.bytes()

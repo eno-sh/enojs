@@ -64,7 +64,9 @@ mod wasm_ak_shims {
 #[derive(Parser)]
 #[command(
     name = "eno",
-    about = "Eno / enojs — Server-side JavaScript runtime",
+    about = "Eno (enojs) — Fast JavaScript, TypeScript & WebAssembly runtime",
+    long_about = "Eno (enojs) — Fast JavaScript, TypeScript, and WebAssembly runtime powered by Rust + Ladybird LibJS & LibWasm.\n\nWebsite:    https://eno.js.org\nRepository: https://github.com/eno-sh/enojs",
+    after_help = "EXAMPLES:\n  eno app.ts                    Run a TypeScript/JavaScript/Wasm file\n  eno run dev                   Run a task from eno.json/eno.toml or package.json\n  eno -e \"console.log(1 + 1)\"   Evaluate inline JS/TS code\n  eno config init               Create eno.json (or --jsonc / --toml) in project dir\n  eno compile app.ts -o myapp   Compile into a standalone native executable\n\nLOADERS & PROJECT CONFIG:\n  Code:   .js, .mjs, .cjs, .ts, .mts, .cts, .jsx, .tsx, .wasm\n  Data:   .json, .jsonc, .toml, .yaml, .yml, .xml, .ini, .env, .conf\n  Assets: images/video/audio/fonts/text/etc. -> lazy EnoFile (with { type: ... } overrides)\n  Config: auto-discovers eno.json, eno.jsonc, or eno.toml in ancestor directories\n\nDocs & Guides: https://eno.js.org  |  Run `eno <command> --help` for subcommand options.",
     trailing_var_arg = true,
     disable_help_flag = true,
     disable_version_flag = true
@@ -227,11 +229,11 @@ enum Commands {
     },
     /// Compile an entry script and its dependencies into a standalone native executable
     Compile {
-        /// Entry JavaScript/TypeScript file
-        entry: PathBuf,
+        /// Entry JavaScript/TypeScript file (defaults to `entry` in eno.json/eno.toml)
+        entry: Option<PathBuf>,
         /// Output executable path
-        #[arg(short = 'o', long = "output", default_value = "app")]
-        output: PathBuf,
+        #[arg(short = 'o', long = "output")]
+        output: Option<PathBuf>,
         /// Target platform (linux-x64, linux-arm64, windows-x64, macos-arm64, macos-x64)
         #[arg(long = "target")]
         target: Option<String>,
@@ -251,6 +253,35 @@ enum Commands {
         #[arg(short = 'v', long = "verbose")]
         verbose: bool,
     },
+    /// Inspect or initialize project configuration (eno.json / eno.jsonc / eno.toml)
+    Config {
+        #[command(subcommand)]
+        action: Option<ConfigAction>,
+    },
+}
+
+#[derive(Subcommand)]
+enum ConfigAction {
+    /// Initialize a project config file (default: eno.json)
+    Init {
+        /// Create eno.toml instead of eno.json
+        #[arg(long = "toml")]
+        toml: bool,
+        /// Create eno.jsonc instead of eno.json
+        #[arg(long = "jsonc")]
+        jsonc: bool,
+        /// Overwrite an existing config file
+        #[arg(short = 'f', long = "force")]
+        force: bool,
+    },
+    /// Print the active resolved project configuration
+    Show {
+        /// Emit raw JSON output
+        #[arg(long = "json")]
+        json: bool,
+    },
+    /// Print the path to the nearest discovered project config file
+    Path,
 }
 
 fn resolve_color_mode(cli: &Cli) -> ColorMode {
@@ -312,9 +343,11 @@ fn print_version_banner(color_mode: ColorMode, json_output: bool) {
             "target": target,
             "profile": profile,
             "git_sha": git_sha,
+            "homepage": "https://eno.js.org",
+            "repository": "https://github.com/eno-sh/enojs",
             "engines": {
-                "libjs": if cfg!(feature = "js") { serde_json::json!("Ladybird 22a6f633b") } else { serde_json::Value::Null },
-                "libwasm": if cfg!(feature = "wasm") { serde_json::json!("Ladybird 22a6f633b") } else { serde_json::Value::Null },
+                "libjs": if cfg!(feature = "js") { serde_json::json!("Ladybird 3b15a9f2d") } else { serde_json::Value::Null },
+                "libwasm": if cfg!(feature = "wasm") { serde_json::json!("Ladybird 3b15a9f2d") } else { serde_json::Value::Null },
                 "typescript": if cfg!(feature = "js") { serde_json::json!("TypeScript") } else { serde_json::Value::Null },
             }
         });
@@ -329,14 +362,14 @@ fn print_version_banner(color_mode: ColorMode, json_output: bool) {
         println!(
             "{} {}",
             style_with("libjs", Style::new().cyan().bold(), colors),
-            "Ladybird 22a6f633b"
+            "Ladybird 3b15a9f2d"
         );
     }
     if cfg!(feature = "wasm") {
         println!(
             "{} {}",
             style_with("libwasm", Style::new().cyan().bold(), colors),
-            "Ladybird 22a6f633b"
+            "Ladybird 3b15a9f2d"
         );
     }
     if cfg!(feature = "js") {
@@ -350,6 +383,10 @@ fn print_version_banner(color_mode: ColorMode, json_output: bool) {
         "{} {} ({profile}, sha {git_sha})",
         style_with("edition", Style::new().cyan().bold(), colors),
         edition
+    );
+    println!(
+        "{} https://eno.js.org",
+        style_with("website", Style::new().cyan().bold(), colors),
     );
     let dim = Style::new().bright_black().dimmed();
     println!(
@@ -613,6 +650,12 @@ async fn resolve_and_run_target(
     #[cfg(feature = "js")]
     {
         let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+        if let Ok(Some(proj_cfg)) = eno_core::project_config::discover_project_config(Some(&cwd)) {
+            eno_core::project_config::apply_project_env_defaults(&proj_cfg);
+            if let Some(cmd_str) = proj_cfg.config.tasks.get(first) {
+                return npm::run_project_task(&proj_cfg.dir, first, cmd_str, rest_args);
+            }
+        }
         let bin_opt = npm::find_bin_in_ancestors(&cwd, first);
         let pkg_opt = npm::find_upward_package_json(&cwd);
 
@@ -713,7 +756,20 @@ async fn async_main(cli: Cli, color_mode: ColorMode) -> Result<()> {
             Ok(())
         }
         Some(Commands::Run { help, args }) => {
-            if help || args.is_empty() {
+            if help {
+                print_subcommand_help("run");
+                return Ok(());
+            }
+            if args.is_empty() {
+                let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+                if let Ok(Some(proj_cfg)) = eno_core::project_config::discover_project_config(Some(&cwd)) {
+                    eno_core::project_config::apply_project_env_defaults(&proj_cfg);
+                    if let Some(ref entry) = proj_cfg.config.entry {
+                        let entry_path = proj_cfg.dir.join(entry);
+                        let full_args = vec![entry_path.to_string_lossy().into_owned()];
+                        return run_file_with_shims(&entry_path, full_args, force_module, cli.check, color_mode).await;
+                    }
+                }
                 print_subcommand_help("run");
                 return Ok(());
             }
@@ -790,17 +846,50 @@ async fn async_main(cli: Cli, color_mode: ColorMode) -> Result<()> {
             stub,
             verbose,
         }) => {
-            let compiled_target = match target {
+            let proj_cfg = eno_core::project_config::discover_project_config(None)?;
+            let comp_defaults = proj_cfg.as_ref().and_then(|c| c.config.compile.as_ref());
+            let resolved_entry = match entry {
+                Some(p) => p,
+                None => {
+                    if let Some(ref cfg) = proj_cfg {
+                        if let Some(ref e) = cfg.config.entry {
+                            cfg.dir.join(e)
+                        } else {
+                            anyhow::bail!("No entry specified and no `entry` field found in {}", cfg.path.display());
+                        }
+                    } else {
+                        anyhow::bail!("No entry file specified (pass <ENTRY> or configure `entry` in eno.json)");
+                    }
+                }
+            };
+            let resolved_output = output
+                .or_else(|| comp_defaults.and_then(|c| c.output.as_ref()).map(PathBuf::from))
+                .unwrap_or_else(|| PathBuf::from("app"));
+            let resolved_target = target.or_else(|| comp_defaults.and_then(|c| c.target.clone()));
+            let resolved_minify = minify || comp_defaults.and_then(|c| c.minify).unwrap_or(false);
+            let resolved_embed = if embed.is_empty() {
+                comp_defaults
+                    .map(|c| c.embed.iter().map(PathBuf::from).collect())
+                    .unwrap_or_default()
+            } else {
+                embed
+            };
+            let resolved_features = if features.is_empty() {
+                comp_defaults.map(|c| c.features.clone()).unwrap_or_default()
+            } else {
+                features
+            };
+            let compiled_target = match resolved_target {
                 Some(ref t) => eno_compile::CompileTarget::parse(t)?,
                 None => eno_compile::CompileTarget::current_host(),
             };
             let report = eno_compile::compile_binary(&eno_compile::CompileOptions {
-                entry,
-                output,
+                entry: resolved_entry,
+                output: resolved_output,
                 target: compiled_target,
-                embed,
-                minify,
-                features,
+                embed: resolved_embed,
+                minify: resolved_minify,
+                features: resolved_features,
                 stub,
                 verbose,
             })?;
@@ -826,6 +915,9 @@ async fn async_main(cli: Cli, color_mode: ColorMode) -> Result<()> {
                 );
             }
             Ok(())
+        }
+        Some(Commands::Config { action }) => {
+            handle_config_command(action)
         }
         Some(Commands::Repl) => {
             let runtime = EnoRuntime::new(RuntimeConfig {
@@ -879,6 +971,86 @@ fn print_subcommand_help(name: &str) {
     } else {
         let _ = cmd.print_help();
         println!();
+    }
+}
+
+#[cfg(feature = "js")]
+fn handle_config_command(action: Option<ConfigAction>) -> Result<()> {
+    use eno_core::project_config::{
+        CONFIG_FILENAMES, discover_project_config, render_starter_config,
+    };
+
+    match action.unwrap_or(ConfigAction::Show { json: false }) {
+        ConfigAction::Init { toml, jsonc, force } => {
+            let cwd = std::env::current_dir()?;
+            let (filename, fmt) = if toml {
+                ("eno.toml", "toml")
+            } else if jsonc {
+                ("eno.jsonc", "jsonc")
+            } else {
+                ("eno.json", "json")
+            };
+            let target = cwd.join(filename);
+            if !force {
+                for existing in CONFIG_FILENAMES {
+                    let p = cwd.join(existing);
+                    if p.exists() {
+                        println!(
+                            "Project config already exists at {} (pass --force to overwrite)",
+                            p.display()
+                        );
+                        return Ok(());
+                    }
+                }
+            }
+            let proj_name = cwd
+                .file_name()
+                .and_then(|s| s.to_str())
+                .filter(|s| !s.is_empty())
+                .unwrap_or("my-eno-app");
+            let content = render_starter_config(fmt, proj_name);
+            std::fs::write(&target, content)?;
+            println!("Wrote {}", target.display());
+            Ok(())
+        }
+        ConfigAction::Path => {
+            let Some(loaded) = discover_project_config(None)? else {
+                anyhow::bail!(
+                    "No eno.json, eno.jsonc, or eno.toml found in current or parent directories"
+                );
+            };
+            println!("{}", loaded.path.display());
+            Ok(())
+        }
+        ConfigAction::Show { json } => {
+            let loaded = discover_project_config(None)?;
+            if json {
+                let payload = match loaded {
+                    Some(cfg) => serde_json::json!({
+                        "path": cfg.path,
+                        "dir": cfg.dir,
+                        "config": cfg.raw,
+                    }),
+                    None => serde_json::json!({
+                        "path": serde_json::Value::Null,
+                        "dir": serde_json::Value::Null,
+                        "config": serde_json::json!({}),
+                    }),
+                };
+                println!("{}", serde_json::to_string_pretty(&payload)?);
+                return Ok(());
+            }
+            let Some(cfg) = loaded else {
+                println!(
+                    "No eno.json, eno.jsonc, or eno.toml found. Run `eno config init` to create one."
+                );
+                return Ok(());
+            };
+            println!("Config: {}", cfg.path.display());
+            println!("Root:   {}", cfg.dir.display());
+            println!("{}", serde_json::to_string_pretty(&cfg.raw)?);
+            Ok(())
+        }
     }
 }
 
@@ -1000,6 +1172,18 @@ mod tests {
                 assert!(args.is_empty());
             }
             _ => panic!("expected Exec help"),
+        }
+
+        let cfg_cli = Cli::try_parse_from(["eno", "config", "init", "--toml", "--force"]).unwrap();
+        match cfg_cli.command {
+            Some(Commands::Config {
+                action: Some(ConfigAction::Init { toml, jsonc, force }),
+            }) => {
+                assert!(toml);
+                assert!(!jsonc);
+                assert!(force);
+            }
+            _ => panic!("expected Config Init subcommand"),
         }
     }
 }

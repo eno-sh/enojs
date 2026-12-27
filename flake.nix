@@ -90,7 +90,7 @@
             '';
             meta = {
               description = "Eno.js ${edition} runtime";
-              homepage = "https://github.com/eno-sh/enojs";
+              homepage = "https://eno.js.org";
               mainProgram = "eno";
               platforms = builtins.attrNames editions.${edition};
             };

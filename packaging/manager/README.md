@@ -89,3 +89,5 @@ The portable Windows x64 package is experimental and provides `eno-wasm`. In Pow
 From `packaging/manager` run `npm pack --dry-run` and `cargo package`. Confirm npm scope ownership, crate availability and release licensing before publishing. The launcher files use the repository's MIT license. The runtime workspace also declares BSD-2-Clause, so reconcile the runtime metadata before distribution.
 
 For a new release verify every archive and platform against the release assets. Update both package versions, the launcher's version and hashes, the Homebrew formulas, Nix sources and WinGet manifests together. Never replace an existing published archive in place. Test each target with a fresh cache before announcing installation commands.
+
+Website: https://eno.js.org

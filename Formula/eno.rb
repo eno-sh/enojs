@@ -1,6 +1,6 @@
 class Eno < Formula
   desc "JavaScript, TypeScript and WebAssembly runtime"
-  homepage "https://github.com/eno-sh/enojs"
+  homepage "https://eno.js.org"
   version "0.1.0"
   license "MIT"
 

@@ -200,7 +200,7 @@ fn shim_load_imported_module(
 
     let spec = Utf16View::of_fly_string(&module_request.module_specifier).to_utf8();
     let attr_type = module_request
-        .attributes
+        .attributes()
         .iter()
         .find(|attr| Utf16View::of_string(&attr.key).to_utf8() == "type")
         .map(|attr| Utf16View::of_string(&attr.value).to_utf8())

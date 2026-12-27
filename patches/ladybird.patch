@@ -1,5 +1,5 @@
 diff --git a/AK/CMakeLists.txt b/AK/CMakeLists.txt
-index 02ef7b185..a861e90ed 100644
+index 9ccb33826..252de6676 100644
 --- a/AK/CMakeLists.txt
 +++ b/AK/CMakeLists.txt
 @@ -144,8 +144,13 @@ if (BUILD_SHARED_LIBS AND NOT CMAKE_SKIP_INSTALL_RULES AND NOT "${VCPKG_INSTALLE
@@ -92,16 +92,146 @@ index df54b5a1d..7ef8c113d 100644
                  break;
          }
      } __except (EXCEPTION_EXECUTE_HANDLER) {
+diff --git a/Libraries/LibGC/CAPI.cpp b/Libraries/LibGC/CAPI.cpp
+index 60e93172d..37c4fc425 100644
+--- a/Libraries/LibGC/CAPI.cpp
++++ b/Libraries/LibGC/CAPI.cpp
+@@ -238,6 +238,11 @@ uintptr_t gc_heap_region_base(void)
+     return BlockAllocator::heap_region_start();
+ }
+ 
++uint8_t* gc_card_table_ptr(void)
++{
++    return gc_card_table;
++}
++
+ uintptr_t gc_primitive_storage_cage_base(void)
+ {
+     MUST(PrimitiveStorage::the().ensure_cage());
+diff --git a/Libraries/LibGC/CAPI.h b/Libraries/LibGC/CAPI.h
+index 1cf33fc4c..88d338b74 100644
+--- a/Libraries/LibGC/CAPI.h
++++ b/Libraries/LibGC/CAPI.h
+@@ -116,6 +116,7 @@ GC_API void gc_get_layout(GCLayout*, size_t layout_size);
+ GC_API uintptr_t gc_heap_region_base(void);
+ // Stores into cells set the byte at the offset of the store in the heap region shifted right by card_shift.
+ extern GC_API uint8_t* const gc_card_table;
++GC_API uint8_t* gc_card_table_ptr(void);
+ GC_API uintptr_t gc_primitive_storage_cage_base(void);
+ // The size of the cage less one. The size is a power of two, and depends on the address space the cage is reserved in.
+ GC_API uintptr_t gc_primitive_storage_cage_offset_mask(void);
 diff --git a/Libraries/LibGC/RustAPI/src/capi.rs b/Libraries/LibGC/RustAPI/src/capi.rs
-index d5cae4e59..0ee057f31 100644
+index 177716f6d..d6ad0191a 100644
 --- a/Libraries/LibGC/RustAPI/src/capi.rs
 +++ b/Libraries/LibGC/RustAPI/src/capi.rs
-@@ -252,6 +252,8 @@ unsafe extern "C" {
- #[cfg_attr(all(windows, ladybird_shared_libs), link(name = "lagom-gc", kind = "dylib"))]
+@@ -121,6 +121,7 @@ pub type GCGatherRootsCallback = unsafe extern "C" fn(context: *mut c_void, root
+ unsafe extern "C" {
+     pub safe fn gc_get_layout(layout: &mut GCLayout, layout_size: usize);
+     pub safe fn gc_heap_region_base() -> usize;
++    pub fn gc_card_table_ptr() -> *mut u8;
+     pub safe fn gc_primitive_storage_cage_base() -> usize;
+     pub safe fn gc_primitive_storage_cage_offset_mask() -> usize;
+ 
+@@ -248,11 +249,57 @@ unsafe extern "C" {
+     pub fn gc_primitive_storage_data(handle: GCPrimitiveStorageHandle) -> *mut u8;
+ }
+ 
+-// On Windows, a variable that a DLL exports is only reachable through the DLL's import table, which the reference has
+-// to go through.
+-#[cfg_attr(all(windows, ladybird_shared_libs), link(name = "lagom-gc", kind = "dylib"))]
++// On Windows, a variable that a DLL exports is only reachable through the DLL's import table; avoid MSVC IAT
++// pointer mismatches across Rust staticlibs by fetching via exported C functions and caching locally.
++#[cfg(not(windows))]
  unsafe extern "C" {
      /// The base NaN-boxed cell values are relative to; zero until gc_heap_region_base() first runs.
-+    #[cfg_attr(windows, link_name = "__imp_js_heap_region_base")]
      pub static js_heap_region_base: usize;
-+    #[cfg_attr(windows, link_name = "__imp_gc_card_table")]
      pub static gc_card_table: *mut u8;
  }
++
++#[inline(always)]
++pub unsafe fn heap_region_base_fast() -> usize {
++    #[cfg(not(windows))]
++    unsafe {
++        js_heap_region_base
++    }
++    #[cfg(windows)]
++    {
++        use core::sync::atomic::{AtomicUsize, Ordering};
++        static CACHED_BASE: AtomicUsize = AtomicUsize::new(0);
++        let cached = CACHED_BASE.load(Ordering::Relaxed);
++        if cached != 0 {
++            cached
++        } else {
++            let base = gc_heap_region_base();
++            if base != 0 {
++                CACHED_BASE.store(base, Ordering::Relaxed);
++            }
++            base
++        }
++    }
++}
++
++#[inline(always)]
++pub unsafe fn card_table_ptr() -> *mut u8 {
++    #[cfg(not(windows))]
++    unsafe {
++        gc_card_table
++    }
++    #[cfg(windows)]
++    {
++        use core::sync::atomic::{AtomicPtr, Ordering};
++        static CACHED_TABLE: AtomicPtr<u8> = AtomicPtr::new(core::ptr::null_mut());
++        let cached = CACHED_TABLE.load(Ordering::Relaxed);
++        if !cached.is_null() {
++            cached
++        } else {
++            let ptr = unsafe { gc_card_table_ptr() };
++            if !ptr.is_null() {
++                CACHED_TABLE.store(ptr, Ordering::Relaxed);
++            }
++            ptr
++        }
++    }
++}
+diff --git a/Libraries/LibGC/RustAPI/src/member.rs b/Libraries/LibGC/RustAPI/src/member.rs
+index 79c8b2e0e..2684dc98b 100644
+--- a/Libraries/LibGC/RustAPI/src/member.rs
++++ b/Libraries/LibGC/RustAPI/src/member.rs
+@@ -67,9 +67,9 @@ pub unsafe fn remember<T: ?Sized>(slot: *const T) {
+     // SAFETY: The base and table are fixed before any cell exists. A card never spans blocks, so the thread
+     //         owning the cell is the only one that accesses this byte.
+     unsafe {
+-        let offset = slot.addr().wrapping_sub(crate::capi::js_heap_region_base);
++        let offset = slot.addr().wrapping_sub(crate::capi::heap_region_base_fast());
+         if (offset as u64) < COMPRESSED_POINTER_RANGE {
+-            crate::capi::gc_card_table
++            crate::capi::card_table_ptr()
+                 .add(offset >> crate::layout::CARD_SHIFT)
+                 .write(1);
+         }
+diff --git a/Libraries/LibJS/Rust/src/interpreter/vm.rs b/Libraries/LibJS/Rust/src/interpreter/vm.rs
+index ef3daddb5..612dbef8f 100644
+--- a/Libraries/LibJS/Rust/src/interpreter/vm.rs
++++ b/Libraries/LibJS/Rust/src/interpreter/vm.rs
+@@ -885,7 +885,7 @@ impl Vm {
+                 primitive_storage_cage_base: Cell::new(primitive_storage_cage_base),
+                 heap_region_base: Cell::new(heap_region_base),
+                 // SAFETY: LibGC sets up the card table before any heap and never moves it.
+-                card_table: Cell::new(unsafe { libgc_api::capi::gc_card_table }),
++                card_table: Cell::new(unsafe { libgc_api::capi::card_table_ptr() }),
+                 native_function_table_data: Cell::new(native_function_table.as_ptr()),
+                 debugger: Cell::new(core::ptr::null_mut()),
+                 execution_context_stack_entries: Cell::new(Vec::<ExecutionContextStackEntry>::as_mut_ptr(
+diff --git a/Libraries/LibJS/Rust/src/runtime/value_storage.rs b/Libraries/LibJS/Rust/src/runtime/value_storage.rs
+index e59224de4..15ca4bffa 100644
+--- a/Libraries/LibJS/Rust/src/runtime/value_storage.rs
++++ b/Libraries/LibJS/Rust/src/runtime/value_storage.rs
+@@ -293,7 +293,7 @@ pub unsafe fn remember_range(slots: *const Value, count: usize) {
+     let last = (offset + count * size_of::<Value>() - 1) >> CARD_SHIFT;
+     // SAFETY: Only this thread touches the cards of the cell, and all the slots are within it.
+     unsafe {
+-        let cards = libgc_api::capi::gc_card_table.add(first);
++        let cards = libgc_api::capi::card_table_ptr().add(first);
+         // OPTIMIZATION: Most ranges are the values of a small object or array on one card, which need no call to memset.
+         cards.write(1);
+         if last != first {

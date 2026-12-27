@@ -21,6 +21,7 @@ version = "0.1.0"
 edition = "2024"
 license = "BSD-2-Clause"
 authors = ["Eno Contributors"]
+homepage = "https://eno.js.org"
 repository = "https://github.com/eno-sh/enojs"
 
 # Compile-time feature flags across `eno-cli`, `eno-core`, and `eno-ext`:
