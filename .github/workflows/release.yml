@@ -48,6 +48,11 @@ on:
         required: false
         default: false
         type: boolean
+      package_version:
+        description: "Optional registry-only correction version (e.g. 0.1.1-alpha.1); package-only runs use the existing runtime release"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -884,7 +889,9 @@ jobs:
     env:
       NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+      RELEASE_VERSION: ${{ inputs.package_version || needs.prepare.outputs.version }}
+      PACKAGE_VERSION_INPUT: ${{ inputs.package_version }}
+      PACKAGES_ONLY_INPUT: ${{ inputs.packages_only }}
     steps:
       - name: Checkout release source
         uses: actions/checkout@v4
@@ -906,6 +913,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ -n "$PACKAGE_VERSION_INPUT" && "$PACKAGES_ONLY_INPUT" != "true" ]]; then
+            echo "::error::package_version is only allowed with packages_only"
+            exit 1
+          fi
           test -n "$NODE_AUTH_TOKEN" || { echo "::error::Repository secret NPM_TOKEN is required"; exit 1; }
           test -n "$CARGO_REGISTRY_TOKEN" || { echo "::error::Repository secret CARGO_REGISTRY_TOKEN is required"; exit 1; }
           python3 - <<'PY'
@@ -918,15 +929,23 @@ jobs:
           crates = sorted(pathlib.Path("packaging/cargo-launchers").glob("*/Cargo.toml"))
           if len(npm) != 6 or len(crates) != 6:
               raise SystemExit(f"Expected 6 npm packages and 6 Cargo crates; found {len(npm)} and {len(crates)}")
+          runtime_version = pathlib.Path("Cargo.toml").read_text().split('version = "', 1)[1].split('"', 1)[0]
+          release_tag = f"v{runtime_version}"
           for path in npm:
               data = json.loads(path.read_text())
               if data["version"] != version:
                   raise SystemExit(f"{path}: version {data['version']} does not match release {version}")
+              launcher = path.parent / "eno.sh"
+              if f"version={runtime_version}\n" not in launcher.read_text():
+                  raise SystemExit(f"{launcher}: runtime version does not match {release_tag}")
           for path in crates:
               with path.open("rb") as file:
                   data = tomllib.load(file)
               if data["package"]["version"] != version:
                   raise SystemExit(f"{path}: version {data['package']['version']} does not match release {version}")
+              launcher = path.parent / "eno.sh"
+              if f"version={runtime_version}\n" not in launcher.read_text():
+                  raise SystemExit(f"{launcher}: runtime version does not match {release_tag}")
           print(f"Validated all 12 package manifests at version {version}")
           PY
 

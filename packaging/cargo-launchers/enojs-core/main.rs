@@ -20,15 +20,15 @@ fn main() {
 }
 
 #[cfg(windows)]
-const RUNTIME_VERSION: &str = "0.1.0";
+const RUNTIME_VERSION: &str = "0.1.1-alpha";
 #[cfg(windows)]
-const RELEASE_URL: &str = "https://github.com/eno-sh/enojs/releases/tag/v0.1.0";
+const RELEASE_URL: &str = "https://github.com/eno-sh/enojs/releases/tag/v0.1.1-alpha";
 #[cfg(windows)]
-const WINDOWS_ARCHIVE: &str = "eno-0.1.0-wasm-experimental-windows-x86_64.exe";
+const WINDOWS_ARCHIVE: &str = "eno-0.1.1-alpha-wasm-windows-x86_64.exe";
 #[cfg(windows)]
-const WINDOWS_SHA256: &str = "cef53c298c4c3d03494e34f48faac7d82628091d724004e8a251a2726788ee96";
+const WINDOWS_SHA256: &str = "0c6676be9e706fd4abd8214901172719aba0c7490116c96e447e25c487bd797d";
 #[cfg(windows)]
-const WINDOWS_URL: &str = "https://github.com/eno-sh/enojs/releases/download/v0.1.0/eno-0.1.0-wasm-experimental-windows-x86_64.exe";
+const WINDOWS_URL: &str = "https://github.com/eno-sh/enojs/releases/download/v0.1.1-alpha/eno-0.1.1-alpha-wasm-windows-x86_64.exe";
 
 #[cfg(windows)]
 fn main() {

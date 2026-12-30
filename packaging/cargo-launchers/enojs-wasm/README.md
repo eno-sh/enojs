@@ -7,7 +7,7 @@
 - Release: https://github.com/eno-sh/enojs/releases/tag/v0.1.1-alpha
 - Benchmarks: https://eno.js.org/benchmarks/
 
-Install with `cargo install enojs-wasm --version 0.1.1-alpha`. The first run downloads the pinned release asset and verifies its SHA-256 digest.
+Install with `cargo install enojs-wasm --version 0.1.1-alpha.1`. The first run downloads the pinned release asset and verifies its SHA-256 digest.
 
 Supported targets: Linux x86_64/aarch64, macOS x86_64/aarch64, Windows x86_64/aarch64 (availability varies by edition).
 

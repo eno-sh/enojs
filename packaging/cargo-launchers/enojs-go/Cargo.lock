@@ -4,4 +4,4 @@ version = 4
 
 [[package]]
 name = "enojs-go"
-version = "0.1.1-alpha"
+version = "0.1.1-alpha.1"

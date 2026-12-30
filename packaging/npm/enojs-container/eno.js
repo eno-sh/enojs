@@ -8,10 +8,10 @@ const https = require('https');
 const os = require('os');
 const path = require('path');
 
-const RUNTIME_VERSION = '0.1.0';
+const RUNTIME_VERSION = '0.1.1-alpha';
 const RELEASE_URL = `https://github.com/eno-sh/enojs/releases/tag/v${RUNTIME_VERSION}`;
-const WINDOWS_ARCHIVE = `eno-${RUNTIME_VERSION}-wasm-experimental-windows-x86_64.exe`;
-const WINDOWS_SHA256 = 'cef53c298c4c3d03494e34f48faac7d82628091d724004e8a251a2726788ee96';
+const WINDOWS_ARCHIVE = `eno-${RUNTIME_VERSION}-wasm-windows-x86_64.exe`;
+const WINDOWS_SHA256 = '0c6676be9e706fd4abd8214901172719aba0c7490116c96e447e25c487bd797d';
 const WINDOWS_URL = `https://github.com/eno-sh/enojs/releases/download/v${RUNTIME_VERSION}/${WINDOWS_ARCHIVE}`;
 
 function fail(message) {
