@@ -29,11 +29,15 @@ curl -fsSL https://raw.githubusercontent.com/eno-sh/enojs/v0.1.1-alpha/scripts/i
 irm https://raw.githubusercontent.com/eno-sh/enojs/v0.1.1-alpha/scripts/install.ps1 | iex
 ```
 
-**npm / Cargo launchers:**
+**npm / Cargo launchers** (package version `0.1.1-alpha.1` downloads the `v0.1.1-alpha` runtime):
 ```bash
-npm install --global @eno-sh/enojs@0.1.1-alpha
-cargo install enojs-go --version 0.1.1-alpha
+npm install --global @eno-sh/enojs@0.1.1-alpha.1
+cargo install enojs-go --version 0.1.1-alpha.1
 ```
+
+For a full edition, use `--edition epic` with the Linux/macOS installer above,
+or install `@eno-sh/enojs-epic@0.1.1-alpha.1` / `enojs-epic@0.1.1-alpha.1`.
+Homebrew users can install `eno-sh/tap/eno-epic`.
 
 ## Benchmarks
 
