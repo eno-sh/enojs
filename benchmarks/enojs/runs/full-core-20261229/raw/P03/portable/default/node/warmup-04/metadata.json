@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/p03/entry.mjs"
+  ],
+  "elapsed_seconds": 0.06006987299770117,
+  "failed_operations": 0,
+  "metrics": {
+    "sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 62.3515625
+    }
+  },
+  "primary_value": 60.06987299770117,
+  "reason": "",
+  "status": "PASS",
+  "valid_operations": 500
+}

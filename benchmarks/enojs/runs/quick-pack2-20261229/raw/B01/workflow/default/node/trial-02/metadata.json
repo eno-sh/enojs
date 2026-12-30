@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/node_modules/.bin/esbuild",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/b01/entry.ts",
+    "--bundle",
+    "--format=esm",
+    "--outfile=/var/tmp/enojs-benchmark-pack-20261229/runs/quick-pack2-20261229/raw/B01/workflow/default/node/trial-02/bundle.mjs"
+  ],
+  "elapsed_seconds": 0.02588967399788089,
+  "failed_operations": 0,
+  "metrics": {
+    "bundle_bytes": {
+      "unit": "bytes",
+      "value": 20546
+    },
+    "sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 42.43359375
+    }
+  },
+  "primary_value": 0.02588967399788089,
+  "raw_path": "raw/B01/workflow/default/node/trial-02",
+  "reason": "",
+  "status": "PASS",
+  "trial": 2,
+  "valid_operations": 200
+}

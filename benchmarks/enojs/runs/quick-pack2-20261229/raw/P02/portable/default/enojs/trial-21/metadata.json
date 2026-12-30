@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+  ],
+  "elapsed_seconds": 0.024132128004566766,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 24.132128004566766,
+  "raw_path": "raw/P02/portable/default/enojs/trial-21",
+  "reason": "",
+  "status": "PASS",
+  "trial": 21,
+  "valid_operations": 1
+}

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+    "run",
+    "--no-prompt",
+    "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/var/tmp/enojs-benchmark-pack-20261229/work_tmp,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/C07_nat_deno_vj7wjbch",
+    "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/var/tmp/enojs-benchmark-pack-20261229/work_tmp,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/C07_nat_deno_vj7wjbch",
+    "--allow-net=127.0.0.1",
+    "--no-check",
+    "--allow-env",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/C07_nat_deno_vj7wjbch/cpu_nat.mjs"
+  ],
+  "elapsed_seconds": 0.032531587000000015,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 1967.3187170364597,
+  "raw_path": "raw/C07/native/oneshot/deno/trial-05",
+  "reason": "",
+  "status": "PASS",
+  "trial": 5,
+  "valid_operations": 67108864
+}

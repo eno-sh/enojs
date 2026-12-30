@@ -1,0 +1,58 @@
+[
+  {
+    "package": "hono",
+    "passed": true,
+    "rc": 0,
+    "out": "200 ok",
+    "err": ""
+  },
+  {
+    "package": "zod",
+    "passed": true,
+    "rc": 0,
+    "out": "5",
+    "err": ""
+  },
+  {
+    "package": "pg",
+    "passed": false,
+    "rc": 1,
+    "out": "",
+    "err": "error: TypeError: undefined is not a function (evaluated from 'this.buffer.writeInt32BE')\n    at join (/var/tmp/enojs-benchmark-pack-20261229/deps/node_modules/"
+  },
+  {
+    "package": "ws",
+    "passed": true,
+    "rc": 0,
+    "out": "function",
+    "err": ""
+  },
+  {
+    "package": "react",
+    "passed": true,
+    "rc": 0,
+    "out": "<div>hi</div>",
+    "err": ""
+  },
+  {
+    "package": "typescript",
+    "passed": false,
+    "rc": 1,
+    "out": "",
+    "err": "error: TypeError: Cannot access property \"ESNext\" on undefined object \"ts.ModuleKind\"\n    at /var/tmp/enojs-benchmark-pack-20261229/deps/_tmp_x04_enojs_298487/t"
+  },
+  {
+    "package": "lodash-es",
+    "passed": true,
+    "rc": 0,
+    "out": "1,2",
+    "err": ""
+  },
+  {
+    "package": "esbuild",
+    "passed": true,
+    "rc": 0,
+    "out": "function",
+    "err": ""
+  }
+]

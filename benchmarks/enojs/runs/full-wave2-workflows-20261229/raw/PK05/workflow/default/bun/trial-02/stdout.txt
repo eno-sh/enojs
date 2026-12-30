@@ -1,0 +1,3 @@
+bun install v1.5.0 (9749a871a)
+
+1 package installed [10.00ms]

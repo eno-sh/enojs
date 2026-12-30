@@ -1,0 +1,548 @@
+{
+  "node_commit": "ff3476cae8c6f2b1bd40dc6e196156275b8e94a5",
+  "excluded_internal_tests": 133,
+  "eligible": 125,
+  "passed": 0,
+  "failed": 125,
+  "pass_percentage": 0.0,
+  "by_api": {
+    "fs": {
+      "pass": 0,
+      "fail": 15
+    },
+    "path": {
+      "pass": 0,
+      "fail": 15
+    },
+    "buffer": {
+      "pass": 0,
+      "fail": 15
+    },
+    "events": {
+      "pass": 0,
+      "fail": 5
+    },
+    "http": {
+      "pass": 0,
+      "fail": 15
+    },
+    "stream": {
+      "pass": 0,
+      "fail": 15
+    },
+    "crypto": {
+      "pass": 0,
+      "fail": 15
+    },
+    "net": {
+      "pass": 0,
+      "fail": 15
+    },
+    "worker_threads": {
+      "pass": 0,
+      "fail": 15
+    }
+  },
+  "non_pass_sample": [
+    {
+      "api": "fs",
+      "test": "test-fs-write-buffer-large.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-realpath-pipe.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-readv-promises.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-promises-watch-iterator.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-read.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-readlink-type-check.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-readfile-flags.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-fchmod.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-exists.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-cp-sync-directory-mode.mjs",
+      "err": "error: Uncaught SyntaxError: The requested module '../common/fs.js' does not provide an export named 'nextdir'\nimport { nextdir } from '../common/fs.js';\n      "
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-cp-async-special-files-in-tree.mjs",
+      "err": "error: Uncaught SyntaxError: The requested module '../common/fs.js' does not provide an export named 'nextdir'\nimport { nextdir } from '../common/fs.js';\n      "
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-rmSync-special-char.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-open-mode-mask.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-stream-options.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst { mustNotMutateObjectDeep } = require('../common');\n                                  "
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-cp-sync-resolve-relative-symlinks-default.mjs",
+      "err": "error: Uncaught SyntaxError: The requested module '../common/fs.js' does not provide an export named 'nextdir'\nimport { nextdir } from '../common/fs.js';\n      "
+    },
+    {
+      "api": "path",
+      "test": "test-path-extname.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "path",
+      "test": "test-path-glob.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "path",
+      "test": "test-path-normalize.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "path",
+      "test": "test-path-parse-format.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "path",
+      "test": "test-path-isabsolute.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "path",
+      "test": "test-path-zero-length-strings.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "path",
+      "test": "test-path-posix-relative-on-windows.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "path",
+      "test": "test-path-relative.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "path",
+      "test": "test-path-posix-exists.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "path",
+      "test": "test-path-dirname.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "path",
+      "test": "test-path-join.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "path",
+      "test": "test-path-win32-exists.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "path",
+      "test": "test-path-basename.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "path",
+      "test": "test-path-resolve.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "path",
+      "test": "test-path-win32-normalize-device-names.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-constructor-outside-node-modules.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-over-max-length.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-nopendingdep-map.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-swap.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-writeint.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-hash.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-concat.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-from.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-hash-tampering.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-tostring-4gb.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-tojson.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-badhex.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-writefloat.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-set-inspect-max-bytes.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-pending-deprecation.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "events",
+      "test": "test-events-listener-count-with-listener.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "events",
+      "test": "test-events-uncaught-exception-stack.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "events",
+      "test": "test-events-getmaxlisteners.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "events",
+      "test": "test-events-list.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "events",
+      "test": "test-events-add-abort-listener.mjs",
+      "err": "error: Uncaught AssertionError: Unexpected global(s) found: Deno, createImageBitmap, caches, process, Buffer, reportError, onunhandledrejection, alert, confirm,"
+    },
+    {
+      "api": "http",
+      "test": "test-http-client-keep-alive-release-before-finish.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "http",
+      "test": "test-http-agent-uninitialized.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "http",
+      "test": "test-http-server-request-timeout-keepalive.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "http",
+      "test": "test-http-agent-free-socket-reuse-data-guard.js",
+      "err": "error: Uncaught SyntaxError: Illegal return statement\n  return;\n  ^\n    at <anonymous> (file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstream/node/test"
+    },
+    {
+      "api": "http",
+      "test": "test-http-early-hints.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "http",
+      "test": "test-http-incoming-message-options.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "http",
+      "test": "test-http-client-finished.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "http",
+      "test": "test-http-server-drop-connections-in-cluster.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "http",
+      "test": "test-http-client-close-event.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "http",
+      "test": "test-http-server-multiheaders2.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "http",
+      "test": "test-http-server-non-utf8-header.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "http",
+      "test": "test-http-contentLength0.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "http",
+      "test": "test-http-client-read-in-error.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "http",
+      "test": "test-http-multi-line-headers.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "http",
+      "test": "test-http-invalid-path-chars.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream3-cork-uncork.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-writable-finish-destroyed.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-transform-hwm0.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream2-readable-wrap-empty.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-passthrough-drain.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-concurrent-next.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream2-readable-non-empty-end.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-throw-queued.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-writer-reentrancy.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-pipe-same-destination-twice.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-construct.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-transform-params.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-destroy-event-order.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-writable-interop.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream2-readable-wrap-destroy.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-dh-leak.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-randomfillsync-trace-sync-io.js",
+      "err": "error: Uncaught SyntaxError: Illegal return statement\n  return;\n  ^\n    at <anonymous> (file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstream/node/test"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-keygen-async-rsa.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-des3-wrap.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-ec-jwk-coordinates.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-dh-curves.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-keygen-promisify.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-subtle-cross-realm.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-keygen-rfc8017-9-1.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-subtle-zero-length.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-mac-unsupported.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-hash-hmac-constructor.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-dh-modp2.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-update-input-encoding.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-digest-cache-fips.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "net",
+      "test": "test-net-local-address-port.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "net",
+      "test": "test-net-allow-half-open-async-iter.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "net",
+      "test": "test-net-server-capture-rejection.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nconst common = require('../common');\n               ^\n    at file:///var/tmp/enojs-benchmark"
+    },
+    {
+      "api": "net",
+      "test": "test-net-socket-transfer-worker.js",
+      "err": "error: Uncaught SyntaxError: Illegal return statement\n  return;\n  ^\n    at <anonymous> (file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstream/node/test"
+    },
+    {
+      "api": "net",
+      "test": "test-net-socket-not-duplicates-destroy-soon-listeners.js",
+      "err": "error: Uncaught (in promise) ReferenceError: require is not defined\nrequire('../common');\n^\n    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/upstrea"
+    }
+  ]
+}

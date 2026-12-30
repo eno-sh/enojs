@@ -1,0 +1,18 @@
+{
+  "trial": 2,
+  "status": "FAILED_RUNTIME",
+  "primary_value": null,
+  "raw_path": "raw/PK04/workflow/default/bun/trial-02",
+  "valid_operations": 0,
+  "failed_operations": 1,
+  "elapsed_seconds": 0.003178166996804066,
+  "metrics": {},
+  "reason": "error: --offline: \"hono\" is not in the cache\n\nerror: --offline: \"lodash-es\" is not in the cache\n\nerror: --offline: \"zod\" is not in the cache",
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "install",
+    "--frozen-lockfile",
+    "--ignore-scripts",
+    "--offline"
+  ]
+}

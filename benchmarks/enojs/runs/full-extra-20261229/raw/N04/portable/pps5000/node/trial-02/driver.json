@@ -1,0 +1,1 @@
+{"case":"N04","client_cpu_percent_of_4_cores":1.5621421256049617,"client_cpu_seconds":0.6561509999999999,"elapsed_seconds":10.500821104,"failed_operations":0,"loss_percent":0,"operations":50000,"p50_ms":0.022574,"p95_ms":0.078768,"p99_ms":0.518688,"pps":5000,"primary_value":0.518688,"reordered":0,"valid":true,"valid_operations":50000}

@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+    "fmt",
+    "--check",
+    "&",
+    "lint"
+  ],
+  "elapsed_seconds": 0.0501796480093617,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 0.0501796480093617,
+  "raw_path": "raw/Q05/workflow/default/deno/trial-03",
+  "reason": "",
+  "status": "PASS",
+  "trial": 3,
+  "valid_operations": 500
+}

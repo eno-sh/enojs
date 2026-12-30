@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/t02/sample.tsx"
+  ],
+  "elapsed_seconds": 0.021663795007043518,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/T02/native/tsx/node/trial-02",
+  "reason": "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/t02/sample.tsx:3\nconst h = (tag: any, props: any, ...children: any[]) => ({ tag, props: props || {}, children });\n              ^\n\nSyntaxError: Unexpected token ':'\n    at wrapSafe (node:internal/modules/cjs/loader:1900:18)\n   ",
+  "status": "UNSUPPORTED",
+  "trial": 2,
+  "valid_operations": 0
+}

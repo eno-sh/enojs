@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/node_modules/.bin/esbuild",
+    "entry0.ts",
+    "entry1.ts",
+    "entry2.ts",
+    "entry3.ts",
+    "entry4.ts",
+    "entry5.ts",
+    "entry6.ts",
+    "entry7.ts",
+    "entry8.ts",
+    "entry9.ts",
+    "--bundle",
+    "--splitting",
+    "--format=esm",
+    "--platform=node",
+    "--outdir=/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b03_node_7lzf6xiq/dist"
+  ],
+  "elapsed_seconds": 0.02729057500255294,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 0.02729057500255294,
+  "raw_path": "raw/B03/workflow/default/node/trial-05",
+  "reason": "",
+  "status": "PASS",
+  "trial": 5,
+  "valid_operations": 10
+}

@@ -1,0 +1,1 @@
+Error generating coverage report: No covered files included in the report

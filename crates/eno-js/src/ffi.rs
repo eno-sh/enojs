@@ -116,6 +116,11 @@ pub type EnoPopulateImportMetaCallback = extern "C" fn(
 
 pub type EnoFinalizeCallback = extern "C" fn(host_ctx: *mut c_void, finalizer_id: u64);
 
+pub type EnoUtf8VisitFn = extern "C" fn(ctx: *mut c_void, ptr: *const u8, len: usize);
+
+pub type EnoOwnPropVisitFn =
+    extern "C" fn(ctx: *mut c_void, key_ptr: *const u8, key_len: usize, val: EnoJsValue) -> bool;
+
 #[repr(C)]
 pub struct EnoHostCallbacks {
     pub host_ctx: *mut c_void,
@@ -149,12 +154,19 @@ unsafe extern "C" {
     pub fn eno_js_as_double(v: EnoJsValue) -> f64;
     pub fn eno_js_to_number(vm: *mut EnoVm, v: EnoJsValue, out: *mut f64) -> EnoResult;
     pub fn eno_js_to_utf8(vm: *mut EnoVm, v: EnoJsValue, out: *mut EnoString) -> EnoResult;
+    pub fn eno_js_to_utf8_cb(
+        vm: *mut EnoVm,
+        v: EnoJsValue,
+        ctx: *mut c_void,
+        visit_fn: EnoUtf8VisitFn,
+    ) -> EnoResult;
     pub fn eno_js_string_to_utf8(v: EnoJsValue, out: *mut EnoString) -> bool;
     pub fn eno_js_value_describe(v: EnoJsValue, out: *mut EnoString) -> bool;
     pub fn eno_js_string_free(ptr: *mut u8, len: usize);
 
     pub fn eno_js_uint8_array_from_bytes(vm: *mut EnoVm, data: *const u8, len: usize) -> EnoResult;
-    pub fn eno_js_array_buffer_from_bytes(vm: *mut EnoVm, data: *const u8, len: usize) -> EnoResult;
+    pub fn eno_js_array_buffer_from_bytes(vm: *mut EnoVm, data: *const u8, len: usize)
+        -> EnoResult;
     pub fn eno_js_extract_bytes(v: EnoJsValue, out: *mut EnoBytes) -> bool;
     pub fn eno_js_write_bytes(v: EnoJsValue, offset: usize, src: *const u8, len: usize) -> bool;
     pub fn eno_js_bytes_free(ptr: *mut u8, len: usize);
@@ -163,7 +175,12 @@ unsafe extern "C" {
     pub fn eno_js_object_create_with_proto(vm: *mut EnoVm, proto: EnoJsValue) -> EnoResult;
     pub fn eno_js_array_create(vm: *mut EnoVm, items: *const EnoJsValue, len: usize) -> EnoResult;
     pub fn eno_js_array_length(vm: *mut EnoVm, arr: EnoJsValue, ok: *mut bool) -> usize;
-    pub fn eno_js_object_get(vm: *mut EnoVm, obj: EnoJsValue, key: *const u8, len: usize) -> EnoResult;
+    pub fn eno_js_object_get(
+        vm: *mut EnoVm,
+        obj: EnoJsValue,
+        key: *const u8,
+        len: usize,
+    ) -> EnoResult;
     pub fn eno_js_object_get_index(vm: *mut EnoVm, obj: EnoJsValue, idx: u32) -> EnoResult;
     pub fn eno_js_object_set(
         vm: *mut EnoVm,
@@ -172,7 +189,19 @@ unsafe extern "C" {
         len: usize,
         val: EnoJsValue,
     ) -> EnoResult;
-    pub fn eno_js_object_set_index(vm: *mut EnoVm, obj: EnoJsValue, idx: u32, val: EnoJsValue) -> EnoResult;
+    pub fn eno_js_object_set_direct(
+        vm: *mut EnoVm,
+        obj: EnoJsValue,
+        key: *const u8,
+        len: usize,
+        val: EnoJsValue,
+    ) -> EnoResult;
+    pub fn eno_js_object_set_index(
+        vm: *mut EnoVm,
+        obj: EnoJsValue,
+        idx: u32,
+        val: EnoJsValue,
+    ) -> EnoResult;
     pub fn eno_js_object_define_readonly(
         vm: *mut EnoVm,
         obj: EnoJsValue,
@@ -189,10 +218,25 @@ unsafe extern "C" {
         out: *mut bool,
     ) -> EnoResult;
     pub fn eno_js_object_keys(vm: *mut EnoVm, obj: EnoJsValue) -> EnoResult;
+    pub fn eno_js_object_for_each_own_prop(
+        vm: *mut EnoVm,
+        obj: EnoJsValue,
+        ctx: *mut c_void,
+        visit_fn: EnoOwnPropVisitFn,
+    ) -> EnoResult;
     pub fn eno_js_object_own_keys(vm: *mut EnoVm, obj: EnoJsValue) -> EnoResult;
-    pub fn eno_js_object_set_prototype(vm: *mut EnoVm, obj: EnoJsValue, proto: EnoJsValue) -> EnoResult;
+    pub fn eno_js_object_set_prototype(
+        vm: *mut EnoVm,
+        obj: EnoJsValue,
+        proto: EnoJsValue,
+    ) -> EnoResult;
     pub fn eno_js_object_get_prototype(vm: *mut EnoVm, obj: EnoJsValue) -> EnoResult;
-    pub fn eno_js_instance_of(vm: *mut EnoVm, val: EnoJsValue, ctor: EnoJsValue, out: *mut bool) -> EnoResult;
+    pub fn eno_js_instance_of(
+        vm: *mut EnoVm,
+        val: EnoJsValue,
+        ctor: EnoJsValue,
+        out: *mut bool,
+    ) -> EnoResult;
 
     pub fn eno_js_function_create(
         vm: *mut EnoVm,
@@ -238,8 +282,16 @@ unsafe extern "C" {
         out_cap: *mut *mut EnoPromiseCapHandle,
         out_promise: *mut EnoJsValue,
     ) -> EnoResult;
-    pub fn eno_js_promise_resolve(vm: *mut EnoVm, cap: *mut EnoPromiseCapHandle, val: EnoJsValue) -> EnoResult;
-    pub fn eno_js_promise_reject(vm: *mut EnoVm, cap: *mut EnoPromiseCapHandle, err: EnoJsValue) -> EnoResult;
+    pub fn eno_js_promise_resolve(
+        vm: *mut EnoVm,
+        cap: *mut EnoPromiseCapHandle,
+        val: EnoJsValue,
+    ) -> EnoResult;
+    pub fn eno_js_promise_reject(
+        vm: *mut EnoVm,
+        cap: *mut EnoPromiseCapHandle,
+        err: EnoJsValue,
+    ) -> EnoResult;
     pub fn eno_js_promise_cap_destroy(cap: *mut EnoPromiseCapHandle);
     pub fn eno_js_promise_state(promise: EnoJsValue, out_result: *mut EnoJsValue) -> i32;
     pub fn eno_js_promise_mark_handled(promise: EnoJsValue);
@@ -316,7 +368,10 @@ unsafe extern "C" {
     pub fn eno_js_has_pending_microtasks(vm: *mut EnoVm) -> bool;
     pub fn eno_js_get_async_context_id(vm: *mut EnoVm) -> u64;
     pub fn eno_js_set_async_context_id(vm: *mut EnoVm, id: u64);
-    pub fn eno_js_take_unhandled_rejections(vm: *mut EnoVm, out_promises: *mut *mut *mut EnoRootHandle) -> usize;
+    pub fn eno_js_take_unhandled_rejections(
+        vm: *mut EnoVm,
+        out_promises: *mut *mut *mut EnoRootHandle,
+    ) -> usize;
     pub fn eno_js_root_array_free(ptr: *mut *mut EnoRootHandle, count: usize);
 
     pub fn eno_js_root_create(val: EnoJsValue) -> *mut EnoRootHandle;
@@ -333,7 +388,8 @@ unsafe extern "C" {
         slot_id: u64,
         out_fin: *mut *mut EnoFinalizerHandle,
     ) -> EnoResult;
-    pub fn eno_js_external_get_slot(vm: *mut EnoVm, val: EnoJsValue, out_slot_id: *mut u64) -> bool;
+    pub fn eno_js_external_get_slot(vm: *mut EnoVm, val: EnoJsValue, out_slot_id: *mut u64)
+        -> bool;
     pub fn eno_js_object_set_private_slot(
         vm: *mut EnoVm,
         obj: EnoJsValue,
@@ -346,7 +402,8 @@ unsafe extern "C" {
         slot_kind: u8,
         out_val: *mut u64,
     ) -> bool;
-    pub fn eno_js_object_clear_private_slot(vm: *mut EnoVm, obj: EnoJsValue, slot_kind: u8) -> bool;
+    pub fn eno_js_object_clear_private_slot(vm: *mut EnoVm, obj: EnoJsValue, slot_kind: u8)
+        -> bool;
     pub fn eno_js_object_attach_finalizer(
         vm: *mut EnoVm,
         obj: EnoJsValue,

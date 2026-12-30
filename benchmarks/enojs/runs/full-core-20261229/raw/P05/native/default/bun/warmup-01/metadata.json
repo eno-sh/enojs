@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/p05_bun_ukyvaaux/app_bun"
+  ],
+  "elapsed_seconds": 0.004390545000205748,
+  "failed_operations": 0,
+  "metrics": {
+    "binary_bytes": {
+      "unit": "bytes",
+      "value": 161147408
+    },
+    "compile_seconds": {
+      "unit": "seconds",
+      "value": 0.12137245599296875
+    }
+  },
+  "primary_value": 4.390545000205748,
+  "reason": "",
+  "status": "PASS",
+  "valid_operations": 1
+}

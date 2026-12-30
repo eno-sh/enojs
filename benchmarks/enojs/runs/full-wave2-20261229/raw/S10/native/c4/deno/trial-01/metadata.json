@@ -1,0 +1,43 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+    "run",
+    "--no-prompt",
+    "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/var/tmp/enojs-benchmark-pack-20261229/work_tmp,/tmp",
+    "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/var/tmp/enojs-benchmark-pack-20261229/work_tmp,/tmp",
+    "--allow-net=127.0.0.1",
+    "--no-check",
+    "--allow-env",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_wave2.mjs"
+  ],
+  "elapsed_seconds": 10.000351161,
+  "failed_operations": 0,
+  "metrics": {
+    "client_cpu_percent_of_4_cores": {
+      "unit": "percent",
+      "value": 30.344706912237598
+    },
+    "p50_ms": {
+      "unit": "ms",
+      "value": 0.742083
+    },
+    "p95_ms": {
+      "unit": "ms",
+      "value": 1.76636
+    },
+    "p99_ms": {
+      "unit": "ms",
+      "value": 3.297366
+    },
+    "server_sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 237.10546875
+    }
+  },
+  "primary_value": 45827.09073129918,
+  "raw_path": "raw/S10/native/c4/deno/trial-01",
+  "reason": "",
+  "status": "PASS",
+  "trial": 1,
+  "valid_operations": 458287
+}

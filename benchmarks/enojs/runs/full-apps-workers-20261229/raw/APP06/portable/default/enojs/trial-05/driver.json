@@ -1,0 +1,1 @@
+{"case":"APP06","client_cpu_percent_of_4_cores":5.425019018832352,"client_cpu_seconds":2.1703,"concurrency":16,"elapsed_seconds":10.001347426,"error_percent":0,"errors":[],"failed_operations":0,"go_version":"go1.27.5","max_ms":16.476184,"operations":56919,"p50_ms":2.571467,"p95_ms":4.40032,"p99_ms":7.803756,"primary_value":5691.133161920816,"valid":true,"valid_operations":56919}

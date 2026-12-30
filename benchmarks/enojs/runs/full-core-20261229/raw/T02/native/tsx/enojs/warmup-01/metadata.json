@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/t02/sample.tsx"
+  ],
+  "elapsed_seconds": 0.02454742099507712,
+  "failed_operations": 0,
+  "metrics": {
+    "sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 33.25390625
+    }
+  },
+  "primary_value": 24.54742099507712,
+  "reason": "",
+  "status": "PASS",
+  "valid_operations": 1
+}

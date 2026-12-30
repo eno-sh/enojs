@@ -1,0 +1,143 @@
+{
+  "wpt_commit": "268d47fe0e5c674060fc32e088cf956d754715b0",
+  "nonapplicable_filtered": 57,
+  "eligible": 114,
+  "passed": 97,
+  "failed": 17,
+  "pass_percentage": 85.08771929824562,
+  "by_area": {
+    "url": {
+      "pass": 19,
+      "fail": 0,
+      "skip": 0
+    },
+    "encoding": {
+      "pass": 22,
+      "fail": 3,
+      "skip": 0
+    },
+    "streams": {
+      "pass": 24,
+      "fail": 1,
+      "skip": 0
+    },
+    "WebCryptoAPI": {
+      "pass": 25,
+      "fail": 0,
+      "skip": 0
+    },
+    "fetch/api/basic": {
+      "pass": 2,
+      "fail": 7,
+      "skip": 14
+    },
+    "html/webappapis/timers": {
+      "pass": 5,
+      "fail": 6,
+      "skip": 0
+    }
+  },
+  "non_pass_sample": [
+    {
+      "area": "encoding",
+      "test": "encoding/iso-2022-jp-decoder.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":38,\"passed\":35,\"failed\":3}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/replacement-encodings.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":12,\"passed\":0,\"failed\":12}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/textdecoder-eof.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":2,\"passed\":0,\"failed\":2}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-streams/owning-type-video-frame.tentative.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":5,\"passed\":0,\"failed\":5}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/response-url.sub.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":4,\"passed\":0,\"failed\":4}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/request-headers-case.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":2,\"passed\":0,\"failed\":2}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/stream-safe-creation.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":63,\"passed\":61,\"failed\":2}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/split-byte-order-mark.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":5,\"passed\":0,\"failed\":5}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/request-headers-nonascii.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/header-value-null-byte.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/header-value-combining.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":6,\"passed\":0,\"failed\":6}\n"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/type-long-setinterval.any.js",
+      "rc": 1,
+      "err": "(node:360098) TimeoutOverflowWarning: 4294967296 does not fit into a 32-bit signed integer.\nTimeout duration was set to 1.\n(Use `node --trace-warnings ...` to s"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/negative-setinterval.any.js",
+      "rc": 1,
+      "err": "(node:360105) TimeoutNegativeWarning: -100 is a negative number.\nTimeout duration was set to 1.\n(Use `node --trace-warnings ...` to show where the warning was c"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/evil-spec-example.any.js",
+      "rc": 1,
+      "err": "node:timers:124\n  validateFunction(callback, 'callback');\n  ^\n\nTypeError [ERR_INVALID_ARG_TYPE]: The \"callback\" argument must be of type function. Received an i"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/type-long-settimeout.any.js",
+      "rc": 1,
+      "err": "(node:360140) TimeoutOverflowWarning: 4294967296 does not fit into a 32-bit signed integer.\nTimeout duration was set to 1.\n(Use `node --trace-warnings ...` to s"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/clearinterval-from-callback.any.js",
+      "outcome": "TIMEOUT"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/zero-settimeout.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    }
+  ]
+}

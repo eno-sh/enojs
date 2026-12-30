@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/net_echo_servers.mjs"
+  ],
+  "elapsed_seconds": 10.500620914,
+  "failed_operations": 109,
+  "metrics": {
+    "loss_percent": {
+      "unit": "percent",
+      "value": 0.218
+    },
+    "server_sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 59.78125
+    }
+  },
+  "primary_value": null,
+  "raw_path": "raw/N04/native/pps5000/node/trial-02",
+  "reason": "loss=0.218 err=",
+  "status": "FAILED_CORRECTNESS",
+  "trial": 2,
+  "valid_operations": 49891
+}

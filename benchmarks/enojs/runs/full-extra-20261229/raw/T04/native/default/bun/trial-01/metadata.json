@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/t04_bun_ttosa9nq/bun_transpile.mjs"
+  ],
+  "elapsed_seconds": 0.05471450099139474,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 54.71450099139474,
+  "raw_path": "raw/T04/native/default/bun/trial-01",
+  "reason": "",
+  "status": "PASS",
+  "trial": 1,
+  "valid_operations": 500
+}

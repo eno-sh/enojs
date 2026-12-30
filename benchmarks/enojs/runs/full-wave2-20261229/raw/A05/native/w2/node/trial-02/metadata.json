@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "--help"
+  ],
+  "elapsed_seconds": 0.0,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/A05/native/w2/node/trial-02",
+  "reason": "node does not expose browser Web Worker global `new Worker(url, {type:'module'})` natively (uses `node:worker_threads` on portable track).",
+  "status": "UNSUPPORTED",
+  "trial": 2,
+  "valid_operations": 0
+}

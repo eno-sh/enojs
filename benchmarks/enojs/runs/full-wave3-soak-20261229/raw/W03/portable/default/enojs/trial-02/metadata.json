@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_ws.mjs"
+  ],
+  "elapsed_seconds": 59.991046879,
+  "failed_operations": 6000,
+  "metrics": {
+    "server_sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 39.015625
+    }
+  },
+  "primary_value": null,
+  "raw_path": "raw/W03/portable/default/enojs/trial-02",
+  "reason": "bad status line: \"HTTP/1.1 426 OK\\r\\n\" err=<nil>; bad status line: \"HTTP/1.1 426 OK\\r\\n\" err=<nil>; bad status line: \"HTTP/1.1 426 OK\\r\\n\" err=<nil>; bad status line: \"HTTP/1.1 426 OK\\r\\n\" err=<nil>; ",
+  "status": "FAILED_RUNTIME",
+  "trial": 2,
+  "valid_operations": 0
+}

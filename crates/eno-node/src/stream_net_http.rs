@@ -1,12 +1,14 @@
 use crate::buffer::{decode_string_to_bytes, encode_bytes};
-use crate::events::{attach_emitter_methods, emit_native_event};
+use crate::events::{
+    attach_emitter_methods, attach_fast_emitter_methods, emit_fast_native_event, emit_native_event,
+    has_any_fast_listener, FastEmitterMode,
+};
 use eno_ext::http_wire::{
-    WireHttpResponse, default_reason, read_http_request, read_http_request_buffered,
-    send_http_request, wants_keep_alive, write_http_response,
-    write_http_response_with_keepalive,
+    default_reason, read_http_request_buffered, send_http_request, wants_keep_alive,
+    write_http_response_with_keepalive_buffered, WireHttpResponse,
 };
 use eno_ext::{host::runtime_host, spawn_promise};
-use eno_js::{ErrorKind, JsRoot, JsValue, JsVm};
+use eno_js::{BufferKind, ErrorKind, JsRoot, JsValue, JsVm, PropDescSpec};
 use std::cell::RefCell;
 use std::rc::Rc;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -17,13 +19,39 @@ pub(crate) fn make_buffer(vm: &JsVm, bytes: &[u8]) -> Result<JsValue, JsValue> {
     crate::buffer::make_buffer_fast(vm, bytes)
 }
 
-pub(crate) fn to_chunk_bytes(vm: &JsVm, val: JsValue, enc: Option<&str>) -> Result<Vec<u8>, JsValue> {
-    if let Some(b) = vm.extract_bytes(val) {
-        return Ok(b);
+pub(crate) fn to_chunk_bytes(
+    vm: &JsVm,
+    val: JsValue,
+    enc: Option<&str>,
+) -> Result<Vec<u8>, JsValue> {
+    if val.is_string() {
+        let encoding = enc.unwrap_or("utf8");
+        if encoding.eq_ignore_ascii_case("utf8")
+            || encoding.eq_ignore_ascii_case("utf-8")
+            || encoding.is_empty()
+        {
+            return vm.with_utf8(val, |s| s.as_bytes().to_vec());
+        }
+        return vm.with_utf8(val, |s| {
+            decode_string_to_bytes(s, encoding)
+                .map_err(|e| vm.create_error(ErrorKind::TypeError, &e, None))
+        })?;
     }
-    let s = vm.to_utf8(val)?;
-    decode_string_to_bytes(&s, enc.unwrap_or("utf8"))
-        .map_err(|e| vm.create_error(ErrorKind::TypeError, &e, None))
+    let info = vm.buffer_info(val);
+    if info.kind != BufferKind::None
+        && (!info.array_buffer.is_object_like() || !vm.is_detached_arraybuffer(info.array_buffer))
+    {
+        if info.byte_len == 0 {
+            return Ok(Vec::new());
+        }
+        if !info.data.is_null() {
+            return Ok(unsafe { std::slice::from_raw_parts(info.data, info.byte_len) }.to_vec());
+        }
+    }
+    vm.with_utf8(val, |s| {
+        decode_string_to_bytes(s, enc.unwrap_or("utf8"))
+            .map_err(|e| vm.create_error(ErrorKind::TypeError, &e, None))
+    })?
 }
 
 // ============================================================================
@@ -107,6 +135,10 @@ pub(crate) fn ensure_stream_ctors(
         Ok(this)
     })?;
     let stream_proto = vm.create_object();
+    let emitter_ctor = crate::events::register_events(vm)?;
+    let emitter_proto = vm.get(emitter_ctor, "prototype")?;
+    let _ = vm.set_prototype(stream_ctor, emitter_ctor)?;
+    let _ = vm.set_prototype(stream_proto, emitter_proto)?;
     attach_emitter_methods(vm, stream_proto)?;
     vm.set(stream_ctor, "prototype", stream_proto)?;
     vm.set(stream_proto, "constructor", stream_ctor)?;
@@ -139,6 +171,8 @@ pub(crate) fn ensure_stream_ctors(
     let readable_proto = vm.create_object();
     let _ = vm.set_prototype(readable_proto, stream_proto);
     vm.set(readable_proto, "constructor", readable_ctor)?;
+    install_readable_prototype_methods(vm, readable_proto)?;
+    install_readable_on_hook(vm, readable_proto)?;
     install_readable_async_iterator(vm, readable_proto)?;
     vm.set(readable_ctor, "prototype", readable_proto)?;
 
@@ -253,7 +287,10 @@ pub(crate) fn ensure_stream_ctors(
                 .last()
                 .filter(|v| v.is_function())
                 .copied()
-                .unwrap_or_else(|| vm.create_function("noop", 0, |vm, _, _| Ok(vm.undefined())).unwrap());
+                .unwrap_or_else(|| {
+                    vm.create_function("noop", 0, |vm, _, _| Ok(vm.undefined()))
+                        .unwrap()
+                });
             if let Some(cw) = &custom_write {
                 vm.call(cw.value(), this, &[chunk, enc, cb])?;
             } else {
@@ -262,12 +299,19 @@ pub(crate) fn ensure_stream_ctors(
             Ok(vm.bool(true))
         })?;
         vm.set_method(this, "end", 0, move |vm, this, e_args| {
-            if let Some(&chunk) = e_args.first().filter(|v| !v.is_nullish() && !v.is_function()) {
+            if let Some(&chunk) = e_args
+                .first()
+                .filter(|v| !v.is_nullish() && !v.is_function())
+            {
                 let w = vm.get(this, "write")?;
                 let _ = vm.call(w, this, &[chunk])?;
             }
             let this_r = this.root();
-            let done_cb = e_args.last().filter(|v| v.is_function()).copied().map(|v| v.root());
+            let done_cb = e_args
+                .last()
+                .filter(|v| v.is_function())
+                .copied()
+                .map(|v| v.root());
             let finish = vm.create_function("finishCb", 0, move |vm, _, _| {
                 let _ = emit_native_event(vm, this_r.value(), "finish", &[]);
                 let _ = emit_native_event(vm, this_r.value(), "close", &[]);
@@ -307,7 +351,11 @@ pub(crate) fn ensure_stream_ctors(
                 .filter(|v| v.is_string())
                 .copied()
                 .unwrap_or_else(|| vm.string("utf8"));
-            let cb = w_args.last().filter(|v| v.is_function()).copied().map(|v| v.root());
+            let cb = w_args
+                .last()
+                .filter(|v| v.is_function())
+                .copied()
+                .map(|v| v.root());
 
             if let Some(tf) = &transform_fn {
                 let this_r = this.root();
@@ -335,7 +383,10 @@ pub(crate) fn ensure_stream_ctors(
         })?;
 
         vm.set_method(this, "end", 0, |vm, this, e_args| {
-            if let Some(&chunk) = e_args.first().filter(|v| !v.is_nullish() && !v.is_function()) {
+            if let Some(&chunk) = e_args
+                .first()
+                .filter(|v| !v.is_nullish() && !v.is_function())
+            {
                 let w = vm.get(this, "write")?;
                 let _ = vm.call(w, this, &[chunk])?;
             }
@@ -375,42 +426,38 @@ pub(crate) fn set_writable_prototype(vm: &JsVm, obj: JsValue) -> Result<(), JsVa
 
 /// Populates Readable stream properties, queue state, and methods onto an existing JS object `s`.
 fn init_readable_stream_on(vm: &JsVm, s: JsValue) -> Result<(), JsValue> {
-    attach_emitter_methods(vm, s)?;
-    let queue: Rc<RefCell<(Vec<JsRoot>, bool, bool)>> = Rc::new(RefCell::new((Vec::new(), false, false)));
+    // Readable instances already inherit EventEmitter methods through
+    // Readable.prototype -> Stream.prototype. Reinstalling them as own
+    // properties here creates a fresh set of native JS functions for every
+    // stream (including every incoming HTTP request).
+    vm.set(s, "__enoReadableQueue", vm.create_array(&[]))?;
+    vm.set(s, "__enoReadableEnded", vm.bool(false))?;
+    vm.set(s, "__enoReadableEndEmitted", vm.bool(false))?;
     vm.set(s, "readable", vm.bool(true))?;
     vm.set(s, "readableEnded", vm.bool(false))?;
     vm.set(s, "destroyed", vm.bool(false))?;
 
-    let q_push = queue.clone();
-    vm.set_method(s, "push", 1, move |vm, this, args| {
+    Ok(())
+}
+
+fn install_readable_prototype_methods(vm: &JsVm, proto: JsValue) -> Result<(), JsValue> {
+    vm.set_shared_method(proto, "push", 1, |vm, this, args| {
         let val = args.first().copied().unwrap_or_else(JsValue::null);
-        let has_data = vm
-            .get(this, "listenerCount")
-            .and_then(|lc| vm.call(lc, this, &[vm.string("data")]))
-            .ok()
-            .and_then(|n| n.as_f64())
-            .unwrap_or(0.0)
-            > 0.0;
 
         if val.is_null() {
-            let should_emit_end = {
-                let mut st = q_push.borrow_mut();
-                st.1 = true;
-                let has_end = vm
-                    .get(this, "listenerCount")
-                    .and_then(|lc| vm.call(lc, this, &[vm.string("end")]))
-                    .ok()
-                    .and_then(|n| n.as_f64())
-                    .unwrap_or(0.0)
-                    > 0.0;
-                if st.0.is_empty() && !st.2 && (has_data || has_end) {
-                    st.2 = true;
-                    true
-                } else {
-                    false
-                }
-            };
-            if should_emit_end {
+            vm.set(this, "__enoReadableEnded", vm.bool(true))?;
+            let queue_empty = vm
+                .get(this, "__enoReadableQueue")
+                .ok()
+                .filter(|queue| queue.is_array())
+                .map_or(true, |queue| vm.array_len(queue).unwrap_or(0) == 0);
+            let end_emitted = vm
+                .get(this, "__enoReadableEndEmitted")
+                .ok()
+                .is_some_and(|value| value.to_bool());
+            let has_event_listener = crate::events::has_any_listener(vm, this, &["data", "end"]);
+            if queue_empty && !end_emitted && has_event_listener {
+                vm.set(this, "__enoReadableEndEmitted", vm.bool(true))?;
                 let _ = vm.set(this, "readableEnded", vm.bool(true));
                 let _ = vm.set(this, "complete", vm.bool(true));
                 emit_native_event(vm, this, "end", &[])?;
@@ -418,52 +465,86 @@ fn init_readable_stream_on(vm: &JsVm, s: JsValue) -> Result<(), JsValue> {
             return Ok(vm.bool(false));
         }
 
-        if has_data {
-            emit_native_event(vm, this, "data", &[val])?;
-        } else {
-            q_push.borrow_mut().0.push(val.root());
+        if !emit_native_event(vm, this, "data", &[val])? {
+            let queue = match vm
+                .get(this, "__enoReadableQueue")
+                .ok()
+                .filter(|queue| queue.is_array())
+            {
+                Some(queue) => queue,
+                None => {
+                    let queue = vm.create_array(&[]);
+                    vm.set(this, "__enoReadableQueue", queue)?;
+                    queue
+                }
+            };
+            let len = vm.array_len(queue).unwrap_or(0);
+            vm.set_index(queue, len as u32, val)?;
         }
         Ok(vm.bool(true))
     })?;
-
-    let q_read = queue.clone();
-    vm.set_method(s, "read", 0, move |vm, this, _| {
-        let (chunk_opt, emit_eof) = {
-            let mut st = q_read.borrow_mut();
-            let c = if st.0.is_empty() {
-                None
-            } else {
-                Some(st.0.remove(0).value())
-            };
-            let eof_now = if st.0.is_empty() && st.1 && !st.2 {
-                st.2 = true;
-                true
-            } else {
-                false
-            };
-            (c, eof_now)
+    vm.set_shared_method(proto, "read", 0, |vm, this, _| {
+        let queue = vm
+            .get(this, "__enoReadableQueue")
+            .ok()
+            .filter(|queue| queue.is_array());
+        let len = queue.map_or(0, |queue| vm.array_len(queue).unwrap_or(0));
+        let chunk = if len == 0 {
+            None
+        } else if let Some(queue) = queue {
+            let chunk = vm.get_index(queue, 0)?.root();
+            let remaining = (1..len)
+                .map(|index| vm.get_index(queue, index as u32))
+                .collect::<Result<Vec<_>, _>>()?;
+            vm.set(this, "__enoReadableQueue", vm.create_array(&remaining))?;
+            Some(chunk)
+        } else {
+            None
         };
+        let ended = vm
+            .get(this, "__enoReadableEnded")
+            .ok()
+            .is_some_and(|value| value.to_bool());
+        let end_emitted = vm
+            .get(this, "__enoReadableEndEmitted")
+            .ok()
+            .is_some_and(|value| value.to_bool());
+        let emit_eof = len <= 1 && ended && !end_emitted;
         if emit_eof {
+            vm.set(this, "__enoReadableEndEmitted", vm.bool(true))?;
             let _ = vm.set(this, "readableEnded", vm.bool(true));
             let _ = vm.set(this, "complete", vm.bool(true));
             let _ = emit_native_event(vm, this, "end", &[]);
         }
-        Ok(chunk_opt.unwrap_or_else(|| vm.null()))
+        Ok(chunk.map_or_else(|| vm.null(), |value| value.value()))
     })?;
-
-    let q_resume = queue.clone();
-    vm.set_method(s, "resume", 0, move |vm, this, _| {
-        let (drained, emit_eof) = {
-            let mut st = q_resume.borrow_mut();
-            let chunks: Vec<JsRoot> = st.0.drain(..).collect();
-            let eof_now = if st.1 && !st.2 {
-                st.2 = true;
-                true
-            } else {
-                false
-            };
-            (chunks, eof_now)
+    vm.set_shared_method(proto, "resume", 0, |vm, this, _| {
+        let queue = vm
+            .get(this, "__enoReadableQueue")
+            .ok()
+            .filter(|queue| queue.is_array());
+        let len = queue.map_or(0, |queue| vm.array_len(queue).unwrap_or(0));
+        let drained = if let Some(queue) = queue {
+            let drained = (0..len)
+                .map(|index| vm.get_index(queue, index as u32).map(JsValue::root))
+                .collect::<Result<Vec<_>, _>>()?;
+            vm.set(this, "__enoReadableQueue", vm.create_array(&[]))?;
+            drained
+        } else {
+            Vec::new()
         };
+        let ended = vm
+            .get(this, "__enoReadableEnded")
+            .ok()
+            .is_some_and(|value| value.to_bool());
+        let end_emitted = vm
+            .get(this, "__enoReadableEndEmitted")
+            .ok()
+            .is_some_and(|value| value.to_bool());
+        let emit_eof = ended && !end_emitted;
+        if emit_eof {
+            vm.set(this, "__enoReadableEndEmitted", vm.bool(true))?;
+        }
         for chunk in drained {
             let _ = emit_native_event(vm, this, "data", &[chunk.value()]);
         }
@@ -474,34 +555,24 @@ fn init_readable_stream_on(vm: &JsVm, s: JsValue) -> Result<(), JsValue> {
         }
         Ok(this)
     })?;
-    vm.set_method(s, "pause", 0, |_, this, _| Ok(this))?;
-    vm.set_method(s, "setEncoding", 1, |_, this, _| Ok(this))?;
-
-    // Auto-resume queued chunks when a "data" listener attaches (Node.js Readable flowing mode).
-    let hook_on = vm.eval_script(
-        "(function(s){\
-          const origOn = s.on;\
-          const wrap = function(ev, fn){\
-            const ret = origOn.call(this, ev, fn);\
-            if (ev === 'data' && !this._resumedOnData) {\
-              this._resumedOnData = true;\
-              queueMicrotask(() => { this._resumedOnData = false; this.resume?.(); });\
-            }\
-            return ret;\
-          };\
-          s.on = wrap;\
-          s.addListener = wrap;\
-        })",
-        "<readable_on_hook>",
-    )?;
-    vm.call(hook_on, vm.undefined(), &[s])?;
-
-    let q_pipe = queue;
-    vm.set_method(s, "pipe", 1, move |vm, this, args| {
+    vm.set_shared_method(proto, "pipe", 1, |vm, this, args| {
         let Some(&dest) = args.first() else {
             return vm.throw_type_error("pipe requires a Writable stream");
         };
-        let queued: Vec<JsRoot> = q_pipe.borrow_mut().0.drain(..).collect();
+        let queue = vm
+            .get(this, "__enoReadableQueue")
+            .ok()
+            .filter(|queue| queue.is_array());
+        let len = queue.map_or(0, |queue| vm.array_len(queue).unwrap_or(0));
+        let queued = if let Some(queue) = queue {
+            let queued = (0..len)
+                .map(|index| vm.get_index(queue, index as u32).map(JsValue::root))
+                .collect::<Result<Vec<_>, _>>()?;
+            vm.set(this, "__enoReadableQueue", vm.create_array(&[]))?;
+            queued
+        } else {
+            Vec::new()
+        };
         for chunk in queued {
             let w = vm.get(dest, "write")?;
             let _ = vm.call(w, dest, &[chunk.value()])?;
@@ -522,14 +593,19 @@ fn init_readable_stream_on(vm: &JsVm, s: JsValue) -> Result<(), JsValue> {
         let on_fn = vm.get(this, "on")?;
         vm.call(on_fn, this, &[vm.string("data"), on_data])?;
         vm.call(on_fn, this, &[vm.string("end"), on_end])?;
-        if q_pipe.borrow().1 {
+        let ended = vm
+            .get(this, "__enoReadableEnded")
+            .ok()
+            .is_some_and(|value| value.to_bool());
+        if ended {
             let e = vm.get(dest, "end")?;
             let _ = vm.call(e, dest, &[]);
         }
         Ok(dest)
     })?;
-
-    vm.set_method(s, "destroy", 0, |vm, this, args| {
+    vm.set_shared_method(proto, "pause", 0, |_, this, _| Ok(this))?;
+    vm.set_shared_method(proto, "setEncoding", 1, |_, this, _| Ok(this))?;
+    vm.set_shared_method(proto, "destroy", 0, |vm, this, args| {
         vm.set(this, "destroyed", vm.bool(true))?;
         if let Some(&err) = args.first().filter(|v| !v.is_nullish()) {
             let _ = emit_native_event(vm, this, "error", &[err]);
@@ -537,7 +613,29 @@ fn init_readable_stream_on(vm: &JsVm, s: JsValue) -> Result<(), JsValue> {
         let _ = emit_native_event(vm, this, "close", &[]);
         Ok(this)
     })?;
+    Ok(())
+}
 
+fn install_readable_on_hook(vm: &JsVm, proto: JsValue) -> Result<(), JsValue> {
+    // Install this once on Readable.prototype instead of compiling a script and
+    // allocating two wrapper functions for every incoming HTTP request.
+    let hook_on = vm.eval_script(
+        "(function(s){\
+          const origOn = s.on;\
+          const wrap = function(ev, fn){\
+            const ret = origOn.call(this, ev, fn);\
+            if (ev === 'data' && !this.__enoReadableDeferredPush && !this._resumedOnData) {\
+              this._resumedOnData = true;\
+              queueMicrotask(() => { this._resumedOnData = false; this.resume?.(); });\
+            }\
+            return ret;\
+          };\
+          s.on = wrap;\
+          s.addListener = wrap;\
+        })",
+        "<readable_on_hook>",
+    )?;
+    vm.call(hook_on, vm.undefined(), &[proto])?;
     Ok(())
 }
 
@@ -581,7 +679,11 @@ pub fn create_file_write_stream(vm: &JsVm, path: String) -> Result<JsValue, JsVa
             b_end.borrow_mut().extend_from_slice(&bytes);
         }
         let bytes = std::mem::take(&mut *b_end.borrow_mut());
-        let cb = args.last().filter(|v| v.is_function()).copied().map(|v| v.root());
+        let cb = args
+            .last()
+            .filter(|v| v.is_function())
+            .copied()
+            .map(|v| v.root());
         let path_c = path.clone();
         let this_r = this.root();
         let host = runtime_host(vm)
@@ -601,7 +703,8 @@ pub fn create_file_write_stream(vm: &JsVm, path: String) -> Result<JsValue, JsVa
                     }
                 }
                 Err(e) => {
-                    let err = vm_c.create_error(ErrorKind::Error, &format!("{e}: '{path_c}'"), None);
+                    let err =
+                        vm_c.create_error(ErrorKind::Error, &format!("{e}: '{path_c}'"), None);
                     let _ = emit_native_event(&vm_c, this_r.value(), "error", &[err]);
                     if let Some(callback) = cb {
                         let _ = vm_c.call(callback.value(), vm_c.undefined(), &[err]);
@@ -675,7 +778,11 @@ pub fn register_stream(vm: &JsVm, promises_only: bool) -> Result<JsValue, JsValu
         let Some(&stream) = args.first() else {
             return vm.throw_type_error("finished requires stream");
         };
-        let cb = args.last().filter(|v| v.is_function()).copied().map(|v| v.root());
+        let cb = args
+            .last()
+            .filter(|v| v.is_function())
+            .copied()
+            .map(|v| v.root());
         let cap = vm.create_promise()?;
         let cap_rc = Rc::new(RefCell::new(Some(cap)));
         wire_finished(vm, stream, cap_rc.clone())?;
@@ -905,7 +1012,11 @@ pub fn register_net(vm: &JsVm) -> Result<JsValue, JsValue> {
         let sock = vm.create_object();
         attach_emitter_methods(vm, sock)?;
         let (host_str, port) = parse_net_connect_args(vm, args)?;
-        let cb = args.last().filter(|v| v.is_function()).copied().map(|v| v.root());
+        let cb = args
+            .last()
+            .filter(|v| v.is_function())
+            .copied()
+            .map(|v| v.root());
         if let Some(c) = &cb {
             let on_fn = vm.get(sock, "once")?;
             let _ = vm.call(on_fn, sock, &[vm.string("connect"), c.value()]);
@@ -921,7 +1032,11 @@ pub fn register_net(vm: &JsVm) -> Result<JsValue, JsValue> {
     })?;
 
     vm.set_method(obj, "createServer", 0, |vm, _, args| {
-        let listener_cb = args.last().filter(|v| v.is_function()).copied().map(|v| v.root());
+        let listener_cb = args
+            .last()
+            .filter(|v| v.is_function())
+            .copied()
+            .map(|v| v.root());
         create_net_server(vm, listener_cb)
     })?;
     vm.set(obj, "Socket", socket_ctor)?;
@@ -1085,7 +1200,9 @@ where
                             Some(enc) => encode_bytes(&buf[..n], &enc)
                                 .map(|s| vm_c.string(&s))
                                 .unwrap_or_else(|_| vm_c.undefined()),
-                            None => make_buffer(&vm_c, &buf[..n]).unwrap_or_else(|_| vm_c.undefined()),
+                            None => {
+                                make_buffer(&vm_c, &buf[..n]).unwrap_or_else(|_| vm_c.undefined())
+                            }
                         }
                     };
                     let _ = emit_native_event(&vm_c, sock_r.value(), "data", &[payload]);
@@ -1128,7 +1245,11 @@ fn setup_client_socket(vm: &JsVm, sock: JsValue, host_str: &str, port: u16) -> R
                 let _ = emit_native_event(&vm_c, sock_r.value(), "ready", &[]);
             }
             Err(e) => {
-                let err = vm_c.create_error(ErrorKind::Error, &format!("connect {addr}: {e}"), Some("ECONNREFUSED"));
+                let err = vm_c.create_error(
+                    ErrorKind::Error,
+                    &format!("connect {addr}: {e}"),
+                    Some("ECONNREFUSED"),
+                );
                 let _ = emit_native_event(&vm_c, sock_r.value(), "error", &[err]);
                 let _ = emit_native_event(&vm_c, sock_r.value(), "close", &[vm_c.bool(true)]);
             }
@@ -1231,7 +1352,15 @@ fn start_server_listen(
     bound_addr: &Rc<RefCell<Option<std::net::SocketAddr>>>,
     shutdown_cell: &Rc<RefCell<Option<oneshot::Sender<()>>>>,
     handle_cell: &Rc<RefCell<Option<u64>>>,
-) -> Result<Option<(TcpListener, oneshot::Receiver<()>, Rc<dyn eno_ext::RuntimeHost>, u64)>, JsValue> {
+) -> Result<
+    Option<(
+        TcpListener,
+        oneshot::Receiver<()>,
+        Rc<dyn eno_ext::RuntimeHost>,
+        u64,
+    )>,
+    JsValue,
+> {
     let mut port = 0u16;
     let mut host_s = "127.0.0.1".to_string();
     if let Some(&first) = args.first() {
@@ -1369,14 +1498,23 @@ pub fn register_dns(vm: &JsVm, promises_only: bool) -> Result<JsValue, JsValue> 
         let dp = vm.create_object();
         vm.set_method(dp, "lookup", 1, |vm, _, args| {
             let hostname = vm.to_utf8(args[0])?;
-            let host = runtime_host(vm).ok_or_else(|| vm.create_error(ErrorKind::Error, "No host", None))?;
+            let host = runtime_host(vm)
+                .ok_or_else(|| vm.create_error(ErrorKind::Error, "No host", None))?;
             spawn_promise(vm, &host, async move {
                 let mut addrs = tokio::net::lookup_host((hostname.as_str(), 0))
                     .await
-                    .map_err(|e| (Some("ENOTFOUND".to_string()), format!("getaddrinfo {hostname}: {e}")))?;
-                let first = addrs
-                    .next()
-                    .ok_or_else(|| (Some("ENOTFOUND".to_string()), format!("No address for {hostname}")))?;
+                    .map_err(|e| {
+                        (
+                            Some("ENOTFOUND".to_string()),
+                            format!("getaddrinfo {hostname}: {e}"),
+                        )
+                    })?;
+                let first = addrs.next().ok_or_else(|| {
+                    (
+                        Some("ENOTFOUND".to_string()),
+                        format!("No address for {hostname}"),
+                    )
+                })?;
                 let ip = first.ip().to_string();
                 let fam = if first.is_ipv4() { 4 } else { 6 };
                 Ok(Box::new(move |vm: &JsVm| {
@@ -1389,14 +1527,19 @@ pub fn register_dns(vm: &JsVm, promises_only: bool) -> Result<JsValue, JsValue> 
         })?;
         vm.set_method(dp, "resolve", 1, |vm, _, args| {
             let hostname = vm.to_utf8(args[0])?;
-            let host = runtime_host(vm).ok_or_else(|| vm.create_error(ErrorKind::Error, "No host", None))?;
+            let host = runtime_host(vm)
+                .ok_or_else(|| vm.create_error(ErrorKind::Error, "No host", None))?;
             spawn_promise(vm, &host, async move {
                 let addrs = tokio::net::lookup_host((hostname.as_str(), 0))
                     .await
                     .map_err(|e| (Some("ENOTFOUND".to_string()), e.to_string()))?;
                 let ips: Vec<String> = addrs.map(|a| a.ip().to_string()).collect();
                 Ok(Box::new(move |vm: &JsVm| {
-                    Ok(vm.create_array(&ips.into_iter().map(|s| vm.string(&s)).collect::<Vec<_>>()))
+                    Ok(
+                        vm.create_array(
+                            &ips.into_iter().map(|s| vm.string(&s)).collect::<Vec<_>>(),
+                        ),
+                    )
                 }) as _)
             })
         })?;
@@ -1414,7 +1557,8 @@ pub fn register_dns(vm: &JsVm, promises_only: bool) -> Result<JsValue, JsValue> 
             .filter(|v| v.is_function())
             .ok_or_else(|| vm.create_error(ErrorKind::TypeError, "Callback required", None))?
             .root();
-        let host = runtime_host(vm).ok_or_else(|| vm.create_error(ErrorKind::Error, "No host", None))?;
+        let host =
+            runtime_host(vm).ok_or_else(|| vm.create_error(ErrorKind::Error, "No host", None))?;
         let h = host.alloc_handle(true);
         let vm_c = vm.clone();
         let host_c = host.clone();
@@ -1426,14 +1570,20 @@ pub fn register_dns(vm: &JsVm, promises_only: bool) -> Result<JsValue, JsValue> 
                     if let Some(first) = addrs.next() {
                         let ip = first.ip().to_string();
                         let fam = if first.is_ipv4() { 4 } else { 6 };
-                        let _ = vm_c.call(cb.value(), vm_c.undefined(), &[vm_c.null(), vm_c.string(&ip), vm_c.int32(fam)]);
+                        let _ = vm_c.call(
+                            cb.value(),
+                            vm_c.undefined(),
+                            &[vm_c.null(), vm_c.string(&ip), vm_c.int32(fam)],
+                        );
                     } else {
-                        let err = vm_c.create_error(ErrorKind::Error, "Not found", Some("ENOTFOUND"));
+                        let err =
+                            vm_c.create_error(ErrorKind::Error, "Not found", Some("ENOTFOUND"));
                         let _ = vm_c.call(cb.value(), vm_c.undefined(), &[err]);
                     }
                 }
                 Err(e) => {
-                    let err = vm_c.create_error(ErrorKind::Error, &e.to_string(), Some("ENOTFOUND"));
+                    let err =
+                        vm_c.create_error(ErrorKind::Error, &e.to_string(), Some("ENOTFOUND"));
                     let _ = vm_c.call(cb.value(), vm_c.undefined(), &[err]);
                 }
             }
@@ -1449,7 +1599,8 @@ pub fn register_dns(vm: &JsVm, promises_only: bool) -> Result<JsValue, JsValue> 
             .filter(|v| v.is_function())
             .ok_or_else(|| vm.create_error(ErrorKind::TypeError, "Callback required", None))?
             .root();
-        let host = runtime_host(vm).ok_or_else(|| vm.create_error(ErrorKind::Error, "No host", None))?;
+        let host =
+            runtime_host(vm).ok_or_else(|| vm.create_error(ErrorKind::Error, "No host", None))?;
         let h = host.alloc_handle(true);
         let vm_c = vm.clone();
         let host_c = host.clone();
@@ -1458,11 +1609,17 @@ pub fn register_dns(vm: &JsVm, promises_only: bool) -> Result<JsValue, JsValue> 
             host_c.release_handle(h);
             match res {
                 Ok(addrs) => {
-                    let vals: Vec<JsValue> = addrs.map(|a| vm_c.string(&a.ip().to_string())).collect();
-                    let _ = vm_c.call(cb.value(), vm_c.undefined(), &[vm_c.null(), vm_c.create_array(&vals)]);
+                    let vals: Vec<JsValue> =
+                        addrs.map(|a| vm_c.string(&a.ip().to_string())).collect();
+                    let _ = vm_c.call(
+                        cb.value(),
+                        vm_c.undefined(),
+                        &[vm_c.null(), vm_c.create_array(&vals)],
+                    );
                 }
                 Err(e) => {
-                    let err = vm_c.create_error(ErrorKind::Error, &e.to_string(), Some("ENOTFOUND"));
+                    let err =
+                        vm_c.create_error(ErrorKind::Error, &e.to_string(), Some("ENOTFOUND"));
                     let _ = vm_c.call(cb.value(), vm_c.undefined(), &[err]);
                 }
             }
@@ -1472,6 +1629,448 @@ pub fn register_dns(vm: &JsVm, promises_only: bool) -> Result<JsValue, JsValue> 
     })?;
 
     Ok(d)
+}
+
+/// Reuses EventEmitter methods for HTTP objects whose prototype is otherwise
+/// just Object.prototype. The methods dispatch through `this`, so a single
+/// prototype per VM can serve every server, response, and socket.
+fn set_http_emitter_prototype(vm: &JsVm, target: JsValue) -> Result<(), JsValue> {
+    const PROTO_KEY: &str = "__enoHttpEmitterPrototype";
+
+    let proto = http_emitter_prototype(vm, PROTO_KEY)?;
+    let _ = vm.set_prototype(target, proto)?;
+    Ok(())
+}
+
+fn http_emitter_prototype(vm: &JsVm, key: &str) -> Result<JsValue, JsValue> {
+    let global = vm.global();
+    match vm.get(global, key) {
+        Ok(proto) if proto.is_object_like() => Ok(proto),
+        _ => {
+            let emitter_ctor = crate::events::register_events(vm)?;
+            let emitter_proto = vm.get(emitter_ctor, "prototype")?;
+            let proto = vm.create_object_with_proto(emitter_proto);
+            attach_fast_emitter_methods(vm, proto, FastEmitterMode::Plain, None)?;
+            vm.define_readonly(global, key, proto, false)?;
+            Ok(proto)
+        }
+    }
+}
+
+struct ResponseSlotEntry {
+    generation: u32,
+    state: Option<Rc<RefCell<HttpResponseState>>>,
+}
+
+thread_local! {
+    static RESPONSE_SLOTS: RefCell<Vec<ResponseSlotEntry>> = RefCell::new(Vec::with_capacity(64));
+    static RESPONSE_FREE_SLOTS: RefCell<Vec<u32>> = RefCell::new(Vec::with_capacity(64));
+}
+
+fn alloc_response_slot(state: Rc<RefCell<HttpResponseState>>) -> u64 {
+    let idx = RESPONSE_FREE_SLOTS.with(|free| free.borrow_mut().pop());
+    RESPONSE_SLOTS.with(|slots| {
+        let mut slots = slots.borrow_mut();
+        match idx {
+            Some(i) => {
+                let entry = &mut slots[i as usize];
+                entry.generation = entry.generation.wrapping_add(1).max(1);
+                entry.state = Some(state);
+                ((entry.generation as u64) << 24) | (i as u64)
+            }
+            None => {
+                let i = slots.len() as u32;
+                slots.push(ResponseSlotEntry {
+                    generation: 1,
+                    state: Some(state),
+                });
+                (1u64 << 24) | (i as u64)
+            }
+        }
+    })
+}
+
+fn release_response_slot(token: u64) {
+    let idx = (token & 0xFF_FFFF) as usize;
+    let generation = (token >> 24) as u32;
+    RESPONSE_SLOTS.with(|slots| {
+        let mut slots = slots.borrow_mut();
+        if let Some(entry) = slots.get_mut(idx) {
+            if entry.generation == generation && entry.state.is_some() {
+                entry.state = None;
+                RESPONSE_FREE_SLOTS.with(|free| free.borrow_mut().push(idx as u32));
+            }
+        }
+    });
+}
+
+fn lookup_response_state(vm: &JsVm, res: JsValue) -> Option<Rc<RefCell<HttpResponseState>>> {
+    let token = vm.get(res, "__enoResId").ok()?.as_f64()? as u64;
+    let idx = (token & 0xFF_FFFF) as usize;
+    let generation = (token >> 24) as u32;
+    RESPONSE_SLOTS.with(|slots| {
+        let slots = slots.borrow();
+        let entry = slots.get(idx)?;
+        if entry.generation == generation {
+            entry.state.clone()
+        } else {
+            None
+        }
+    })
+}
+
+fn require_response_state(
+    vm: &JsVm,
+    res: JsValue,
+) -> Result<Rc<RefCell<HttpResponseState>>, JsValue> {
+    lookup_response_state(vm, res).ok_or_else(|| {
+        vm.create_error(
+            ErrorKind::TypeError,
+            "Invalid ServerResponse receiver",
+            None,
+        )
+    })
+}
+
+struct ResponseSlotGuard(u64);
+
+impl Drop for ResponseSlotGuard {
+    fn drop(&mut self) {
+        release_response_slot(self.0);
+    }
+}
+
+fn mark_response_has_listeners(vm: &JsVm, res: JsValue) {
+    if let Some(state) = lookup_response_state(vm, res) {
+        state.borrow_mut().has_listeners = true;
+    }
+}
+
+fn http_incoming_prototype(vm: &JsVm) -> Result<JsValue, JsValue> {
+    const PROTO_KEY: &str = "__enoHttpIncomingPrototype";
+    let global = vm.global();
+    match vm.get(global, PROTO_KEY) {
+        Ok(proto) if proto.is_object_like() => Ok(proto),
+        _ => {
+            let (_, readable_ctor, _, _) = ensure_stream_ctors(vm)?;
+            let readable_proto = vm.get(readable_ctor, "prototype")?;
+            let proto = vm.create_object_with_proto(readable_proto);
+            vm.set_str(proto, "httpVersion", "1.1")?;
+            vm.set(proto, "httpVersionMajor", vm.int32(1))?;
+            vm.set(proto, "httpVersionMinor", vm.int32(1))?;
+            vm.set(proto, "statusCode", vm.int32(200))?;
+            vm.set_str(proto, "statusMessage", "OK")?;
+            vm.set(proto, "complete", vm.bool(false))?;
+            vm.set(proto, "aborted", vm.bool(false))?;
+            vm.set(proto, "readable", vm.bool(true))?;
+            vm.set(proto, "readableEnded", vm.bool(false))?;
+            vm.set(proto, "destroyed", vm.bool(false))?;
+            vm.set(proto, "__enoReadableEnded", vm.bool(false))?;
+            vm.set(proto, "__enoReadableEndEmitted", vm.bool(false))?;
+            vm.set(proto, "__enoReadableDeferredPush", vm.bool(true))?;
+            attach_fast_emitter_methods(vm, proto, FastEmitterMode::ReadableStream, None)?;
+            let raw_headers_getter =
+                vm.create_shared_function("rawHeaders", 0, |vm, this, _| {
+                    let mut raw = Vec::new();
+                    if let Ok(hdrs) = vm.get(this, "headers") {
+                        if hdrs.is_object_like() {
+                            for key in vm.keys(hdrs)? {
+                                let val = vm.get(hdrs, &key)?;
+                                raw.push(vm.string(&key));
+                                raw.push(val);
+                            }
+                        }
+                    }
+                    let arr = vm.create_array(&raw);
+                    let _ = vm.define_prop_val(
+                        this,
+                        vm.string("rawHeaders"),
+                        PropDescSpec {
+                            value: Some(arr),
+                            getter: None,
+                            setter: None,
+                            writable: true,
+                            enumerable: true,
+                            configurable: true,
+                        },
+                    );
+                    Ok(arr)
+                })?;
+            vm.define_prop_val(
+                proto,
+                vm.string("rawHeaders"),
+                PropDescSpec {
+                    value: None,
+                    getter: Some(raw_headers_getter),
+                    setter: None,
+                    writable: false,
+                    enumerable: true,
+                    configurable: true,
+                },
+            )?;
+            vm.define_readonly(global, PROTO_KEY, proto, false)?;
+            Ok(proto)
+        }
+    }
+}
+
+fn http_response_prototype(vm: &JsVm) -> Result<JsValue, JsValue> {
+    const PROTO_KEY: &str = "__enoHttpResponsePrototype";
+    let global = vm.global();
+    match vm.get(global, PROTO_KEY) {
+        Ok(proto) if proto.is_object_like() => Ok(proto),
+        _ => {
+            let emitter_proto = http_emitter_prototype(vm, "__enoHttpEmitterPrototype")?;
+            let proto = vm.create_object_with_proto(emitter_proto);
+            attach_fast_emitter_methods(
+                vm,
+                proto,
+                FastEmitterMode::Plain,
+                Some(mark_response_has_listeners),
+            )?;
+            vm.set(proto, "statusCode", vm.int32(200))?;
+            vm.set_str(proto, "statusMessage", "OK")?;
+            vm.set(proto, "headersSent", vm.bool(false))?;
+            vm.set(proto, "writable", vm.bool(true))?;
+            vm.set(proto, "writableEnded", vm.bool(false))?;
+            vm.set(proto, "writableFinished", vm.bool(false))?;
+            vm.set(proto, "destroyed", vm.bool(false))?;
+            for name in ["setTimeout", "cork", "uncork"] {
+                vm.set_shared_method(proto, name, 0, |_, this, _| Ok(this))?;
+            }
+            vm.set_shared_method(proto, "flushHeaders", 0, |vm, this, _| {
+                if let Some(state) = lookup_response_state(vm, this) {
+                    state.borrow_mut().headers_sent = true;
+                }
+                let _ = vm.set(this, "headersSent", vm.bool(true));
+                Ok(vm.undefined())
+            })?;
+            vm.set_shared_method(proto, "setHeader", 2, |vm, this, args| {
+                let state = require_response_state(vm, this)?;
+                let k = vm
+                    .to_utf8(args.first().copied().unwrap_or_else(JsValue::undefined))?
+                    .to_ascii_lowercase();
+                let value = args.get(1).copied().unwrap_or_else(JsValue::undefined);
+                let mut guard = state.borrow_mut();
+                if value.is_array() {
+                    guard.headers.retain(|(ek, _)| !ek.eq_ignore_ascii_case(&k));
+                    let len = vm.array_len(value).unwrap_or(0);
+                    for i in 0..len {
+                        let v = vm.to_utf8(vm.get_index(value, i as u32)?)?;
+                        guard.headers.push((k.clone(), v));
+                    }
+                } else {
+                    let v = vm.to_utf8(value)?;
+                    guard.set_header(k, v);
+                }
+                Ok(this)
+            })?;
+            vm.set_shared_method(proto, "getHeader", 1, |vm, this, args| {
+                let state = require_response_state(vm, this)?;
+                let k = vm
+                    .to_utf8(args.first().copied().unwrap_or_else(JsValue::undefined))?
+                    .to_ascii_lowercase();
+                let guard = state.borrow();
+                let vals: Vec<&str> = guard
+                    .headers
+                    .iter()
+                    .filter(|(ek, _)| ek == &k)
+                    .map(|(_, v)| v.as_str())
+                    .collect();
+                match vals.len() {
+                    0 => Ok(vm.undefined()),
+                    1 => Ok(vm.string(vals[0])),
+                    _ => {
+                        let js_arr: Vec<JsValue> = vals.into_iter().map(|v| vm.string(v)).collect();
+                        Ok(vm.create_array(&js_arr))
+                    }
+                }
+            })?;
+            vm.set_shared_method(proto, "hasHeader", 1, |vm, this, args| {
+                let state = require_response_state(vm, this)?;
+                let k = vm
+                    .to_utf8(args.first().copied().unwrap_or_else(JsValue::undefined))?
+                    .to_ascii_lowercase();
+                Ok(vm.bool(state.borrow().headers.iter().any(|(ek, _)| ek == &k)))
+            })?;
+            vm.set_shared_method(proto, "appendHeader", 2, |vm, this, args| {
+                let state = require_response_state(vm, this)?;
+                let k = vm
+                    .to_utf8(args.first().copied().unwrap_or_else(JsValue::undefined))?
+                    .to_ascii_lowercase();
+                let value = args.get(1).copied().unwrap_or_else(JsValue::undefined);
+                let mut guard = state.borrow_mut();
+                if value.is_array() {
+                    let len = vm.array_len(value).unwrap_or(0);
+                    for i in 0..len {
+                        let v = vm.to_utf8(vm.get_index(value, i as u32)?)?;
+                        guard.headers.push((k.clone(), v));
+                    }
+                } else {
+                    let v = vm.to_utf8(value)?;
+                    guard.headers.push((k, v));
+                }
+                Ok(this)
+            })?;
+            vm.set_shared_method(proto, "getHeaderNames", 0, |vm, this, _| {
+                let state = require_response_state(vm, this)?;
+                let guard = state.borrow();
+                let mut seen = Vec::<String>::new();
+                for (k, _) in &guard.headers {
+                    if !seen.contains(k) {
+                        seen.push(k.clone());
+                    }
+                }
+                let arr: Vec<JsValue> = seen.into_iter().map(|k| vm.string(&k)).collect();
+                Ok(vm.create_array(&arr))
+            })?;
+            vm.set_shared_method(proto, "removeHeader", 1, |vm, this, args| {
+                let state = require_response_state(vm, this)?;
+                let k = vm
+                    .to_utf8(args.first().copied().unwrap_or_else(JsValue::undefined))?
+                    .to_ascii_lowercase();
+                state.borrow_mut().headers.retain(|(ek, _)| ek != &k);
+                Ok(vm.undefined())
+            })?;
+            vm.set_shared_method(proto, "getHeaders", 0, |vm, this, _| {
+                let state = require_response_state(vm, this)?;
+                let out = vm.create_object();
+                let guard = state.borrow();
+                let mut seen = Vec::<String>::new();
+                for (k, _) in &guard.headers {
+                    if !seen.contains(k) {
+                        seen.push(k.clone());
+                    }
+                }
+                for k in seen {
+                    let vals: Vec<&str> = guard
+                        .headers
+                        .iter()
+                        .filter(|(ek, _)| ek == &k)
+                        .map(|(_, v)| v.as_str())
+                        .collect();
+                    if vals.len() == 1 {
+                        vm.set_str(out, &k, vals[0])?;
+                    } else {
+                        let arr: Vec<JsValue> = vals.into_iter().map(|v| vm.string(v)).collect();
+                        vm.set(out, &k, vm.create_array(&arr))?;
+                    }
+                }
+                Ok(out)
+            })?;
+            vm.set_shared_method(proto, "destroy", 0, |vm, this, args| {
+                let state = require_response_state(vm, this)?;
+                let _ = vm.set(this, "destroyed", vm.bool(true));
+                let _ = vm.set(this, "writable", vm.bool(false));
+                let should_emit = {
+                    let mut guard = state.borrow_mut();
+                    guard.tx.take();
+                    guard.has_listeners
+                };
+                if should_emit {
+                    if let Some(&err) = args.first().filter(|v| !v.is_nullish()) {
+                        let _ = emit_fast_native_event(vm, this, "error", &[err]);
+                    }
+                    let _ = emit_fast_native_event(vm, this, "close", &[]);
+                } else if let Some(&err) = args.first().filter(|v| !v.is_nullish()) {
+                    let _ = emit_fast_native_event(vm, this, "error", &[err]);
+                }
+                Ok(this)
+            })?;
+            vm.set_shared_method(proto, "writeHead", 1, |vm, this, args| {
+                let state = require_response_state(vm, this)?;
+                write_server_response_head(vm, this, args, &state)
+            })?;
+            vm.set_shared_method(proto, "write", 1, |vm, this, args| {
+                let state = require_response_state(vm, this)?;
+                if let Some(&chunk) = args.first().filter(|v| !v.is_nullish()) {
+                    let bytes = to_chunk_bytes(vm, chunk, None)?;
+                    let mut guard = state.borrow_mut();
+                    if guard.body.is_empty() {
+                        guard.body = bytes;
+                    } else {
+                        guard.body.extend_from_slice(&bytes);
+                    }
+                }
+                Ok(vm.bool(true))
+            })?;
+            vm.set_shared_method(proto, "end", 0, |vm, this, args| {
+                if let Some(state) = lookup_response_state(vm, this) {
+                    return end_server_response(vm, this, args, &state);
+                }
+                if vm
+                    .get(this, "writableEnded")
+                    .ok()
+                    .is_some_and(|v| v.to_bool())
+                {
+                    if let Some(cb) = args.last().filter(|v| v.is_function()) {
+                        let _ = vm.call(*cb, vm.undefined(), &[]);
+                    }
+                    return Ok(this);
+                }
+                vm.throw_type_error("Invalid ServerResponse receiver")
+            })?;
+            vm.define_readonly(global, PROTO_KEY, proto, false)?;
+            Ok(proto)
+        }
+    }
+}
+
+fn set_http_socket_prototype(vm: &JsVm, target: JsValue) -> Result<(), JsValue> {
+    const PROTO_KEY: &str = "__enoHttpSocketPrototype";
+    let global = vm.global();
+    let proto = match vm.get(global, PROTO_KEY) {
+        Ok(proto) if proto.is_object_like() => proto,
+        _ => {
+            let proto = vm.create_object();
+            let emitter_proto = http_emitter_prototype(vm, "__enoHttpEmitterPrototype")?;
+            let _ = vm.set_prototype(proto, emitter_proto)?;
+            vm.set_shared_method(proto, "address", 0, |vm, this, _| {
+                let address = vm
+                    .get(this, "localAddress")
+                    .ok()
+                    .and_then(|value| value.as_string())
+                    .unwrap_or_else(|| "127.0.0.1".to_string());
+                let family = vm
+                    .get(this, "localFamily")
+                    .ok()
+                    .and_then(|value| value.as_string())
+                    .unwrap_or_else(|| "IPv4".to_string());
+                let port = vm.get(this, "localPort").unwrap_or_else(|_| vm.int32(0));
+                let out = vm.create_object();
+                vm.set_str(out, "address", &address)?;
+                vm.set_str(out, "family", &family)?;
+                vm.set(out, "port", port)?;
+                Ok(out)
+            })?;
+            for name in [
+                "destroySoon",
+                "end",
+                "pause",
+                "resume",
+                "setTimeout",
+                "setNoDelay",
+                "setKeepAlive",
+                "ref",
+                "unref",
+            ] {
+                vm.set_shared_method(proto, name, 0, |_, this, _| Ok(this))?;
+            }
+            vm.set_shared_method(proto, "destroy", 0, |vm, this, _| {
+                if !vm.get(this, "destroyed").ok().is_some_and(|v| v.to_bool()) {
+                    let _ = vm.set(this, "destroyed", vm.bool(true));
+                    let _ = vm.set(this, "readable", vm.bool(false));
+                    let _ = vm.set(this, "writable", vm.bool(false));
+                    let _ = emit_native_event(vm, this, "close", &[]);
+                }
+                Ok(this)
+            })?;
+            vm.define_readonly(global, PROTO_KEY, proto, false)?;
+            proto
+        }
+    };
+    let _ = vm.set_prototype(target, proto)?;
+    Ok(())
 }
 
 // ============================================================================
@@ -1486,10 +2085,17 @@ pub fn register_http(vm: &JsVm, is_https: bool) -> Result<JsValue, JsValue> {
     vm.set(
         obj,
         "METHODS",
-        vm.create_array(&methods.into_iter().map(|s| vm.string(s)).collect::<Vec<_>>()),
+        vm.create_array(
+            &methods
+                .into_iter()
+                .map(|s| vm.string(s))
+                .collect::<Vec<_>>(),
+        ),
     )?;
     let status_codes = vm.create_object();
-    for code in [200u16, 201, 204, 301, 302, 400, 401, 403, 404, 500, 502, 503] {
+    for code in [
+        200u16, 201, 204, 301, 302, 400, 401, 403, 404, 500, 502, 503,
+    ] {
         vm.set_str(status_codes, &code.to_string(), default_reason(code))?;
     }
     vm.set(obj, "STATUS_CODES", status_codes)?;
@@ -1504,7 +2110,11 @@ pub fn register_http(vm: &JsVm, is_https: bool) -> Result<JsValue, JsValue> {
         Ok(this)
     })?;
     let server_ctor = vm.create_constructor("Server", 1, |vm, _, args| {
-        let req_listener = args.last().filter(|v| v.is_function()).copied().map(|v| v.root());
+        let req_listener = args
+            .last()
+            .filter(|v| v.is_function())
+            .copied()
+            .map(|v| v.root());
         create_http_server(vm, req_listener)
     })?;
     let default_port = if is_https { 443 } else { 80 };
@@ -1512,9 +2122,16 @@ pub fn register_http(vm: &JsVm, is_https: bool) -> Result<JsValue, JsValue> {
     let agent_proto = vm.create_object();
     attach_emitter_methods(vm, agent_proto)?;
     vm.set_method(agent_proto, "destroy", 0, |vm, _, _| Ok(vm.undefined()))?;
-    vm.set_method(agent_proto, "keepSocketAlive", 1, |vm, _, _args| Ok(vm.bool(true)))?;
+    vm.set_method(agent_proto, "keepSocketAlive", 1, |vm, _, _args| {
+        Ok(vm.bool(true))
+    })?;
     vm.set_method(agent_proto, "reuseSocket", 2, |vm, _, _| Ok(vm.undefined()))?;
-    vm.set_method(agent_proto, "removeSocket", 2, |vm, _, _| Ok(vm.undefined()))?;
+    vm.set_method(
+        agent_proto,
+        "removeSocket",
+        2,
+        |vm, _, _| Ok(vm.undefined()),
+    )?;
     vm.set_method(agent_proto, "addRequest", 2, |vm, _, _| Ok(vm.undefined()))?;
     vm.set_method(agent_proto, "getName", 1, move |vm, _, args| {
         let opts = args.first().copied().unwrap_or_else(JsValue::undefined);
@@ -1582,7 +2199,11 @@ pub fn register_http(vm: &JsVm, is_https: bool) -> Result<JsValue, JsValue> {
     vm.set(obj, "globalAgent", global_agent)?;
 
     vm.set_method(obj, "createServer", 0, |vm, _, args| {
-        let req_listener = args.last().filter(|v| v.is_function()).copied().map(|v| v.root());
+        let req_listener = args
+            .last()
+            .filter(|v| v.is_function())
+            .copied()
+            .map(|v| v.root());
         create_http_server(vm, req_listener)
     })?;
 
@@ -1637,7 +2258,7 @@ pub fn register_http(vm: &JsVm, is_https: bool) -> Result<JsValue, JsValue> {
 
 fn create_http_server(vm: &JsVm, req_listener: Option<JsRoot>) -> Result<JsValue, JsValue> {
     let srv = vm.create_object();
-    attach_emitter_methods(vm, srv)?;
+    set_http_emitter_prototype(vm, srv)?;
     if let Some(cb) = req_listener {
         let on_fn = vm.get(srv, "on")?;
         vm.call(on_fn, srv, &[vm.string("request"), cb.value()])?;
@@ -1677,12 +2298,26 @@ fn create_http_server(vm: &JsVm, req_listener: Option<JsRoot>) -> Result<JsValue
                                 let srv_h = srv_r.clone();
                                 host_c.spawn_local(Box::pin(async move {
                                     let mut read_buf = Vec::with_capacity(4096);
+                                    let mut response_buf = Vec::with_capacity(4096);
+                                    let connection_socket =
+                                        match build_http_socket(&vm_h, Some(peer_addr), local_addr) {
+                                            Ok(sock) => sock.root(),
+                                            Err(_) => return,
+                                        };
+                                    let incoming_proto = match http_incoming_prototype(&vm_h) {
+                                        Ok(proto) => proto.root(),
+                                        Err(_) => return,
+                                    };
+                                    let response_proto = match http_response_prototype(&vm_h) {
+                                        Ok(proto) => proto.root(),
+                                        Err(_) => return,
+                                    };
                                     while let Ok(Some(wire_req)) =
                                         read_http_request_buffered(&mut stream, &mut read_buf).await
                                     {
                                         let keep_alive = wants_keep_alive(&wire_req);
-                                        let (resp_tx, resp_rx) = oneshot::channel::<WireHttpResponse>();
-                                        if let (Ok(req_obj), Ok(res_obj)) = (
+                                        let (resp_tx, resp_rx) = oneshot::channel::<()>();
+                                        if let (Ok(req_obj), Ok((res_obj, res_token, response_state))) = (
                                             build_incoming_message_with_addrs(
                                                 &vm_h,
                                                 &wire_req.method,
@@ -1692,36 +2327,57 @@ fn create_http_server(vm: &JsVm, req_listener: Option<JsRoot>) -> Result<JsValue
                                                 &wire_req.body,
                                                 Some(peer_addr),
                                                 local_addr,
+                                                Some(connection_socket.value()),
+                                                Some(incoming_proto.value()),
                                             ),
-                                            build_server_response(&vm_h, resp_tx),
+                                            build_server_response(
+                                                &vm_h,
+                                                resp_tx,
+                                                Some(response_proto.value()),
+                                            ),
                                         ) {
+                                            let _res_slot_guard = ResponseSlotGuard(res_token);
                                             let req_r = req_obj.root();
-                                            let _ = vm_h.set(res_obj, "req", req_r.value());
-                                            if let Ok(sock) = vm_h.get(req_r.value(), "socket") {
-                                                let _ = vm_h.set(res_obj, "socket", sock);
-                                            }
-                                            let _ = emit_native_event(&vm_h, srv_h.value(), "request", &[req_r.value(), res_obj]);
-                                            let body_vec = wire_req.body;
-                                            let vm_b = vm_h.clone();
-                                            tokio::task::spawn_local(async move {
-                                                if let Ok(push_fn) = vm_b.get(req_r.value(), "push") {
-                                                    if !body_vec.is_empty() {
-                                                        if let Ok(buf) = make_buffer(&vm_b, &body_vec) {
-                                                            let _ = vm_b.call(push_fn, req_r.value(), &[buf]);
-                                                        }
-                                                    }
-                                                    let _ = vm_b.call(push_fn, req_r.value(), &[vm_b.null()]);
-                                                }
-                                                vm_b.drain_microtasks();
-                                            });
+                                            let _ = vm_h.set_direct(res_obj, "req", req_r.value());
+                                            let _ = vm_h.set_direct(res_obj, "socket", connection_socket.value());
+                                            let _ = emit_fast_native_event(&vm_h, srv_h.value(), "request", &[req_r.value(), res_obj]);
                                             vm_h.drain_microtasks();
-                                            if let Ok(wire_resp) = resp_rx.await {
+                                            let _ = deliver_incoming_body_and_eof(
+                                                &vm_h,
+                                                req_r.value(),
+                                                &wire_req.body,
+                                            );
+                                            vm_h.drain_microtasks();
+                                            let immediate_response = {
+                                                let mut state = response_state.borrow_mut();
+                                                state.dispatching = false;
+                                                let response = state.response.take();
+                                                if response.is_some() {
+                                                    state.tx.take();
+                                                }
+                                                response
+                                            };
+                                            let wire_response = match immediate_response {
+                                                Some(response) => Some(response),
+                                                None => match resp_rx.await {
+                                                    Ok(()) => {
+                                                        response_state.borrow_mut().response.take()
+                                                    }
+                                                    Err(_) => None,
+                                                },
+                                            };
+                                            if let Some(wire_resp) = wire_response {
                                                 let resp_closes = wire_resp.headers.iter().any(|(k, v)| {
                                                     k.eq_ignore_ascii_case("connection")
                                                         && v.eq_ignore_ascii_case("close")
                                                 });
                                                 let ka = keep_alive && !resp_closes;
-                                                if write_http_response_with_keepalive(&mut stream, &wire_resp, ka)
+                                                if write_http_response_with_keepalive_buffered(
+                                                    &mut stream,
+                                                    &wire_resp,
+                                                    ka,
+                                                    &mut response_buf,
+                                                )
                                                     .await
                                                     .is_err()
                                                     || !ka
@@ -1761,7 +2417,7 @@ fn build_http_socket(
     local: Option<std::net::SocketAddr>,
 ) -> Result<JsValue, JsValue> {
     let sock = vm.create_object();
-    attach_emitter_methods(vm, sock)?;
+    set_http_socket_prototype(vm, sock)?;
     vm.set(sock, "encrypted", vm.bool(false))?;
     vm.set(sock, "destroyed", vm.bool(false))?;
     vm.set(sock, "readable", vm.bool(true))?;
@@ -1791,27 +2447,6 @@ fn build_http_socket(
     vm.set_str(sock, "localFamily", local_family)?;
     vm.set(sock, "localPort", vm.int32(local_port))?;
 
-    let addr_ip = local_ip;
-    let addr_fam = local_family.to_string();
-    vm.set_method(sock, "address", 0, move |vm, _, _| {
-        let obj = vm.create_object();
-        vm.set_str(obj, "address", &addr_ip)?;
-        vm.set_str(obj, "family", &addr_fam)?;
-        vm.set(obj, "port", vm.int32(local_port))?;
-        Ok(obj)
-    })?;
-    for name in ["destroySoon", "end", "pause", "resume", "setTimeout", "setNoDelay", "setKeepAlive", "ref", "unref"] {
-        vm.set_method(sock, name, 0, |_, this, _| Ok(this))?;
-    }
-    vm.set_method(sock, "destroy", 0, |vm, this, _| {
-        if !vm.get(this, "destroyed").ok().is_some_and(|v| v.to_bool()) {
-            let _ = vm.set(this, "destroyed", vm.bool(true));
-            let _ = vm.set(this, "readable", vm.bool(false));
-            let _ = vm.set(this, "writable", vm.bool(false));
-            let _ = emit_native_event(vm, this, "close", &[]);
-        }
-        Ok(this)
-    })?;
     Ok(sock)
 }
 
@@ -1823,7 +2458,60 @@ fn build_incoming_message(
     headers: &[(String, String)],
     body: &[u8],
 ) -> Result<JsValue, JsValue> {
-    build_incoming_message_with_addrs(vm, method, path, status_code, headers, body, None, None)
+    build_incoming_message_with_addrs(
+        vm,
+        method,
+        path,
+        status_code,
+        headers,
+        body,
+        None,
+        None,
+        None,
+        None,
+    )
+}
+
+fn deliver_incoming_body_and_eof(vm: &JsVm, req: JsValue, body: &[u8]) -> Result<(), JsValue> {
+    if !body.is_empty() {
+        if let Ok(buf) = make_buffer(vm, body) {
+            if !emit_fast_native_event(vm, req, "data", &[buf])? {
+                let queue = match vm
+                    .get(req, "__enoReadableQueue")
+                    .ok()
+                    .filter(|queue| queue.is_array())
+                {
+                    Some(queue) => queue,
+                    None => {
+                        let queue = vm.create_array(&[]);
+                        vm.set_direct(req, "__enoReadableQueue", queue)?;
+                        queue
+                    }
+                };
+                let len = vm.array_len(queue).unwrap_or(0);
+                vm.set_index(queue, len as u32, buf)?;
+            }
+        }
+    }
+    vm.set_direct(req, "__enoReadableEnded", vm.bool(true))?;
+    let queue_empty = !vm.has_own(req, "__enoReadableQueue").unwrap_or(false)
+        || vm
+            .get(req, "__enoReadableQueue")
+            .ok()
+            .filter(|queue| queue.is_array())
+            .map_or(true, |queue| vm.array_len(queue).unwrap_or(0) == 0);
+    let end_emitted = vm.has_own(req, "__enoReadableEndEmitted").unwrap_or(false)
+        && vm
+            .get(req, "__enoReadableEndEmitted")
+            .ok()
+            .is_some_and(|value| value.to_bool());
+    if queue_empty && !end_emitted && has_any_fast_listener(vm, req, &["data", "end"]) {
+        vm.set_direct(req, "__enoReadableEndEmitted", vm.bool(true))?;
+        let _ = vm.set_direct(req, "readableEnded", vm.bool(true));
+        let _ = vm.set_direct(req, "complete", vm.bool(true));
+        emit_fast_native_event(vm, req, "end", &[])?;
+    }
+    Ok(())
 }
 
 fn build_incoming_message_with_addrs(
@@ -1835,284 +2523,213 @@ fn build_incoming_message_with_addrs(
     _body: &[u8],
     peer: Option<std::net::SocketAddr>,
     local: Option<std::net::SocketAddr>,
+    shared_socket: Option<JsValue>,
+    cached_proto: Option<JsValue>,
 ) -> Result<JsValue, JsValue> {
-    let req = create_readable_stream(vm)?;
-    vm.set_str(req, "method", method)?;
-    vm.set_str(req, "url", path)?;
-    vm.set(req, "statusCode", vm.int32(i32::from(status_code)))?;
-    vm.set_str(req, "statusMessage", default_reason(status_code))?;
-    vm.set_str(req, "httpVersion", "1.1")?;
-    vm.set(req, "httpVersionMajor", vm.int32(1))?;
-    vm.set(req, "httpVersionMinor", vm.int32(1))?;
-    let hdr_obj = vm.create_object();
-    let mut raw_headers = Vec::with_capacity(headers.len() * 2);
-    for (k, v) in headers {
-        vm.set_str(hdr_obj, &k.to_ascii_lowercase(), v)?;
-        raw_headers.push(vm.string(k));
-        raw_headers.push(vm.string(v));
+    let incoming_proto = match cached_proto {
+        Some(proto) => proto,
+        None => http_incoming_prototype(vm)?,
+    };
+    let req = vm.create_object_with_proto(incoming_proto);
+    vm.set_direct_str(req, "method", method)?;
+    vm.set_direct_str(req, "url", path)?;
+    if status_code != 200 {
+        vm.set_direct(req, "statusCode", vm.int32(i32::from(status_code)))?;
+        vm.set_direct_str(req, "statusMessage", default_reason(status_code))?;
     }
-    vm.set(req, "headers", hdr_obj)?;
-    vm.set(req, "rawHeaders", vm.create_array(&raw_headers))?;
-    vm.set(req, "complete", vm.bool(false))?;
-    vm.set(req, "aborted", vm.bool(false))?;
-    let sock = build_http_socket(vm, peer, local)?;
-    vm.set(req, "socket", sock)?;
-    vm.set(req, "connection", sock)?;
+    let hdr_obj = vm.create_object();
+    for (k, v) in headers {
+        // Both HTTP wire parsers normalize header names before building this
+        // message. Avoid allocating and lowercasing each name a second time.
+        vm.set_direct_str(hdr_obj, k, v)?;
+    }
+    vm.set_direct(req, "headers", hdr_obj)?;
+    let sock = match shared_socket {
+        Some(sock) => sock,
+        None => build_http_socket(vm, peer, local)?,
+    };
+    vm.set_direct(req, "socket", sock)?;
+    vm.set_direct(req, "connection", sock)?;
     Ok(req)
+}
+
+struct HttpResponseState {
+    status: u16,
+    reason: String,
+    headers: Vec<(String, String)>,
+    body: Vec<u8>,
+    sent: bool,
+    headers_sent: bool,
+    has_listeners: bool,
+    dispatching: bool,
+    response: Option<WireHttpResponse>,
+    tx: Option<oneshot::Sender<()>>,
+}
+
+impl HttpResponseState {
+    fn set_header(&mut self, key: String, val: String) {
+        self.headers.retain(|(k, _)| !k.eq_ignore_ascii_case(&key));
+        self.headers.push((key, val));
+    }
+}
+
+fn write_server_response_head(
+    vm: &JsVm,
+    this: JsValue,
+    args: &[JsValue],
+    state: &Rc<RefCell<HttpResponseState>>,
+) -> Result<JsValue, JsValue> {
+    let code = args.first().and_then(|v| v.as_f64()).unwrap_or(200.0) as u16;
+    if code != 200 || vm.has_own(this, "statusCode").unwrap_or(false) {
+        vm.set(this, "statusCode", vm.int32(i32::from(code)))?;
+    }
+    let prev_msg = if vm.has_own(this, "statusMessage").unwrap_or(false) {
+        vm.get(this, "statusMessage")
+            .ok()
+            .and_then(|v| v.as_string())
+    } else {
+        None
+    };
+    let mut guard = state.borrow_mut();
+    guard.status = code;
+    guard.reason = prev_msg
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| default_reason(code).to_string());
+    let hdr_arg = if args.get(1).is_some_and(|v| v.is_string()) {
+        guard.reason = vm.to_utf8(args[1])?;
+        args.get(2).copied()
+    } else {
+        args.get(1).copied()
+    };
+    if !guard.headers_sent {
+        guard.headers_sent = true;
+        let _ = vm.set_direct(this, "headersSent", vm.bool(true));
+    }
+    if let Some(headers) = hdr_arg.filter(|v| v.is_object_like()) {
+        let fresh_headers = guard.headers.is_empty();
+        vm.for_each_own_prop(headers, |key, value| {
+            let lower = key.to_ascii_lowercase();
+            if value.is_array() {
+                if !fresh_headers {
+                    guard.headers.retain(|(existing, _)| existing != &lower);
+                }
+                let len = vm.array_len(value).unwrap_or(0);
+                for i in 0..len {
+                    let item = vm.to_utf8(vm.get_index(value, i as u32)?)?;
+                    guard.headers.push((lower.clone(), item));
+                }
+            } else if !value.is_undefined() {
+                let val_str = vm.to_utf8(value)?;
+                if fresh_headers {
+                    guard.headers.push((lower, val_str));
+                } else {
+                    guard.set_header(lower, val_str);
+                }
+            }
+            Ok(())
+        })?;
+    }
+    Ok(this)
+}
+
+fn end_server_response(
+    vm: &JsVm,
+    this: JsValue,
+    args: &[JsValue],
+    state: &Rc<RefCell<HttpResponseState>>,
+) -> Result<JsValue, JsValue> {
+    if let Some(&chunk) = args.first().filter(|v| !v.is_nullish() && !v.is_function()) {
+        let bytes = to_chunk_bytes(vm, chunk, None)?;
+        let mut guard = state.borrow_mut();
+        if guard.body.is_empty() {
+            guard.body = bytes;
+        } else {
+            guard.body.extend_from_slice(&bytes);
+        }
+    }
+    if vm.has_own(this, "statusCode").unwrap_or(false) {
+        if let Ok(sc) = vm.get(this, "statusCode") {
+            if let Some(n) = sc.as_f64() {
+                state.borrow_mut().status = n as u16;
+            }
+        }
+    }
+    let (notify, should_emit) = {
+        let mut guard = state.borrow_mut();
+        let should_emit = guard.has_listeners;
+        if !guard.sent {
+            guard.sent = true;
+            if !guard.headers_sent {
+                guard.headers_sent = true;
+                let _ = vm.set_direct(this, "headersSent", vm.bool(true));
+            }
+            let _ = vm.set_direct(this, "writableEnded", vm.bool(true));
+            let _ = vm.set_direct(this, "writableFinished", vm.bool(true));
+            let _ = vm.set_direct(this, "writable", vm.bool(false));
+            let tx = if guard.tx.is_some() {
+                let headers = if should_emit {
+                    guard.headers.clone()
+                } else {
+                    std::mem::take(&mut guard.headers)
+                };
+                guard.response = Some(WireHttpResponse {
+                    status: guard.status,
+                    reason: std::mem::take(&mut guard.reason),
+                    headers,
+                    body: std::mem::take(&mut guard.body),
+                });
+                if !guard.dispatching {
+                    guard.tx.take()
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+            (tx, should_emit)
+        } else {
+            (None, should_emit)
+        }
+    };
+    if let Some(tx) = notify {
+        let _ = tx.send(());
+    }
+    if should_emit {
+        let _ = emit_fast_native_event(vm, this, "finish", &[]);
+        let _ = emit_fast_native_event(vm, this, "close", &[]);
+    }
+    if let Some(cb) = args.last().filter(|v| v.is_function()) {
+        let _ = vm.call(*cb, vm.undefined(), &[]);
+    }
+    Ok(this)
 }
 
 fn build_server_response(
     vm: &JsVm,
-    tx: oneshot::Sender<WireHttpResponse>,
-) -> Result<JsValue, JsValue> {
-    struct ResState {
-        status: u16,
-        reason: String,
-        headers: Vec<(String, String)>,
-        body: Vec<u8>,
-        sent: bool,
-        tx: Option<oneshot::Sender<WireHttpResponse>>,
-    }
-
-    impl ResState {
-        fn set_header(&mut self, key: String, val: String) {
-            self.headers.retain(|(k, _)| !k.eq_ignore_ascii_case(&key));
-            self.headers.push((key, val));
-        }
-    }
-
-    let state = Rc::new(RefCell::new(ResState {
+    tx: oneshot::Sender<()>,
+    cached_proto: Option<JsValue>,
+) -> Result<(JsValue, u64, Rc<RefCell<HttpResponseState>>), JsValue> {
+    let state = Rc::new(RefCell::new(HttpResponseState {
         status: 200,
         reason: "OK".to_string(),
         headers: Vec::new(),
         body: Vec::new(),
         sent: false,
+        headers_sent: false,
+        has_listeners: false,
+        dispatching: true,
+        response: None,
         tx: Some(tx),
     }));
+    let token = alloc_response_slot(state.clone());
+    let res_proto = match cached_proto {
+        Some(proto) => proto,
+        None => http_response_prototype(vm)?,
+    };
+    let res = vm.create_object_with_proto(res_proto);
+    vm.define_readonly(res, "__enoResId", vm.number(token as f64), false)?;
 
-    let res = vm.create_object();
-    attach_emitter_methods(vm, res)?;
-    vm.set(res, "statusCode", vm.int32(200))?;
-    vm.set_str(res, "statusMessage", "OK")?;
-    vm.set(res, "headersSent", vm.bool(false))?;
-    vm.set(res, "writable", vm.bool(true))?;
-    vm.set(res, "writableEnded", vm.bool(false))?;
-    vm.set(res, "writableFinished", vm.bool(false))?;
-    vm.set(res, "destroyed", vm.bool(false))?;
-
-    let st = state.clone();
-    vm.set_method(res, "setHeader", 2, move |vm, this, args| {
-        let k = vm.to_utf8(args[0])?.to_ascii_lowercase();
-        let mut guard = st.borrow_mut();
-        if args[1].is_array() {
-            guard.headers.retain(|(ek, _)| !ek.eq_ignore_ascii_case(&k));
-            let len = vm.array_len(args[1]).unwrap_or(0);
-            for i in 0..len {
-                let v = vm.to_utf8(vm.get_index(args[1], i as u32)?)?;
-                guard.headers.push((k.clone(), v));
-            }
-        } else {
-            let v = vm.to_utf8(args[1])?;
-            guard.set_header(k, v);
-        }
-        Ok(this)
-    })?;
-
-    let st = state.clone();
-    vm.set_method(res, "getHeader", 1, move |vm, _, args| {
-        let k = vm.to_utf8(args[0])?.to_ascii_lowercase();
-        let guard = st.borrow();
-        let vals: Vec<&str> = guard
-            .headers
-            .iter()
-            .filter(|(ek, _)| ek == &k)
-            .map(|(_, v)| v.as_str())
-            .collect();
-        match vals.len() {
-            0 => Ok(vm.undefined()),
-            1 => Ok(vm.string(vals[0])),
-            _ => {
-                let js_arr: Vec<JsValue> = vals.into_iter().map(|v| vm.string(v)).collect();
-                Ok(vm.create_array(&js_arr))
-            }
-        }
-    })?;
-
-    let st = state.clone();
-    vm.set_method(res, "hasHeader", 1, move |vm, _, args| {
-        let k = vm.to_utf8(args[0])?.to_ascii_lowercase();
-        Ok(vm.bool(st.borrow().headers.iter().any(|(ek, _)| ek == &k)))
-    })?;
-
-    let st = state.clone();
-    vm.set_method(res, "appendHeader", 2, move |vm, this, args| {
-        let k = vm.to_utf8(args[0])?.to_ascii_lowercase();
-        let mut guard = st.borrow_mut();
-        if args[1].is_array() {
-            let len = vm.array_len(args[1]).unwrap_or(0);
-            for i in 0..len {
-                let v = vm.to_utf8(vm.get_index(args[1], i as u32)?)?;
-                guard.headers.push((k.clone(), v));
-            }
-        } else {
-            let v = vm.to_utf8(args[1])?;
-            guard.headers.push((k, v));
-        }
-        Ok(this)
-    })?;
-
-    let st = state.clone();
-    vm.set_method(res, "getHeaderNames", 0, move |vm, _, _| {
-        let guard = st.borrow();
-        let mut seen = Vec::<String>::new();
-        for (k, _) in &guard.headers {
-            if !seen.contains(k) {
-                seen.push(k.clone());
-            }
-        }
-        let arr: Vec<JsValue> = seen.into_iter().map(|k| vm.string(&k)).collect();
-        Ok(vm.create_array(&arr))
-    })?;
-
-    for name in ["setTimeout", "cork", "uncork"] {
-        vm.set_method(res, name, 0, |_, this, _| Ok(this))?;
-    }
-
-    let st = state.clone();
-    vm.set_method(res, "removeHeader", 1, move |vm, _, args| {
-        let k = vm.to_utf8(args[0])?.to_ascii_lowercase();
-        st.borrow_mut().headers.retain(|(ek, _)| ek != &k);
-        Ok(vm.undefined())
-    })?;
-
-    let st = state.clone();
-    vm.set_method(res, "getHeaders", 0, move |vm, _, _| {
-        let out = vm.create_object();
-        let guard = st.borrow();
-        let mut seen = Vec::<String>::new();
-        for (k, _) in &guard.headers {
-            if !seen.contains(k) {
-                seen.push(k.clone());
-            }
-        }
-        for k in seen {
-            let vals: Vec<&str> = guard
-                .headers
-                .iter()
-                .filter(|(ek, _)| ek == &k)
-                .map(|(_, v)| v.as_str())
-                .collect();
-            if vals.len() == 1 {
-                vm.set_str(out, &k, vals[0])?;
-            } else {
-                let arr: Vec<JsValue> = vals.into_iter().map(|v| vm.string(v)).collect();
-                vm.set(out, &k, vm.create_array(&arr))?;
-            }
-        }
-        Ok(out)
-    })?;
-
-    let st = state.clone();
-    vm.set_method(res, "writeHead", 1, move |vm, this, args| {
-        let code = args[0].as_f64().unwrap_or(200.0) as u16;
-        vm.set(this, "statusCode", vm.int32(i32::from(code)))?;
-        let prev_msg = vm.get(this, "statusMessage").ok().and_then(|v| v.as_string());
-        let mut guard = st.borrow_mut();
-        guard.status = code;
-        guard.reason = prev_msg
-            .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| default_reason(code).to_string());
-        let hdr_arg = if args.get(1).is_some_and(|v| v.is_string()) {
-            guard.reason = vm.to_utf8(args[1])?;
-            args.get(2).copied()
-        } else {
-            args.get(1).copied()
-        };
-        let _ = vm.set(this, "headersSent", vm.bool(true));
-        if let Some(h) = hdr_arg.filter(|v| v.is_object_like()) {
-            for k in vm.keys(h)? {
-                let low = k.to_ascii_lowercase();
-                let val = vm.get(h, &k)?;
-                if val.is_array() {
-                    guard.headers.retain(|(ek, _)| ek != &low);
-                    let len = vm.array_len(val).unwrap_or(0);
-                    for i in 0..len {
-                        let item = vm.to_utf8(vm.get_index(val, i as u32)?)?;
-                        guard.headers.push((low.clone(), item));
-                    }
-                } else if !val.is_undefined() {
-                    guard.set_header(low, vm.to_utf8(val)?);
-                }
-            }
-        }
-        let _ = vm.set(this, "headersSent", vm.bool(true));
-        Ok(this)
-    })?;
-
-    vm.set_method(res, "flushHeaders", 0, |vm, this, _| {
-        let _ = vm.set(this, "headersSent", vm.bool(true));
-        Ok(vm.undefined())
-    })?;
-
-    let st = state.clone();
-    vm.set_method(res, "write", 1, move |vm, _, args| {
-        if let Some(&chunk) = args.first().filter(|v| !v.is_nullish()) {
-            let bytes = to_chunk_bytes(vm, chunk, None)?;
-            st.borrow_mut().body.extend_from_slice(&bytes);
-        }
-        Ok(vm.bool(true))
-    })?;
-
-    let st_d = state.clone();
-    vm.set_method(res, "destroy", 0, move |vm, this, args| {
-        let _ = vm.set(this, "destroyed", vm.bool(true));
-        let _ = vm.set(this, "writable", vm.bool(false));
-        st_d.borrow_mut().tx.take();
-        if let Some(&err) = args.first().filter(|v| !v.is_nullish()) {
-            let _ = emit_native_event(vm, this, "error", &[err]);
-        }
-        let _ = emit_native_event(vm, this, "close", &[]);
-        Ok(this)
-    })?;
-
-    let st = state;
-    vm.set_method(res, "end", 0, move |vm, this, args| {
-        if let Some(&chunk) = args.first().filter(|v| !v.is_nullish() && !v.is_function()) {
-            let bytes = to_chunk_bytes(vm, chunk, None)?;
-            st.borrow_mut().body.extend_from_slice(&bytes);
-        }
-        if let Ok(sc) = vm.get(this, "statusCode") {
-            if let Some(n) = sc.as_f64() {
-                st.borrow_mut().status = n as u16;
-            }
-        }
-        let mut guard = st.borrow_mut();
-        if !guard.sent {
-            guard.sent = true;
-            let _ = vm.set(this, "headersSent", vm.bool(true));
-            let _ = vm.set(this, "writableEnded", vm.bool(true));
-            let _ = vm.set(this, "writableFinished", vm.bool(true));
-            let _ = vm.set(this, "writable", vm.bool(false));
-            if let Some(tx) = guard.tx.take() {
-                let wire = WireHttpResponse {
-                    status: guard.status,
-                    reason: guard.reason.clone(),
-                    headers: guard.headers.clone(),
-                    body: std::mem::take(&mut guard.body),
-                };
-                let _ = tx.send(wire);
-            }
-        }
-        drop(guard);
-        let _ = emit_native_event(vm, this, "finish", &[]);
-        let _ = emit_native_event(vm, this, "close", &[]);
-        if let Some(cb) = args.last().filter(|v| v.is_function()) {
-            let _ = vm.call(*cb, vm.undefined(), &[]);
-        }
-        Ok(this)
-    })?;
-
-    Ok(res)
+    Ok((res, token, state))
 }
 
 fn build_client_request(
@@ -2138,15 +2755,35 @@ fn build_client_request(
                 }
             }
             if url_str.is_empty() {
-                let proto = vm.get(a, "protocol").ok().and_then(|v| v.as_string()).unwrap_or_else(|| format!("{default_scheme}:"));
+                let proto = vm
+                    .get(a, "protocol")
+                    .ok()
+                    .and_then(|v| v.as_string())
+                    .unwrap_or_else(|| format!("{default_scheme}:"));
                 let host = vm
                     .get(a, "hostname")
                     .ok()
                     .and_then(|v| v.as_string())
                     .or_else(|| vm.get(a, "host").ok().and_then(|v| v.as_string()))
                     .unwrap_or_else(|| "127.0.0.1".to_string());
-                let port_str = vm.get(a, "port").ok().and_then(|v| if v.is_number() { Some(format!(":{}", v.as_f64().unwrap() as u16)) } else { v.as_string().filter(|s| !s.is_empty()).map(|s| format!(":{s}")) }).unwrap_or_default();
-                let path = vm.get(a, "path").ok().and_then(|v| v.as_string()).unwrap_or_else(|| "/".to_string());
+                let port_str = vm
+                    .get(a, "port")
+                    .ok()
+                    .and_then(|v| {
+                        if v.is_number() {
+                            Some(format!(":{}", v.as_f64().unwrap() as u16))
+                        } else {
+                            v.as_string()
+                                .filter(|s| !s.is_empty())
+                                .map(|s| format!(":{s}"))
+                        }
+                    })
+                    .unwrap_or_default();
+                let path = vm
+                    .get(a, "path")
+                    .ok()
+                    .and_then(|v| v.as_string())
+                    .unwrap_or_else(|| "/".to_string());
                 let scheme = proto.trim_end_matches(':');
                 url_str = format!("{scheme}://{host}{port_str}{path}");
             }
@@ -2193,7 +2830,10 @@ fn build_client_request(
             return Ok(this);
         }
         *sent.borrow_mut() = true;
-        if let Some(&chunk) = e_args.first().filter(|v| !v.is_nullish() && !v.is_function()) {
+        if let Some(&chunk) = e_args
+            .first()
+            .filter(|v| !v.is_nullish() && !v.is_function())
+        {
             let bytes = to_chunk_bytes(vm, chunk, None)?;
             b_end.borrow_mut().extend_from_slice(&bytes);
         }
@@ -2215,9 +2855,20 @@ fn build_client_request(
             host_c.release_handle(hid);
             match res {
                 Ok(resp) => {
-                    if let Ok(in_msg) = build_incoming_message(&vm_c, &m, &u, resp.status, &resp.headers, &resp.body) {
+                    if let Ok(in_msg) = build_incoming_message(
+                        &vm_c,
+                        &m,
+                        &u,
+                        resp.status,
+                        &resp.headers,
+                        &resp.body,
+                    ) {
                         let msg_r = in_msg.root();
-                        let _ = emit_native_event(&vm_c, req_r.value(), "response", &[msg_r.value()]);
+                        let _ =
+                            emit_native_event(&vm_c, req_r.value(), "response", &[msg_r.value()]);
+                        vm_c.drain_microtasks();
+                        let _ =
+                            vm_c.set(msg_r.value(), "__enoReadableDeferredPush", vm_c.bool(false));
                         if !resp.body.is_empty() {
                             if let Ok(buf) = make_buffer(&vm_c, &resp.body) {
                                 let _ = emit_native_event(&vm_c, msg_r.value(), "data", &[buf]);
@@ -3286,7 +3937,10 @@ pub fn install_fetch_globals(vm: &JsVm) -> Result<(), JsValue> {
                     .unwrap_or_else(|| "application/octet-stream".to_string());
                 let pairs_arr = vm.create_array(&[
                     vm.create_array(&[vm.string("content-type"), vm.string(&mime)]),
-                    vm.create_array(&[vm.string("content-length"), vm.string(&raw.len().to_string())]),
+                    vm.create_array(&[
+                        vm.string("content-length"),
+                        vm.string(&raw.len().to_string()),
+                    ]),
                 ]);
                 let body_arr = if method == "HEAD" {
                     vm.create_uint8_array(&[])?
@@ -3336,13 +3990,22 @@ pub fn install_fetch_globals(vm: &JsVm) -> Result<(), JsValue> {
                     Ok(raw) => {
                         let pairs_arr = vm.create_array(&[
                             vm.create_array(&[vm.string("content-type"), vm.string(mime)]),
-                            vm.create_array(&[vm.string("content-length"), vm.string(&raw.len().to_string())]),
+                            vm.create_array(&[
+                                vm.string("content-length"),
+                                vm.string(&raw.len().to_string()),
+                            ]),
                         ]);
                         let body_arr = vm.create_uint8_array(&raw)?;
                         let resp = vm.call(
                             pop_fn.value(),
                             vm.undefined(),
-                            &[vm.int32(200), vm.string("OK"), vm.string(&url), pairs_arr, body_arr],
+                            &[
+                                vm.int32(200),
+                                vm.string("OK"),
+                                vm.string(&url),
+                                pairs_arr,
+                                body_arr,
+                            ],
                         )?;
                         let _ = cap.resolve(vm, resp);
                     }

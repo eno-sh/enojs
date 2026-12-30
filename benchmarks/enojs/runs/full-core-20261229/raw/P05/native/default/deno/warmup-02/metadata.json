@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/p05_deno_23jlowpx/app_deno"
+  ],
+  "elapsed_seconds": 0.017966239000088535,
+  "failed_operations": 0,
+  "metrics": {
+    "binary_bytes": {
+      "unit": "bytes",
+      "value": 110228384
+    },
+    "compile_seconds": {
+      "unit": "seconds",
+      "value": 0.34267457299574744
+    },
+    "sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 26.45703125
+    }
+  },
+  "primary_value": 17.966239000088535,
+  "reason": "",
+  "status": "PASS",
+  "valid_operations": 1
+}

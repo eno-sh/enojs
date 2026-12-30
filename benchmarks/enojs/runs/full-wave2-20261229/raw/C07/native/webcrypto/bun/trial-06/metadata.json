@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/C07_nat_bun_f7faic52/cpu_nat.mjs"
+  ],
+  "elapsed_seconds": 0.06037474,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 1060.0459728687858,
+  "raw_path": "raw/C07/native/webcrypto/bun/trial-06",
+  "reason": "",
+  "status": "PASS",
+  "trial": 6,
+  "valid_operations": 67108864
+}

@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/full_core_workload.mjs"
+  ],
+  "elapsed_seconds": 0.04609949800000001,
+  "failed_operations": 0,
+  "metrics": {
+    "process_wall_seconds": {
+      "unit": "seconds",
+      "value": 0.234118762993603
+    },
+    "sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 301.5625
+    }
+  },
+  "primary_value": 1388.3014517858737,
+  "raw_path": "raw/C07/portable/webcrypto/node/trial-02",
+  "reason": "",
+  "status": "PASS",
+  "trial": 2,
+  "valid_operations": 67108864
+}

@@ -1,0 +1,20 @@
+file:///var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/t02/param_prop.ts:1
+class Box { constructor(public readonly id: number, private tag: string) {} label() { return `${this.tag}:${this.id}`; } }
+                                        ^^^^^^^^^^
+console.log("PARAM_OK", new Box(7, "ok").label());
+
+SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript parameter property is not supported in strip-only mode
+    at parseTypeScript (node:internal/modules/typescript:58:40)
+    at processTypeScriptCode (node:internal/modules/typescript:130:37)
+    at Object.stripTypeScriptModuleTypes (node:internal/modules/typescript:205:22)
+    at Module._compile (node:internal/modules/cjs/loader:1922:32)
+    at Object..js (node:internal/modules/cjs/loader:2108:10)
+    at Module.load (node:internal/modules/cjs/loader:1690:32)
+    at Module._load (node:internal/modules/cjs/loader:1480:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX'
+}
+
+Node.js v26.15.1

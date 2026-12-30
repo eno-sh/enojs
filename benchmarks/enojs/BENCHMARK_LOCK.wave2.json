@@ -1,0 +1,598 @@
+{
+  "dependencies": {
+    "direct": {
+      "@hono/node-server": "2.2.0",
+      "esbuild": "0.28.2",
+      "hono": "5.0.6",
+      "lodash-es": "4.18.1",
+      "pg": "8.23.1",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "test262-harness": "10.0.0",
+      "typescript": "7.1.2",
+      "ws": "8.23.4",
+      "zod": "4.6.7"
+    },
+    "package_json_sha256": "e76dc2d54d8707500a0af14efdee253e4303aed70e9a2f1dc6565c279ba5b4bd",
+    "package_lock_sha256": "ea4079f9fbd539b9598f3e8da5ed6e68047d5ff5cdd79e0b5f12b21126267006",
+    "registry": "https://registry.npmjs.org (used only to materialize the pinned dependency graph; no package-install benchmark claimed)",
+    "wave2_direct": {
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "three": "0.175.0",
+      "typescript": "7.1.2",
+      "vite": "6.2.0"
+    },
+    "wave2_package_json_sha256": "b5eea54a46b83263b36c435fa02b8c2d6cfdfc7e51a7a13ccd817494481ae77c",
+    "wave2_package_lock_sha256": "125006872b4f73025a6e4d1fb9da3a2770fbbdd184af999ba8ae60b0a5bfb467"
+  },
+  "execution_date": "2026-12-29",
+  "fixtures": {
+    "files": {
+      "c01.json": {
+        "bytes": 877406,
+        "sha256": "d603a71a9b04c3d550ce68ba879482a7c185c46ccdee566557b3ff5930bfc9bc"
+      },
+      "c01.sha256": {
+        "bytes": 65,
+        "sha256": "75165d2dc34e4c50b1e03131b9b9fb67a1ea59e06bf10605997c28029f060b8c"
+      },
+      "c02.json": {
+        "bytes": 6584497,
+        "sha256": "a3665d14b8cd0bc53b38c5558cbd2112bafb73fc0a75b1d27f19bd2da44edcee"
+      },
+      "c05.json": {
+        "bytes": 93,
+        "sha256": "5c3ae109dca40b28452c011e57cf2d66485273796aae47b29806447a6e8bf181"
+      },
+      "c05.log": {
+        "bytes": 4194304,
+        "sha256": "29017c256cabc76aab08d4f30ce314dca85fc02a2387030e89dcaec89648ce7a"
+      },
+      "c06.sha256": {
+        "bytes": 65,
+        "sha256": "d16bffcb89cf6bcc1dab1103a558e932a2053df0a0d04771861d3c78fb846a87"
+      },
+      "c06.txt": {
+        "bytes": 4194304,
+        "sha256": "f3298cc424ade5772af97eb324aeff14d8e7d7c0ab63767ad9920c2bd74c4206"
+      },
+      "c08.log": {
+        "bytes": 16777216,
+        "sha256": "1bc8fed8f5d31be1542b89cfec50a2ba0c77b55d6f4f1634befa0dc500cfa310"
+      },
+      "i01.bin": {
+        "bytes": 67108864,
+        "sha256": "98f81d3348729c206424163ef246fca37be6253a2c287f2417098ffc80b96ee1"
+      },
+      "i01.sha256": {
+        "bytes": 65,
+        "sha256": "d2029b7336d18f230d9069edd7162a20f7649e16315de7d718ee11a7ba11023b"
+      },
+      "i02_tree": {
+        "bytes": 40960000,
+        "files": 10000,
+        "sha256_each": "f3aef0fe44e1f9ea1778ae50fcc87a4557d77010469d0bc625e9c95e55131764"
+      },
+      "i04_tree": {
+        "bytes": 40960000,
+        "files": 10000,
+        "sha256_each": "f3aef0fe44e1f9ea1778ae50fcc87a4557d77010469d0bc625e9c95e55131764"
+      },
+      "matrix.json": {
+        "bytes": 631384,
+        "sha256": "811f34a5ee22636fecab5683b07da750ed700d1a9269dac89b6c5eab34fa93d6"
+      },
+      "module-cache.mjs": {
+        "bytes": 23,
+        "sha256": "757d9291f87d1d379b03fe00cf5b0b8e5634ecf2486104a6f981fe3f3777aef8"
+      },
+      "products.json": {
+        "bytes": 77311,
+        "sha256": "12c0e051f1cb360cb5075edc7a078311650ae64f912ec0b6893407996eb88a72"
+      }
+    },
+    "oracle_sha256": "de2ed14bbc5f2717335eeaefc485a332e53030e9c4737beefeee21af24b6e9be",
+    "pack2_oracle_sha256": "7f8049b9658062967caf200ef90636877c35738d1e0c0db74d56727b79c56282",
+    "pack2_tree_sha256": "8441f83c49ceaea77d055cab0cf7c7686f3c97bfa64a5af84de22c64f88f8749",
+    "quick_startup_manifest_sha256": "b5dc432713fd687fe48434f0be672327dd4c52996f698a50586f88880d294be2",
+    "quick_startup_tree_sha256": "11d49c2d6c27509a52059589c38a61900435bc6f2ab1daf612aa3faf05853a51",
+    "seed": 20261229
+  },
+  "host_arch": "x86_64-unknown-linux-gnu",
+  "manifest_sha256": "8f948aa9724bf0d32ade8ba44f9b0aac80bb2c9ddddd593df2e941bc84ed7bb3",
+  "notes": [
+    "EnoJS is the Go edition, 0.1.0, release profile; not a debug build.",
+    "Bun uses the official x86_64 baseline asset for conservative CPU compatibility; host also reports AVX2.",
+    "Machine is an Instabox VM (4 vCPU, 8 GiB RAM) on KVM, not bare metal; compare only within this host.",
+    "The free machine is capped at 120 minutes per running session and /data is critically low; benchmark scratch is under /var/tmp on the root disk.",
+    "The four CPU/filesystem cases were executed before this lock file was finalized. Their actual samples are retained as exploratory and are not claimed as strictly pre-registered locked baseline.",
+    "HTTP Go driver correctness/capacity pilots are validation only, not benchmark samples.",
+    "The first HTTP orchestrator was stopped after 13 raw samples: its RSS monitor leaked across trials and its metadata had an invalid trailing escape. Those samples are preserved and marked FAILED_HARNESS; they are excluded. This lock pins the corrected v2 orchestrator for the measured rerun.",
+    "The v2 HTTP block tests concurrency 1 for S01/S02 native/portable and APP01 portable. This v3 block is reserved for the remaining concurrency 16 and 64 variants; it uses a separate run directory and lock.",
+    "A separate v4 lock pins the deterministic P01/M01/T01 fixtures and runner. The workload block has not been launched yet.",
+    "Pre-registered lock for Quick Pack 2 (remaining Quick cases + PK01/X01).",
+    "Pre-registered lock for bounded Full-tier packs and conformance checks within Instabox session limits.",
+    "Pre-registered Wave 2 & Wave 3 lock covering all remaining Full-tier cases (S06,S07,S09,S10,S11,S12,W02,W03,I05,N02,M04,M05,T05,PK02,PK05,PK06,B02,B03,B04,Q02,Q03,Q04,Q05,APP03,APP05,X02,X03 plus missing native/cpu_load variants)."
+  ],
+  "runtimes": {
+    "bun": {
+      "argv": [
+        "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+        "SCRIPT"
+      ],
+      "build_profile": "official x86_64 baseline Linux release",
+      "engine_version": "JavaScriptCore/WebKit 98ba5155977261a0fdb17431816ab17b7fff031b",
+      "executable": "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+      "git_commit": null,
+      "published_archive_sha256": "95e57eecbe15d4570b0353bad0e9eee33656c8a4e533aee867781adbe2da701d",
+      "sha256": "323303f7f3d43ff465f76d452a6a3a4a95c1493f76a4441b3f819f9a4e197f63",
+      "source_url": "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-baseline.zip",
+      "version": "1.5.0"
+    },
+    "deno": {
+      "argv": [
+        "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+        "run",
+        "--no-prompt",
+        "--allow-read=<benchmark-root>",
+        "--allow-net=127.0.0.1",
+        "--allow-env=CASE,TRACK,PORT,PRODUCTS_FILE"
+      ],
+      "build_profile": "official x86_64 Linux stable release",
+      "checksum_source": "https://github.com/denoland/deno/releases/download/v2.9.10/deno-x86_64-unknown-linux-gnu.zip.sha256sum",
+      "engine_version": "V8 15.8.62.23-rusty; TypeScript 6.0.3",
+      "executable": "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+      "git_commit": null,
+      "published_archive_sha256": "8ce63c0f2940d01c56d01c24669876398f2308ace98791f0648e882e09cb2b63",
+      "sha256": "33a65bff89cc744cdd766078f37b5076e0b1f3b1b3b0c18d1ef1c0025c0638c2",
+      "source_url": "https://github.com/denoland/deno/releases/download/v2.9.10/deno-x86_64-unknown-linux-gnu.zip",
+      "version": "2.9.10"
+    },
+    "enojs": {
+      "argv": [
+        "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+        "SCRIPT"
+      ],
+      "build_command": "CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=2 CC=gcc-14 CXX=g++-14 cargo build --release --locked -p eno-cli --bin eno -j 2",
+      "build_profile": "release",
+      "engine_version": "Ladybird LibJS/LibWasm 3b15a9f2d; Eno TypeScript loader",
+      "executable": "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+      "git_commit": "3c7b5f9717d27d7cffa7d1f9cb89f513f2262574",
+      "ladybird_commit": "3b15a9f2d27e4350950a0758f628916e3a252dfe",
+      "ladybird_working_diff_sha256": "e352eaa460f307125f164a75053f0f8f87d022e1c239bb8a2ca76c8f3787bb97",
+      "root_working_diff_sha256": "05985d5915e016f7b353a98ffd89a484ec14b191838faf34d679bdfea46c258d",
+      "sha256": "c4506a9ee9941e175db978febd5a3180eb6095d722a78136fafa08a47b39fc8a",
+      "source_url": "https://github.com/eno-sh/eno.git",
+      "tracked_dirty_diff_sha256_in_local_checkout": "9d425feedb358fd3ba5d49fe331c218f5e2208e83dd117e4435fc74d7283c2cb",
+      "untracked_files": [
+        {
+          "path": "crates/eno-cli/tests/child_process_exec_file.mjs",
+          "sha256": "714fc12fd5b2250c3a0e92cd198455fc9288d99833f1ad8a5a4fbc82c2e44bb4"
+        },
+        {
+          "path": "crates/eno-cli/tests/child_process_exec_file.rs",
+          "sha256": "3131dd6f72d2b85804d81c2ca1847909c673fb4c519e79bb9ecffda281375e67"
+        },
+        {
+          "path": "crates/eno-cli/tests/child_process_fork.mjs",
+          "sha256": "8d5d0e04f0af8fdd2c7b5acd6591a06ec8a89a34d2b33ea64f67427d40164cfa"
+        },
+        {
+          "path": "crates/eno-cli/tests/child_process_fork.rs",
+          "sha256": "ecef3fbc4f8ec1c921cb2fd09bd3e2289351a752b505831a9c82f4c56be252c3"
+        },
+        {
+          "path": "crates/eno-cli/tests/child_process_fork_child.cjs",
+          "sha256": "0b01ccd8054ffd934947b56772cf8208f8a3e98b122628e1845003511b1139ae"
+        },
+        {
+          "path": "crates/eno-cli/tests/crypto_digest_buffer.mjs",
+          "sha256": "61dc8ebba6409712483b61a3bfdfd474cfe3bcef016f211c98b5d8d94758655b"
+        },
+        {
+          "path": "crates/eno-cli/tests/crypto_digest_buffer.rs",
+          "sha256": "d3733e16874faf142a28a45ee06308f62cabd031dfe8f0a00c8ef8a4518012c5"
+        },
+        {
+          "path": "crates/eno-cli/tests/fs_readlink.mjs",
+          "sha256": "d3003b5fb114c884e04ee4959039428c945402bfab61fd58c8f5823dac7dd725"
+        },
+        {
+          "path": "crates/eno-cli/tests/fs_readlink.rs",
+          "sha256": "b66ed59d9f0ca8ad8b8ecd08feb330501ed9296c2ef49a83978f442ebb394439"
+        },
+        {
+          "path": "crates/eno-cli/tests/http_emitters.mjs",
+          "sha256": "8213eda99846a00a2b9de623582cd5cba0611a6f77871bd6849ff94282e053da"
+        },
+        {
+          "path": "crates/eno-cli/tests/http_emitters.rs",
+          "sha256": "a5224a23bef2059a3ea9d45b65067b94508de68dabdbba53bdabef3fb8d5c08a"
+        },
+        {
+          "path": "crates/eno-cli/tests/http_server_emitters.mjs",
+          "sha256": "73869d226d4b5576df1d77cb5d72fc5601db4774b8c7d4325894230eebe6b9a3"
+        },
+        {
+          "path": "crates/eno-cli/tests/process_cpu_usage.mjs",
+          "sha256": "831881b9ca3115f8eefa388ddbc8c343025f434107555dfb9d907d8a28e0cebc"
+        },
+        {
+          "path": "crates/eno-cli/tests/process_cpu_usage.rs",
+          "sha256": "1aea14cb4e2e4e288f361ad7d5f99be54675dc7ab9ac3b9309c43789b3015796"
+        },
+        {
+          "path": "crates/eno-cli/tests/v8_serialize.mjs",
+          "sha256": "f7252efdf058a7b78ae3cb833023a8e00db4e10d2194aa7bcf3c512d1e9763fb"
+        },
+        {
+          "path": "crates/eno-cli/tests/v8_serialize.rs",
+          "sha256": "8cc4d56a4ab18ebe000ec8857e5fdac8f9f32337e7ce736f0205de31b057803e"
+        },
+        {
+          "path": "crates/eno-node/src/fork_ipc.rs",
+          "sha256": "5879e0a080b56a043131b231205c58386cca6c2d011406087d963073a02c914c"
+        }
+      ],
+      "version": "0.1.0"
+    },
+    "node": {
+      "argv": [
+        "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+        "SCRIPT"
+      ],
+      "build_profile": "official x86_64 Linux release",
+      "checksum_source": "https://nodejs.org/dist/v26.15.1/SHASUMS256.txt",
+      "engine_version": "14.6.202.34-node.59",
+      "executable": "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+      "git_commit": null,
+      "published_archive_sha256": "382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae",
+      "sha256": "6ed25b3b5f44fc7cc4802bd4e71535b0a55a0b693f4d60c7f134b0ee06042a33",
+      "source_url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.xz",
+      "version": "v26.15.1"
+    }
+  },
+  "schema_version": "1.0",
+  "seed": 20261229,
+  "services": {
+    "DNS": "not provisioned",
+    "HTTP": "loopback-only runtime server; independent compiled Go load generator; no public listener",
+    "PostgreSQL": "not provisioned",
+    "Redis": "not provisioned"
+  },
+  "source_state": {
+    "build_side_effect": {
+      "diff_sha256": "69b44ac15162912e7c5876452aee67fe3fae62f75617b8dd80fd3cf229871944",
+      "head_file_sha256": "9ede5a7bf59d121db392e1d6d1bd4002ce5090e14105b84b619dcebdc24b4eeb",
+      "note": "Observed only in the isolated build copy after cargo build; local source remains unchanged. Preserved as build provenance.",
+      "path": "crates/eno-js-shim/Cargo.lock",
+      "post_build_file_sha256": "4a08c3186fb95dd02cd43c9e5bdb5d64b0c7f2a9ba9fd0108e1932d834351332"
+    },
+    "ladybird_dirty_diff_sha256": "e352eaa460f307125f164a75053f0f8f87d022e1c239bb8a2ca76c8f3787bb97",
+    "ladybird_head": "3b15a9f2d27e4350950a0758f628916e3a252dfe",
+    "local_root_head": "3c7b5f9717d27d7cffa7d1f9cb89f513f2262574",
+    "local_tracked_diff_sha256": "9d425feedb358fd3ba5d49fe331c218f5e2208e83dd117e4435fc74d7283c2cb",
+    "remote_root_patch_sha256_excluding_vendor_and_build_generated_nested_lock": "05985d5915e016f7b353a98ffd89a484ec14b191838faf34d679bdfea46c258d",
+    "untracked_runtime_test_hashes": [
+      {
+        "path": "crates/eno-cli/tests/child_process_exec_file.mjs",
+        "sha256": "714fc12fd5b2250c3a0e92cd198455fc9288d99833f1ad8a5a4fbc82c2e44bb4"
+      },
+      {
+        "path": "crates/eno-cli/tests/child_process_exec_file.rs",
+        "sha256": "3131dd6f72d2b85804d81c2ca1847909c673fb4c519e79bb9ecffda281375e67"
+      },
+      {
+        "path": "crates/eno-cli/tests/child_process_fork.mjs",
+        "sha256": "8d5d0e04f0af8fdd2c7b5acd6591a06ec8a89a34d2b33ea64f67427d40164cfa"
+      },
+      {
+        "path": "crates/eno-cli/tests/child_process_fork.rs",
+        "sha256": "ecef3fbc4f8ec1c921cb2fd09bd3e2289351a752b505831a9c82f4c56be252c3"
+      },
+      {
+        "path": "crates/eno-cli/tests/child_process_fork_child.cjs",
+        "sha256": "0b01ccd8054ffd934947b56772cf8208f8a3e98b122628e1845003511b1139ae"
+      },
+      {
+        "path": "crates/eno-cli/tests/crypto_digest_buffer.mjs",
+        "sha256": "61dc8ebba6409712483b61a3bfdfd474cfe3bcef016f211c98b5d8d94758655b"
+      },
+      {
+        "path": "crates/eno-cli/tests/crypto_digest_buffer.rs",
+        "sha256": "d3733e16874faf142a28a45ee06308f62cabd031dfe8f0a00c8ef8a4518012c5"
+      },
+      {
+        "path": "crates/eno-cli/tests/fs_readlink.mjs",
+        "sha256": "d3003b5fb114c884e04ee4959039428c945402bfab61fd58c8f5823dac7dd725"
+      },
+      {
+        "path": "crates/eno-cli/tests/fs_readlink.rs",
+        "sha256": "b66ed59d9f0ca8ad8b8ecd08feb330501ed9296c2ef49a83978f442ebb394439"
+      },
+      {
+        "path": "crates/eno-cli/tests/http_emitters.mjs",
+        "sha256": "8213eda99846a00a2b9de623582cd5cba0611a6f77871bd6849ff94282e053da"
+      },
+      {
+        "path": "crates/eno-cli/tests/http_emitters.rs",
+        "sha256": "a5224a23bef2059a3ea9d45b65067b94508de68dabdbba53bdabef3fb8d5c08a"
+      },
+      {
+        "path": "crates/eno-cli/tests/http_server_emitters.mjs",
+        "sha256": "73869d226d4b5576df1d77cb5d72fc5601db4774b8c7d4325894230eebe6b9a3"
+      },
+      {
+        "path": "crates/eno-cli/tests/process_cpu_usage.mjs",
+        "sha256": "831881b9ca3115f8eefa388ddbc8c343025f434107555dfb9d907d8a28e0cebc"
+      },
+      {
+        "path": "crates/eno-cli/tests/process_cpu_usage.rs",
+        "sha256": "1aea14cb4e2e4e288f361ad7d5f99be54675dc7ab9ac3b9309c43789b3015796"
+      },
+      {
+        "path": "crates/eno-cli/tests/v8_serialize.mjs",
+        "sha256": "f7252efdf058a7b78ae3cb833023a8e00db4e10d2194aa7bcf3c512d1e9763fb"
+      },
+      {
+        "path": "crates/eno-cli/tests/v8_serialize.rs",
+        "sha256": "8cc4d56a4ab18ebe000ec8857e5fdac8f9f32337e7ce736f0205de31b057803e"
+      },
+      {
+        "path": "crates/eno-node/src/fork_ipc.rs",
+        "sha256": "5879e0a080b56a043131b231205c58386cca6c2d011406087d963073a02c914c"
+      }
+    ]
+  },
+  "status": "RESOLVED_WITH_DECLARED_DEVIATIONS",
+  "tools": {
+    "conformance_checks_sha256": "7080768658782b710810d8aef26e57ea574c02f35ec90dc46431f8b66e4a5262",
+    "core_orchestrator_sha256": "4b3e44337d07ea395cc093f20829e993439ae7e7e358fbe00155120d113bc4f2",
+    "core_workload_sha256": "f5c567aef32e0be337b74e355f00c9895e58897b72eee9063c4685d9acc0a48c",
+    "d04_workload_sha256": "6c83023ee1adb4f57d2e556cc11b88586d2535ebbbffcb8c50b45ba1cd6785f9",
+    "fixture_generator_sha256": "aa5123f6e170f801ce39338d2a20d125f741858f6ae35973dea63771c05f98b4",
+    "full_core_workload_sha256": "331f331451577c34c2e0abe54c46cf7bfff8cdf201fe558b2cce04ebf7ea2cb1",
+    "g++": "14.2.0",
+    "gcc": "14.2.0",
+    "go": "1.27.5",
+    "go_full_wave2_binary_sha256": "c0579c215dd8e0df980675b1f6fcdbfdae82b4208bb8518725f1fcf647e658d5",
+    "go_full_wave2_source_sha256": "3f38c7150b1db9a84976e4567401f7d16ee9b7d2d1029e92b6618f614cfecef8",
+    "go_http_driver": "Go standard library, GOAMD64=v1, compiled with -trimpath -buildvcs=false -ldflags=-buildid=",
+    "go_http_full_binary_sha256": "9051495846f938412eb0b80c504b5268f2000b674e5a82f5d7279ec2a8fd9587",
+    "go_http_full_source_sha256": "9065c7db11201fcd9efe55441d52bbd55b29d8a920b5881afdcd61f625c1bb96",
+    "go_net_bench_binary_sha256": "648d50e280a65e708009d64446cad1ce8ba18efd5cc7cd10ee2ea70467837f9a",
+    "go_net_bench_source_sha256": "027e91719104dc059a18261bd793b71517f9ef2c7082f65917fe2ecbec75b017",
+    "http_load_binary": "/var/tmp/enojs-benchmark-pack-20261229/scratch/bin/http_load",
+    "http_load_binary_sha256": "2ee2bd57f89afa48fd5ad7545500ae64506e4d1f661064090786fff8dbdae930",
+    "http_load_source_sha256": "9a14c4397dfaad875da79c0fbe7bcdf4ef32cc48a7d79e34135be7943fd6c221",
+    "http_orchestrator_path": "/var/tmp/enojs-benchmark-pack-20261229/run_http_quick_v3.py",
+    "http_orchestrator_sha256": "17e4ec0ca0dd12f274f4d7947d556e804df11828577b7d2f42263921ecb59306",
+    "n01_client_sha256": "a006216fec2ed5d625aea24bd3bbdaa0697f8b3d4cc9681a968c678952c8638f",
+    "net_echo_servers_sha256": "06d97f60d4e4bb8040612b864a166a8f273516699c84f23ca9f5199a5af23685",
+    "npm": "11.21.3",
+    "pack2_fixture_generator_sha256": "9e2f48f2b347368aa3e9bb9338ad2b24c593af828dea278e9949166218e03625",
+    "python": "3.13.5",
+    "r01_workload_sha256": "7a3dfd9a91fe555f33cf5f6b4bc77ff9922a7d2105738efc6a635679c7c9e798",
+    "run_all_remaining_sha256": "65a756678968eb6171023786b4f7b29a7b02bcb07093a1b5dd0b03c32da72743",
+    "run_full_extra_sha256": "3a49046ea197f1cb2b5f03325586fe9c5e6363d0b13d4a886297ad502cd6bafa",
+    "run_full_pack_sha256": "71ae8a06d3c85aa9ff23943f67f484cb03796ee7ac2c6e8cae9c07b955075063",
+    "run_full_wave2_sha256": "b70575d1ba06a4edf96105c5845704154ea758a3a32d2dd9203733c21e59072d",
+    "run_full_wave2_workflows_sha256": "9168a0d3f9e3bf3a3a231d0039277281301ee0dfb9dd73ee26d6a05335837f68",
+    "run_full_wave3_soak_sha256": "8d0d6fcee0f3577118d23324b57ceb7d4a5d526694ac45169b485c947c188e67",
+    "run_packages_sha256": "a57b17f4a1c4527ef126aa788f6dcf3f9525ea66d5f2185617344381b6766b4d",
+    "run_quick_pack2_sha256": "60b090a774cc380106e4dd0571020e104e39e8c83748eaa54bdfc8540349ec73",
+    "run_wave2_and_3_sha256": "97a19031079feddfa4d9040814578567fa806a1bf09cb7cd9071881ac17cd8ae",
+    "run_wave2_conformance_sha256": "d349d5f1c889a5453c7e3053012ef60626477e45c852c71bfef7169e0c51c8d6",
+    "run_workers_and_apps_sha256": "8602971e75bede9cd57dcc3be93ce642ed2a9b0197b960a0273cb2d63ae40d5b",
+    "run_x01_test262_sha256": "70e0ac95f8b813fe6db4ccfa6f03f9c5bd244b60d48a418e233ace896a9a033f",
+    "rustc": "1.99.0 (b940084d7 2026-09-28)",
+    "server_adapter_sha256": "176b4943dc41de96c0953d055e54e46de18bb26d2ed2a923ad514d4086ff89ca",
+    "server_v2_sha256": "83bc3a840f8a8fb755f337cef57614eea81fbc289be3a411b59c1f46fc13f18a",
+    "server_wave2_sha256": "92ad7e3b1c48c45c039aecda75041276a2562c1fc93f815f20f94c77679f71f4",
+    "server_ws_sha256": "4851c8638b29a345af2a80e2a2337a3719845b177832911a699c8ccf91c9153c",
+    "startup_fixture_generator_sha256": "005ea837edc579ea90fdf95a8fbb26dd3bf4cd6ba38cc2331521ac3aea558600",
+    "startup_orchestrator_path": "/var/tmp/enojs-benchmark-pack-20261229/run_startup_quick.py",
+    "startup_orchestrator_sha256": "19a85f63124ce08ce99df5fe6992dc44508b6272c7dc88f3705bd51e99870e67",
+    "stats_and_schema_sha256": "4d85d5cca298df5ab2995043bea79e3b4b6c2643983d2f44a0118cecc26b1812"
+  },
+  "upstream_suites": {
+    "node_core_tests": {
+      "commit": "ff3476cae8c6f2b1bd40dc6e196156275b8e94a5",
+      "status": "pinned_shallow_sparse"
+    },
+    "test262": {
+      "commit": "3bdf15a6e251",
+      "status": "executed_x01"
+    },
+    "wpt": {
+      "commit": "268d47fe0e5c674060fc32e088cf956d754715b0",
+      "status": "pinned_shallow_sparse"
+    }
+  },
+  "variants": {
+    "APP01": {
+      "concurrency": [
+        16,
+        64
+      ],
+      "track": "portable"
+    },
+    "S01_S02": {
+      "concurrency": [
+        16,
+        64
+      ],
+      "tracks": [
+        "native",
+        "portable"
+      ]
+    },
+    "core_fixed_workloads": {
+      "trials": 5,
+      "warmup_iterations_per_fresh_process": 5
+    },
+    "full_pack": {
+      "conformance": {
+        "cases": [
+          "R03",
+          "X04",
+          "X05",
+          "X06"
+        ]
+      },
+      "full_apps_workers": {
+        "cases": [
+          "A04",
+          "A05",
+          "A06",
+          "T03",
+          "APP04",
+          "APP06"
+        ]
+      },
+      "full_core": {
+        "cases": [
+          "C03",
+          "C04",
+          "C05",
+          "C06",
+          "C07",
+          "C08",
+          "C09",
+          "M02",
+          "M03",
+          "I02",
+          "I03",
+          "I04",
+          "A02",
+          "A03",
+          "D04",
+          "P03",
+          "P04",
+          "P05",
+          "R02",
+          "R04",
+          "T02",
+          "N06",
+          "APP07"
+        ],
+        "trials": 7
+      },
+      "full_extra": {
+        "cases": [
+          "S01_ENOH",
+          "S02_ENOH",
+          "S03",
+          "S04_1K",
+          "S04_64K",
+          "S05",
+          "S08_4K",
+          "S08_1M",
+          "S08_RANGE",
+          "N03",
+          "N04",
+          "T04"
+        ],
+        "trials": 5
+      },
+      "packages_full": {
+        "cases": [
+          "PK03",
+          "PK04"
+        ],
+        "trials": 5
+      }
+    },
+    "full_profile": {
+      "budget_minutes": 720,
+      "measurement_seconds": 60,
+      "trials": 7,
+      "warmup_seconds": 30
+    },
+    "http_orchestrator_revision": "v3; complete 16/64 concurrency sweep including APP01; monitor thread stopped and joined per trial",
+    "http_trial_order": "seeded randomized runtime order within every case/track/concurrency/trial block",
+    "pack2_quick": {
+      "B01": {
+        "format": "esm",
+        "trials": 5,
+        "ts_files": 200,
+        "warmups": 1
+      },
+      "D01": {
+        "status": "SKIPPED_ENVIRONMENT_EXPECTED_IF_NO_PG"
+      },
+      "I01_process_cold": {
+        "fadvise_dontneed": true,
+        "trials": 5,
+        "warmups": 0
+      },
+      "N01": {
+        "concurrency": [
+          1,
+          16,
+          64
+        ],
+        "total_ops": 2000,
+        "trials": 5,
+        "warmup_ops": 200
+      },
+      "P02": {
+        "trials": 30,
+        "warmups": 5
+      },
+      "PK01": {
+        "registry": "local loopback http",
+        "trials": 5
+      },
+      "Q01": {
+        "assertions": 1000,
+        "files": 20,
+        "trials": 5,
+        "warmups": 1
+      },
+      "R01": {
+        "packages": 20,
+        "trials": 30,
+        "warmups": 5
+      },
+      "T01_prebuilt_js": {
+        "trials": 5,
+        "warmups": 5
+      },
+      "W01": {
+        "clients": 100,
+        "duration_s": 10,
+        "rate_per_client": 10,
+        "trials": 5
+      },
+      "X01": {
+        "sample_count": 200,
+        "seed": 20261229
+      }
+    },
+    "quick_profile": {
+      "budget_minutes": 60,
+      "measurement_seconds": 20,
+      "trials": 5,
+      "warmup_seconds": 10
+    },
+    "startup_quick": {
+      "M01": {
+        "steady_seconds": 30,
+        "trials": 5,
+        "warmups": 5
+      },
+      "P01": {
+        "trials": 30,
+        "warmups": 5
+      },
+      "T01": {
+        "files": 100,
+        "trials": 5,
+        "typecheck": false,
+        "warmups": 5
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/C07_nat_enojs_i1o7wsuq/cpu_nat.mjs"
+  ],
+  "elapsed_seconds": 0.07369396900000001,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 868.4564133056803,
+  "raw_path": "raw/C07/native/webcrypto/enojs/trial-01",
+  "reason": "",
+  "status": "PASS",
+  "trial": 1,
+  "valid_operations": 67108864
+}

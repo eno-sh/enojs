@@ -1,0 +1,32 @@
+[
+  {
+    "name": "esm_to_cjs_default",
+    "passed": true,
+    "output": "33\n"
+  },
+  {
+    "name": "esm_to_cjs_named",
+    "passed": false,
+    "output": "file:///var/tmp/enojs-benchmark-pack-20261229/work_tmp/r03_node_j4ma7g1s/t2.mjs:1\nimport { a, b } from \"./mod.cjs\"; console.log(a + b);\n         ^\nSyntaxError: Named export 'a' not found. The requested module './mod.cjs' is a CommonJS modul"
+  },
+  {
+    "name": "cjs_require_esm",
+    "passed": true,
+    "output": "77\n"
+  },
+  {
+    "name": "conditional_exports",
+    "passed": true,
+    "output": "import:require\n"
+  },
+  {
+    "name": "esm_cycle",
+    "passed": true,
+    "output": "4\n"
+  },
+  {
+    "name": "cjs_cycle",
+    "passed": true,
+    "output": "30\n"
+  }
+]

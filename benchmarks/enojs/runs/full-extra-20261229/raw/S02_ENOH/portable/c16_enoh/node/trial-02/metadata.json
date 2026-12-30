@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+  ],
+  "elapsed_seconds": 10.00005727,
+  "failed_operations": 0,
+  "metrics": {
+    "client_cpu_percent_of_4_cores": {
+      "unit": "percent",
+      "value": 56.42228436957741
+    },
+    "p50_ms": {
+      "unit": "ms",
+      "value": 0.149584
+    },
+    "p95_ms": {
+      "unit": "ms",
+      "value": 0.393791
+    },
+    "p99_ms": {
+      "unit": "ms",
+      "value": 0.954602
+    },
+    "server_sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 96.2734375
+    }
+  },
+  "primary_value": 84730.91474605126,
+  "raw_path": "raw/S02_ENOH/portable/c16_enoh/node/trial-02",
+  "reason": "",
+  "status": "PASS",
+  "trial": 2,
+  "valid_operations": 847314
+}

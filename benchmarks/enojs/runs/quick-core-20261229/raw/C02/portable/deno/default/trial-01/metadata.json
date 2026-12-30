@@ -1,0 +1,32 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 57.612265420859025,
+  "valid_operations": 1,
+  "failed_operations": 0,
+  "elapsed_seconds": 0.017357415000000005,
+  "process_wall_seconds": 0.26869812000222737,
+  "sampled_peak_rss_mib": 111.8359375,
+  "result": {
+    "case": "C02",
+    "variant": "default",
+    "elapsed_seconds": 0.017357415000000005,
+    "operations": 1,
+    "primary_value": 57.612265420859025,
+    "checksum": "84248752",
+    "valid": true,
+    "metrics": {
+      "filtered_count": 16745,
+      "sorted_count": 100000
+    }
+  },
+  "exit_code": 0,
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+    "run",
+    "--no-prompt",
+    "--allow-read=/var/tmp/enojs-benchmark-pack-20261229/scratch/fixtures",
+    "--allow-env=CASE,FIXTURES,VARIANT,WARMUP_ITERATIONS",
+    "/var/tmp/enojs-benchmark-pack-20261229/core_workload.mjs"
+  ]
+}

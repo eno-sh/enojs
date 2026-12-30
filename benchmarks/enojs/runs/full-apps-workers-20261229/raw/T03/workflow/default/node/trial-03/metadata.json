@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/node_modules/.bin/tsc",
+    "--noEmit",
+    "--allowImportingTsExtensions",
+    "--target",
+    "es2024",
+    "--module",
+    "nodenext",
+    "--moduleResolution",
+    "nodenext",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/entry.ts"
+  ],
+  "elapsed_seconds": 0.1667425799969351,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 166.7425799969351,
+  "raw_path": "raw/T03/workflow/default/node/trial-03",
+  "reason": "",
+  "status": "PASS",
+  "trial": 3,
+  "valid_operations": 10
+}

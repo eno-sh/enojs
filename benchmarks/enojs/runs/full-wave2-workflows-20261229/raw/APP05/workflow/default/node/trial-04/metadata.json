@@ -1,0 +1,41 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/npm",
+    "ci",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund",
+    "--registry",
+    "http://127.0.0.1:40445"
+  ],
+  "elapsed_seconds": 0.6965340939932503,
+  "failed_operations": 0,
+  "metrics": {
+    "bundle_s": {
+      "unit": "seconds",
+      "value": 0.04587959800846875
+    },
+    "install_s": {
+      "unit": "seconds",
+      "value": 0.3389390700031072
+    },
+    "rebuild_s": {
+      "unit": "seconds",
+      "value": 0.04550639800436329
+    },
+    "test_s": {
+      "unit": "seconds",
+      "value": 0.06391415999678429
+    },
+    "typecheck_s": {
+      "unit": "seconds",
+      "value": 0.20228693600802217
+    }
+  },
+  "primary_value": 0.6965340939932503,
+  "raw_path": "raw/APP05/workflow/default/node/trial-04",
+  "reason": "",
+  "status": "PASS",
+  "trial": 4,
+  "valid_operations": 5
+}

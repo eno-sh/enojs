@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/enojs/benchmark-results.schema.json",
+  "title": "EnoJS benchmark results",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "lock_sha256",
+    "manifest_sha256",
+    "environment_path",
+    "capabilities_path",
+    "measurement_config",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lock_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "environment_path": {
+      "type": "string"
+    },
+    "capabilities_path": {
+      "type": "string"
+    },
+    "measurement_config": {
+      "type": "object"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    }
+  },
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "required": [
+        "trial",
+        "status",
+        "primary_value",
+        "raw_path"
+      ],
+      "properties": {
+        "trial": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "UNSUPPORTED",
+            "FAILED_CORRECTNESS",
+            "FAILED_RUNTIME",
+            "FAILED_HARNESS",
+            "SKIPPED_ENVIRONMENT",
+            "NOT_APPLICABLE",
+            "INCOMPLETE"
+          ]
+        },
+        "primary_value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "raw_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valid_operations": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "failed_operations": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "elapsed_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/metric"
+          }
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": [
+        "case_id",
+        "category",
+        "tier",
+        "track",
+        "variant",
+        "runtime",
+        "status",
+        "primary_metric",
+        "unit",
+        "direction",
+        "samples",
+        "summary",
+        "evidence_path"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "^[A-Z]+[0-9]{2}$"
+        },
+        "category": {
+          "type": "string"
+        },
+        "tier": {
+          "enum": [
+            "quick",
+            "full"
+          ]
+        },
+        "track": {
+          "enum": [
+            "native",
+            "portable",
+            "workflow",
+            "conformance"
+          ]
+        },
+        "variant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtime": {
+          "enum": [
+            "enojs",
+            "node",
+            "bun",
+            "deno"
+          ]
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "UNSUPPORTED",
+            "FAILED_CORRECTNESS",
+            "FAILED_RUNTIME",
+            "FAILED_HARNESS",
+            "SKIPPED_ENVIRONMENT",
+            "NOT_APPLICABLE",
+            "INCOMPLETE"
+          ]
+        },
+        "primary_metric": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "higher",
+            "lower"
+          ]
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sample"
+          }
+        },
+        "evidence_path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "median",
+            "ci95_low",
+            "ci95_high",
+            "rank",
+            "valid_trials",
+            "comparison",
+            "gap_to_leader_pct"
+          ],
+          "properties": {
+            "median": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "ci95_low": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "ci95_high": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "rank": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 4
+            },
+            "valid_trials": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "comparison": {
+              "enum": [
+                "leader",
+                "confirmed_tie",
+                "clear_difference",
+                "inconclusive",
+                "not_ranked"
+              ]
+            },
+            "gap_to_leader_pct": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "absolute_gap": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "metrics": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/metric"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "not": {
+                  "const": "PASS"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "summary": {
+                "properties": {
+                  "rank": {
+                    "type": "null"
+                  },
+                  "median": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "track": {
+                "const": "conformance"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "summary": {
+                "properties": {
+                  "rank": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 93.93939393939394,
+  "raw_path": "raw/X01/conformance/default/deno/trial-01",
+  "valid_operations": 186,
+  "failed_operations": 12,
+  "reason": "Seeded 200/20698 representative Test262 language tests (commit 3bdf15a6e251): eligible=198, pass=186, fail=12, skipped_host=2."
+}

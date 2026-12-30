@@ -1,0 +1,62 @@
+{
+  "case_id": "S01",
+  "client_cpu_percent_of_4_cores": 25.788283968214163,
+  "client_cpu_seconds": 20.631052999999998,
+  "client_errors": [],
+  "elapsed_seconds": 20.000412809,
+  "error_percent": 0,
+  "exit_code": 0,
+  "failed_operations": 0,
+  "max_ms": 6.187611,
+  "measure_argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/bin/http_load",
+    "--case",
+    "S01",
+    "--concurrency",
+    "16",
+    "--duration",
+    "20",
+    "--url",
+    "http://127.0.0.1:32000"
+  ],
+  "p50_ms": 0.400681,
+  "p90_ms": 0.515263,
+  "p95_ms": 0.693781,
+  "p99_ms": 2.14697,
+  "primary_value": 35388.96955574333,
+  "process_wall_seconds": 32.173356934996264,
+  "raw_latency_samples": "measurement-driver.json.gz",
+  "raw_path": "raw/S01/native/c16/enojs/trial-01",
+  "ready_marker": "READY 32000",
+  "runtime": "enojs",
+  "runtime_argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server.mjs"
+  ],
+  "server_cpu_seconds_measurement": 20.549999999999997,
+  "server_sampled_peak_rss_mib": 74.265625,
+  "status": "PASS",
+  "track": "native",
+  "trial": 1,
+  "valid_operations": 707794,
+  "variant": "c16",
+  "warmup_argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/bin/http_load",
+    "--case",
+    "S01",
+    "--concurrency",
+    "16",
+    "--duration",
+    "10",
+    "--url",
+    "http://127.0.0.1:32000"
+  ],
+  "warmup_exit_code": 0,
+  "warmup_summary": {
+    "client_cpu_percent_of_4_cores": 28.535446381992248,
+    "failed_operations": 0,
+    "operations": 361033,
+    "valid": true,
+    "valid_operations": 361033
+  }
+}

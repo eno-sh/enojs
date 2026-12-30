@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_node_t8vdpf9h/watch.mjs"
+  ],
+  "elapsed_seconds": 1.0809687860310078,
+  "failed_operations": 0,
+  "metrics": {
+    "p50_ms": {
+      "unit": "ms",
+      "value": 51.30737899162341
+    }
+  },
+  "primary_value": 56.48503599513788,
+  "raw_path": "raw/B04/workflow/default/node/trial-04",
+  "reason": "",
+  "status": "PASS",
+  "trial": 4,
+  "valid_operations": 20
+}

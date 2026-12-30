@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "build",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b02_bun_rq1l9nbv/app.ts",
+    "--minify",
+    "--sourcemap=linked",
+    "--format=esm",
+    "--outfile=/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b02_bun_rq1l9nbv/bundle.js"
+  ],
+  "elapsed_seconds": 0.02362246299162507,
+  "failed_operations": 0,
+  "metrics": {
+    "bundle_bytes": {
+      "unit": "bytes",
+      "value": 222551
+    }
+  },
+  "primary_value": 0.02362246299162507,
+  "raw_path": "raw/B02/workflow/default/bun/trial-05",
+  "reason": "",
+  "status": "PASS",
+  "trial": 5,
+  "valid_operations": 1
+}

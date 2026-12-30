@@ -1,0 +1,14 @@
+Initialize hono@5.0.6
+Initialize lodash-es@4.18.1
+Initialize zod@4.6.7
+Installed 3 packages in 5ms
+Reused 3 packages from cache
++++
+Downloaded 0 packages from JSR
+Downloaded 0 packages from npm
+
+Dependencies:
++ npm:hono 5.0.6
++ npm:lodash-es 4.18.1
++ npm:zod 4.6.7
+

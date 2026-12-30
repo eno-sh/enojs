@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_ws.mjs"
+  ],
+  "elapsed_seconds": 0.0,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/W03/native/default/enojs/trial-04",
+  "reason": "Runtime does not expose a native WebSocket server API.",
+  "status": "UNSUPPORTED",
+  "trial": 4,
+  "valid_operations": 0
+}

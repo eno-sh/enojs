@@ -1,0 +1,54 @@
+Check ../work_tmp/full_apps_workers_c1a79929/t03_graph/entry.ts
+TS2322 [ERROR]: Type 'string' is not assignable to type 'number'.
+export const bad000: number = "err_0";
+             ~~~~~~
+    at file:///var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/m000.ts:1:14
+
+TS2322 [ERROR]: Type 'string' is not assignable to type 'number'.
+export const bad001: number = "err_1";
+             ~~~~~~
+    at file:///var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/m001.ts:1:14
+
+TS2322 [ERROR]: Type 'string' is not assignable to type 'number'.
+export const bad002: number = "err_2";
+             ~~~~~~
+    at file:///var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/m002.ts:1:14
+
+TS2322 [ERROR]: Type 'string' is not assignable to type 'number'.
+export const bad003: number = "err_3";
+             ~~~~~~
+    at file:///var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/m003.ts:1:14
+
+TS2322 [ERROR]: Type 'string' is not assignable to type 'number'.
+export const bad004: number = "err_4";
+             ~~~~~~
+    at file:///var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/m004.ts:1:14
+
+TS2322 [ERROR]: Type 'string' is not assignable to type 'number'.
+export const bad005: number = "err_5";
+             ~~~~~~
+    at file:///var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/m005.ts:1:14
+
+TS2322 [ERROR]: Type 'string' is not assignable to type 'number'.
+export const bad006: number = "err_6";
+             ~~~~~~
+    at file:///var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/m006.ts:1:14
+
+TS2322 [ERROR]: Type 'string' is not assignable to type 'number'.
+export const bad007: number = "err_7";
+             ~~~~~~
+    at file:///var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/m007.ts:1:14
+
+TS2322 [ERROR]: Type 'string' is not assignable to type 'number'.
+export const bad008: number = "err_8";
+             ~~~~~~
+    at file:///var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/m008.ts:1:14
+
+TS2322 [ERROR]: Type 'string' is not assignable to type 'number'.
+export const bad009: number = "err_9";
+             ~~~~~~
+    at file:///var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/m009.ts:1:14
+
+Found 10 errors.
+
+error: Type checking failed.

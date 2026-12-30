@@ -1,0 +1,62 @@
+{
+  "case_id": "S01",
+  "client_cpu_percent_of_4_cores": 54.55516052655197,
+  "client_cpu_seconds": 43.64428699999999,
+  "client_errors": [],
+  "elapsed_seconds": 20.000072669,
+  "error_percent": 0,
+  "exit_code": 0,
+  "failed_operations": 0,
+  "max_ms": 10.431457,
+  "measure_argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/bin/http_load",
+    "--case",
+    "S01",
+    "--concurrency",
+    "16",
+    "--duration",
+    "20",
+    "--url",
+    "http://127.0.0.1:32000"
+  ],
+  "p50_ms": 0.132659,
+  "p90_ms": 0.268943,
+  "p95_ms": 0.331217,
+  "p99_ms": 0.787832,
+  "primary_value": 96473.0494699984,
+  "process_wall_seconds": 36.20894838900131,
+  "raw_latency_samples": "measurement-driver.json.gz",
+  "raw_path": "raw/S01/portable/c16/node/trial-03",
+  "ready_marker": "READY 32000",
+  "runtime": "node",
+  "runtime_argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server.mjs"
+  ],
+  "server_cpu_seconds_measurement": 17.480000000000004,
+  "server_sampled_peak_rss_mib": 96.80078125,
+  "status": "PASS",
+  "track": "portable",
+  "trial": 3,
+  "valid_operations": 1929468,
+  "variant": "c16",
+  "warmup_argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/bin/http_load",
+    "--case",
+    "S01",
+    "--concurrency",
+    "16",
+    "--duration",
+    "10",
+    "--url",
+    "http://127.0.0.1:32000"
+  ],
+  "warmup_exit_code": 0,
+  "warmup_summary": {
+    "client_cpu_percent_of_4_cores": 51.45091594721019,
+    "failed_operations": 0,
+    "operations": 1121076,
+    "valid": true,
+    "valid_operations": 1121076
+  }
+}

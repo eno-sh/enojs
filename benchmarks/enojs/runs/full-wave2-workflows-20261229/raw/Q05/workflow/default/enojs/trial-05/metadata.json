@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "--help"
+  ],
+  "elapsed_seconds": 0.0,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/Q05/workflow/default/enojs/trial-05",
+  "reason": "enojs has no built-in fmt/lint subcommands (only external npm tools; Deno exposes native `deno fmt` + `deno lint`).",
+  "status": "UNSUPPORTED",
+  "trial": 5,
+  "valid_operations": 0
+}

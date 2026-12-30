@@ -1,0 +1,1 @@
+RESULT {"case":"D04","track":"native","operations":5000,"elapsed_seconds":0.02250030000000001,"primary_value":222219.25929876478,"valid":true,"metrics":{"tx_count":500,"journal_mode":"wal"}}

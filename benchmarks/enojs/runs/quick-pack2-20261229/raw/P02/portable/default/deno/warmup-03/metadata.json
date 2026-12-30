@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+    "run",
+    "--no-prompt",
+    "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/var/tmp/enojs-benchmark-pack-20261229/work_tmp,/tmp",
+    "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/var/tmp/enojs-benchmark-pack-20261229/work_tmp,/tmp",
+    "--allow-net=127.0.0.1",
+    "--allow-env=CASE,TRACK,PORT,PRODUCTS_FILE,DOWNSTREAM_URL",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+  ],
+  "elapsed_seconds": 0.04124385499744676,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 41.24385499744676,
+  "reason": "",
+  "status": "PASS",
+  "valid_operations": 1
+}

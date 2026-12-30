@@ -1,0 +1,28 @@
+{
+  "trial": 2,
+  "status": "PASS",
+  "primary_value": 53.27109280905779,
+  "valid_operations": 1,
+  "failed_operations": 0,
+  "elapsed_seconds": 0.01877190699999997,
+  "process_wall_seconds": 0.23579183199763065,
+  "sampled_peak_rss_mib": 131.0546875,
+  "result": {
+    "case": "C02",
+    "variant": "default",
+    "elapsed_seconds": 0.01877190699999997,
+    "operations": 1,
+    "primary_value": 53.27109280905779,
+    "checksum": "84248752",
+    "valid": true,
+    "metrics": {
+      "filtered_count": 16745,
+      "sorted_count": 100000
+    }
+  },
+  "exit_code": 0,
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/core_workload.mjs"
+  ]
+}

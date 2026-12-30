@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/i05_bun_portable_9ah59ksb/watch.mjs"
+  ],
+  "elapsed_seconds": 10.044587324999156,
+  "failed_operations": 0,
+  "metrics": {
+    "distinct_edits_seen": {
+      "unit": "edits",
+      "value": 98
+    },
+    "observed_events": {
+      "unit": "events",
+      "value": 98
+    },
+    "p50_ms": {
+      "unit": "ms",
+      "value": 0.43689500307664275
+    }
+  },
+  "primary_value": 0.8659290033392608,
+  "raw_path": "raw/I05/portable/default/bun/trial-05",
+  "reason": "",
+  "status": "PASS",
+  "trial": 5,
+  "valid_operations": 98
+}

@@ -1,0 +1,24 @@
+{
+  "trial": 2,
+  "status": "PASS",
+  "primary_value": 0.006286048999754712,
+  "raw_path": "raw/PK03/workflow/default/bun/trial-02",
+  "valid_operations": 3,
+  "failed_operations": 0,
+  "elapsed_seconds": 0.006286048999754712,
+  "metrics": {
+    "node_modules_bytes": {
+      "value": 7496631,
+      "unit": "bytes"
+    }
+  },
+  "reason": "",
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "install",
+    "--frozen-lockfile",
+    "--ignore-scripts",
+    "--registry",
+    "http://127.0.0.1:44477"
+  ]
+}

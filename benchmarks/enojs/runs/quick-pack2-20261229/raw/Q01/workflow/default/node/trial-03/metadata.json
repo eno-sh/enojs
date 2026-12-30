@@ -1,0 +1,44 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "--test",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_00.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_01.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_02.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_03.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_04.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_05.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_06.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_07.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_08.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_09.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_10.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_11.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_12.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_13.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_14.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_15.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_16.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_17.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_18.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/suite_19.test.mjs"
+  ],
+  "elapsed_seconds": 0.3860413820075337,
+  "failed_operations": 0,
+  "metrics": {
+    "control_failure_detected": {
+      "unit": "bool",
+      "value": 1.0
+    },
+    "sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 69.28515625
+    }
+  },
+  "primary_value": 0.3860413820075337,
+  "raw_path": "raw/Q01/workflow/default/node/trial-03",
+  "reason": "",
+  "status": "PASS",
+  "trial": 3,
+  "valid_operations": 1000
+}

@@ -1,0 +1,14 @@
+Bundled 11 modules in 5ms
+
+  entry0.js            100 bytes  (entry point)
+  entry0-rdv51jk9.js   69 bytes   (chunk)
+  entry8.js            100 bytes  (entry point)
+  entry9.js            100 bytes  (entry point)
+  entry1.js            100 bytes  (entry point)
+  entry2.js            100 bytes  (entry point)
+  entry3.js            100 bytes  (entry point)
+  entry4.js            100 bytes  (entry point)
+  entry5.js            100 bytes  (entry point)
+  entry6.js            100 bytes  (entry point)
+  entry7.js            100 bytes  (entry point)
+

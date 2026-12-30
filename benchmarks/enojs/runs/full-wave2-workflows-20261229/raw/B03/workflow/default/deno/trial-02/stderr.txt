@@ -1,0 +1,14 @@
+⚠️  deno bundle is experimental and subject to changes
+Bundled 11 modules in 3ms
+  ../dist/entry8.js         91B
+  ../dist/entry9.js         91B
+  ../dist/entry0.js         91B
+  ../dist/entry1.js         91B
+  ../dist/entry2.js         91B
+  ../dist/entry3.js         91B
+  ../dist/entry4.js         91B
+  ../dist/entry5.js         91B
+  ../dist/entry6.js         91B
+  ../dist/entry7.js         91B
+  ../dist/chunk-XZUGTUFC.js 63B
+

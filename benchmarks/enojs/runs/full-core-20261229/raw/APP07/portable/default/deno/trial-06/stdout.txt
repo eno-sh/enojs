@@ -1,0 +1,1 @@
+RESULT {"case":"APP07","variant":"default","elapsed_seconds":0.062193918999999966,"operations":100,"primary_value":1607.874236064784,"checksum":"809ef01727bf38e5efeae25cfed6e6d35754be36ca4431baa304e4ff944e9a11","valid":true}

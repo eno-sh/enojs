@@ -1,0 +1,1 @@
+RESULT {"valid":true,"operations":67108864,"elapsed_seconds":0.033077134,"primary_value":1934.8713827503918}

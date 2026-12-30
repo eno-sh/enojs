@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/full_core_workload.mjs"
+  ],
+  "elapsed_seconds": 0.056251335990964435,
+  "failed_operations": 1,
+  "metrics": {
+    "process_wall_seconds": {
+      "unit": "seconds",
+      "value": 0.056251335990964435
+    },
+    "sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 135.70703125
+    }
+  },
+  "primary_value": null,
+  "raw_path": "raw/I03/portable/default/enojs/trial-06",
+  "reason": "rc=0 err=TypeError: undefined is not a function (evaluated from 'fs.writeSync')\n    at main (/var/tmp/enojs-benchmark-pack-20261229/full_core_workload.mjs:341:29)\n    at /var/tmp/enojs-benchmark-pack-20261229/",
+  "status": "FAILED_CORRECTNESS",
+  "trial": 6,
+  "valid_operations": 0
+}

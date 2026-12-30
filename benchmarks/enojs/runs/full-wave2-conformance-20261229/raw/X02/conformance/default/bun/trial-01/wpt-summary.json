@@ -1,0 +1,191 @@
+{
+  "wpt_commit": "268d47fe0e5c674060fc32e088cf956d754715b0",
+  "nonapplicable_filtered": 57,
+  "eligible": 114,
+  "passed": 89,
+  "failed": 25,
+  "pass_percentage": 78.0701754385965,
+  "by_area": {
+    "url": {
+      "pass": 17,
+      "fail": 2,
+      "skip": 0
+    },
+    "encoding": {
+      "pass": 23,
+      "fail": 2,
+      "skip": 0
+    },
+    "streams": {
+      "pass": 24,
+      "fail": 1,
+      "skip": 0
+    },
+    "WebCryptoAPI": {
+      "pass": 18,
+      "fail": 7,
+      "skip": 0
+    },
+    "fetch/api/basic": {
+      "pass": 2,
+      "fail": 7,
+      "skip": 14
+    },
+    "html/webappapis/timers": {
+      "pass": 5,
+      "fail": 6,
+      "skip": 0
+    }
+  },
+  "non_pass_sample": [
+    {
+      "area": "url",
+      "test": "url/url-origin.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":472,\"passed\":458,\"failed\":14}\n"
+    },
+    {
+      "area": "url",
+      "test": "url/urlencoded-parser.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":105,\"passed\":103,\"failed\":2}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/streams/backpressure.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":4,\"passed\":0,\"failed\":4}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/replacement-encodings.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":12,\"passed\":0,\"failed\":12}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-streams/owning-type-video-frame.tentative.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":5,\"passed\":0,\"failed\":5}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/encap_decap/encap_decap_keys.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":240,\"passed\":80,\"failed\":160}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/import_export/Hybrid-KEM_importKey.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":216,\"passed\":0,\"failed\":216}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/import_export/ML-KEM_importKey.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":324,\"passed\":216,\"failed\":108}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/import_export/KMAC_importKey.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":144,\"passed\":0,\"failed\":144}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/secure-curves/import_export/okp_importKey_Ed448.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":72,\"passed\":0,\"failed\":72}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/generateKey/failures_kmac.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":312,\"passed\":0,\"failed\":312}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/import_export/AES-OCB_importKey.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":72,\"passed\":0,\"failed\":72}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/response-url.sub.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":4,\"passed\":0,\"failed\":4}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/request-headers-case.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":2,\"passed\":0,\"failed\":2}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/split-byte-order-mark.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":5,\"passed\":0,\"failed\":5}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/historical.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":3,\"passed\":2,\"failed\":1}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/request-headers-nonascii.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/header-value-null-byte.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/header-value-combining.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":6,\"passed\":0,\"failed\":6}\n"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/type-long-setinterval.any.js",
+      "rc": 1,
+      "err": "(node:360805) TimeoutOverflowWarning: 4294967296 does not fit into a 32-bit signed integer.\nTimeout duration was set to 1.\n(Use `bun --trace-warnings ...` to sh"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/negative-setinterval.any.js",
+      "rc": 1,
+      "err": "(node:360811) TimeoutNegativeWarning: -100 is a negative number.\nTimeout duration was set to 1.\n(Use `bun --trace-warnings ...` to show where the warning was cr"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/evil-spec-example.any.js",
+      "rc": 1,
+      "err": "5228 |   t.done()\n5229 | }\n5230 | var log = '';\n5231 | function logger(s) { log += s + ' '; }\n5232 | \n5233 | setTimeout({ toString: function () {\n       ^\nTypeE"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/type-long-settimeout.any.js",
+      "rc": 1,
+      "err": "(node:360837) TimeoutOverflowWarning: 4294967296 does not fit into a 32-bit signed integer.\nTimeout duration was set to 1.\n(Use `bun --trace-warnings ...` to sh"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/clearinterval-from-callback.any.js",
+      "outcome": "TIMEOUT"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/zero-settimeout.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 60.10440375349604,
+  "valid_operations": 1,
+  "failed_operations": 0,
+  "elapsed_seconds": 0.016637715999999983,
+  "process_wall_seconds": 0.28253022800345207,
+  "sampled_peak_rss_mib": 162.06640625,
+  "result": {
+    "case": "C02",
+    "variant": "default",
+    "elapsed_seconds": 0.016637715999999983,
+    "operations": 1,
+    "primary_value": 60.10440375349604,
+    "checksum": "84248752",
+    "valid": true,
+    "metrics": {
+      "filtered_count": 16745,
+      "sorted_count": 100000
+    }
+  },
+  "exit_code": 0,
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/core_workload.mjs"
+  ]
+}

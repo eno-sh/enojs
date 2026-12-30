@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+    "run",
+    "--no-prompt",
+    "--allow-read=/var/tmp/enojs-benchmark-pack-20261229/scratch/quick-startup",
+    "--no-check",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/quick-startup/p01.mjs"
+  ],
+  "case_id": "P01",
+  "elapsed_seconds": 0.011638237003353424,
+  "exit_code": 0,
+  "kind": "measurement",
+  "primary_value": 11.638237003353424,
+  "raw_path": "raw/P01/deno/trial-27",
+  "reason": null,
+  "runtime": "deno",
+  "sampled_peak_rss_mib": null,
+  "status": "PASS",
+  "steady_rss_sample_count": 0,
+  "trial": 27
+}

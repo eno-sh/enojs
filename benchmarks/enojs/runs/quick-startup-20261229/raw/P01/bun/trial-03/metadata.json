@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/quick-startup/p01.mjs"
+  ],
+  "case_id": "P01",
+  "elapsed_seconds": 0.0035265599872218445,
+  "exit_code": 0,
+  "kind": "measurement",
+  "primary_value": 3.5265599872218445,
+  "raw_path": "raw/P01/bun/trial-03",
+  "reason": null,
+  "runtime": "bun",
+  "sampled_peak_rss_mib": null,
+  "status": "PASS",
+  "steady_rss_sample_count": 0,
+  "trial": 3
+}

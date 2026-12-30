@@ -1,12 +1,15 @@
-use eno_js::{ErrorKind, JsRoot, JsValue, JsVm, PropDescSpec};
+use eno_js::{ErrorKind, JsRoot, JsValue, JsVm, JsWeak, PropDescSpec};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use url::Url;
 use uuid::Uuid;
 
+const URL_HREF_KEY: &str = "__enoUrlHref";
+
 thread_local! {
     static OBJECT_URLS: RefCell<HashMap<usize, HashMap<String, JsRoot>>> = RefCell::new(HashMap::new());
+    static LAST_BASE_URL: RefCell<Option<(String, Url)>> = RefCell::new(None);
 }
 
 fn ensure_object_url_cleanup(vm: &JsVm) {
@@ -108,7 +111,11 @@ fn set_url_field(u: &mut Url, field: &str, val: &str) -> bool {
                 }
             } else if let Some((h, p)) = val.rsplit_once(':') {
                 let _ = u.set_host(Some(h));
-                let _ = u.set_port(if p.is_empty() { None } else { p.parse::<u16>().ok() });
+                let _ = u.set_port(if p.is_empty() {
+                    None
+                } else {
+                    p.parse::<u16>().ok()
+                });
             } else {
                 let _ = u.set_host(Some(val));
             }
@@ -119,7 +126,11 @@ fn set_url_field(u: &mut Url, field: &str, val: &str) -> bool {
             true
         }
         "port" => {
-            let _ = u.set_port(if val.is_empty() { None } else { val.trim().parse::<u16>().ok() });
+            let _ = u.set_port(if val.is_empty() {
+                None
+            } else {
+                val.trim().parse::<u16>().ok()
+            });
             true
         }
         "pathname" => {
@@ -140,30 +151,132 @@ fn set_url_field(u: &mut Url, field: &str, val: &str) -> bool {
     }
 }
 
-fn bind_url_accessors(
-    vm: &JsVm,
-    obj: JsValue,
-    state: Rc<RefCell<Url>>,
-) -> Result<(), JsValue> {
+fn parse_url_with_cached_base(
+    input: &str,
+    base: Option<&str>,
+) -> Result<Url, (bool, url::ParseError)> {
+    let Some(base_str) = base else {
+        return Url::parse(input).map_err(|err| (false, err));
+    };
+    LAST_BASE_URL.with(|cell| {
+        let mut guard = cell.borrow_mut();
+        if let Some((cached_str, cached_url)) = guard.as_ref() {
+            if cached_str == base_str {
+                return cached_url.join(input).map_err(|err| (false, err));
+            }
+        }
+        let parsed_base = Url::parse(base_str).map_err(|err| (true, err))?;
+        let joined = parsed_base.join(input).map_err(|err| (false, err));
+        *guard = Some((base_str.to_string(), parsed_base));
+        joined
+    })
+}
+
+fn fast_url_pathname(href: &str) -> &str {
+    let after_scheme = if let Some(rest) = href
+        .strip_prefix("http://")
+        .or_else(|| href.strip_prefix("https://"))
+        .or_else(|| href.strip_prefix("ws://"))
+        .or_else(|| href.strip_prefix("wss://"))
+    {
+        rest
+    } else {
+        return "";
+    };
+    let bytes = after_scheme.as_bytes();
+    let mut path_start = None;
+    for (idx, &b) in bytes.iter().enumerate() {
+        if b == b'/' {
+            path_start = Some(idx);
+            break;
+        }
+        if b == b'?' || b == b'#' {
+            return "/";
+        }
+    }
+    let Some(start) = path_start else {
+        return "/";
+    };
+    let mut end = bytes.len();
+    for (idx, &b) in bytes[start..].iter().enumerate() {
+        if b == b'?' || b == b'#' {
+            end = start + idx;
+            break;
+        }
+    }
+    &after_scheme[start..end]
+}
+
+fn read_url_href(vm: &JsVm, this: JsValue) -> Result<String, JsValue> {
+    vm.get(this, URL_HREF_KEY)?
+        .as_string()
+        .ok_or_else(|| vm.create_error(ErrorKind::TypeError, "Invalid URL receiver", None))
+}
+
+fn bind_url_accessors(vm: &JsVm, proto: JsValue) -> Result<(), JsValue> {
     for &field in &[
         "href", "protocol", "username", "password", "host", "hostname", "port", "pathname",
         "search", "hash",
     ] {
-        let st_get = state.clone();
-        let getter = vm.create_function(field, 0, move |vm, _, _| {
-            Ok(vm.string(&get_url_field(&st_get.borrow(), field)))
-        })?;
-        let st_set = state.clone();
-        let setter = vm.create_function(field, 1, move |vm, _, args| {
+        let getter = if field == "href" {
+            vm.create_shared_function(field, 0, |vm, this, _| vm.get(this, URL_HREF_KEY))?
+        } else if field == "pathname" {
+            vm.create_shared_function(field, 0, |vm, this, _| {
+                let href_val = vm.get(this, URL_HREF_KEY)?;
+                if !href_val.is_string() {
+                    return Err(vm.create_error(
+                        ErrorKind::TypeError,
+                        "Invalid URL receiver",
+                        None,
+                    ));
+                }
+                vm.with_utf8(href_val, |href| {
+                    let path = fast_url_pathname(href);
+                    if !path.is_empty() {
+                        return Ok(vm.string(path));
+                    }
+                    let parsed = Url::parse(href).map_err(|e| {
+                        vm.create_error(
+                            ErrorKind::TypeError,
+                            &format!("Invalid URL: {e}"),
+                            Some("ERR_INVALID_URL"),
+                        )
+                    })?;
+                    Ok(vm.string(parsed.path()))
+                })?
+            })?
+        } else {
+            vm.create_shared_function(field, 0, move |vm, this, _| {
+                let href = read_url_href(vm, this)?;
+                let parsed = Url::parse(&href).map_err(|e| {
+                    vm.create_error(
+                        ErrorKind::TypeError,
+                        &format!("Invalid URL: {e}"),
+                        Some("ERR_INVALID_URL"),
+                    )
+                })?;
+                Ok(vm.string(&get_url_field(&parsed, field)))
+            })?
+        };
+        let setter = vm.create_shared_function(field, 1, move |vm, this, args| {
             let val = vm.to_utf8(args.first().copied().unwrap_or_else(JsValue::undefined))?;
-            let ok = set_url_field(&mut st_set.borrow_mut(), field, &val);
+            let href = read_url_href(vm, this)?;
+            let mut parsed = Url::parse(&href).map_err(|e| {
+                vm.create_error(
+                    ErrorKind::TypeError,
+                    &format!("Invalid URL: {e}"),
+                    Some("ERR_INVALID_URL"),
+                )
+            })?;
+            let ok = set_url_field(&mut parsed, field, &val);
             if field == "href" && !ok {
                 return vm.throw_type_error("Invalid URL");
             }
+            vm.set(this, URL_HREF_KEY, vm.string(parsed.as_str()))?;
             Ok(vm.undefined())
         })?;
         vm.define_prop_val(
-            obj,
+            proto,
             vm.string(field),
             PropDescSpec {
                 value: None,
@@ -176,12 +289,19 @@ fn bind_url_accessors(
         )?;
     }
 
-    let st_origin = state;
-    let origin_getter = vm.create_function("origin", 0, move |vm, _, _| {
-        Ok(vm.string(&get_url_field(&st_origin.borrow(), "origin")))
+    let origin_getter = vm.create_shared_function("origin", 0, |vm, this, _| {
+        let href = read_url_href(vm, this)?;
+        let parsed = Url::parse(&href).map_err(|e| {
+            vm.create_error(
+                ErrorKind::TypeError,
+                &format!("Invalid URL: {e}"),
+                Some("ERR_INVALID_URL"),
+            )
+        })?;
+        Ok(vm.string(&get_url_field(&parsed, "origin")))
     })?;
     vm.define_prop_val(
-        obj,
+        proto,
         vm.string("origin"),
         PropDescSpec {
             value: None,
@@ -205,6 +325,39 @@ fn sync_url_fields(vm: &JsVm, obj: JsValue, u: &Url) -> Result<(), JsValue> {
     Ok(())
 }
 
+fn url_search_params_change_callback(
+    vm: &JsVm,
+    url_weak: JsWeak,
+) -> Rc<dyn Fn(&[(String, String)])> {
+    let callback_vm = vm.clone();
+    Rc::new(move |updated| {
+        let Some(url_obj) = url_weak.get() else {
+            return;
+        };
+        let Some(href) = callback_vm
+            .get(url_obj, URL_HREF_KEY)
+            .ok()
+            .and_then(|value| value.as_string())
+        else {
+            return;
+        };
+        let Ok(mut url) = Url::parse(&href) else {
+            return;
+        };
+        if updated.is_empty() {
+            url.set_query(None);
+        } else {
+            let mut ser = url::form_urlencoded::Serializer::new(String::new());
+            for (key, value) in updated {
+                ser.append_pair(key, value);
+            }
+            let query = ser.finish();
+            url.set_query(Some(&query));
+        }
+        let _ = callback_vm.set(url_obj, URL_HREF_KEY, callback_vm.string(url.as_str()));
+    })
+}
+
 fn make_search_params_instance(
     vm: &JsVm,
     proto: JsValue,
@@ -214,13 +367,14 @@ fn make_search_params_instance(
     let pairs = Rc::new(RefCell::new(initial_pairs));
     let obj = vm.create_object_with_proto(proto);
 
-    let update_size_and_notify = |vm: &JsVm, obj: JsValue, pairs: &Rc<RefCell<Vec<(String, String)>>>| {
-        let len = pairs.borrow().len();
-        let _ = vm.set(obj, "size", vm.int32(len as i32));
-        if let Some(cb) = &on_change {
-            cb(&pairs.borrow());
-        }
-    };
+    let update_size_and_notify =
+        |vm: &JsVm, obj: JsValue, pairs: &Rc<RefCell<Vec<(String, String)>>>| {
+            let len = pairs.borrow().len();
+            let _ = vm.set(obj, "size", vm.int32(len as i32));
+            if let Some(cb) = &on_change {
+                cb(&pairs.borrow());
+            }
+        };
     let _ = vm.set(obj, "size", vm.int32(pairs.borrow().len() as i32));
 
     let p = pairs.clone();
@@ -274,7 +428,11 @@ fn make_search_params_instance(
     let cb = on_change.clone();
     vm.set_method(obj, "delete", 1, move |vm, this, args| {
         let k = vm.to_utf8(args.first().copied().unwrap_or_else(JsValue::undefined))?;
-        let val_filter = args.get(1).filter(|v| !v.is_undefined()).map(|v| vm.to_utf8(*v)).transpose()?;
+        let val_filter = args
+            .get(1)
+            .filter(|v| !v.is_undefined())
+            .map(|v| vm.to_utf8(*v))
+            .transpose()?;
         p.borrow_mut().retain(|(ek, ev)| {
             if ek != &k {
                 return true;
@@ -296,7 +454,11 @@ fn make_search_params_instance(
     let p = pairs.clone();
     vm.set_method(obj, "get", 1, move |vm, _, args| {
         let k = vm.to_utf8(args.first().copied().unwrap_or_else(JsValue::undefined))?;
-        let found = p.borrow().iter().find(|(ek, _)| ek == &k).map(|(_, v)| v.clone());
+        let found = p
+            .borrow()
+            .iter()
+            .find(|(ek, _)| ek == &k)
+            .map(|(_, v)| v.clone());
         Ok(found.map_or_else(|| vm.null(), |s| vm.string(&s)))
     })?;
 
@@ -315,10 +477,15 @@ fn make_search_params_instance(
     let p = pairs.clone();
     vm.set_method(obj, "has", 1, move |vm, _, args| {
         let k = vm.to_utf8(args.first().copied().unwrap_or_else(JsValue::undefined))?;
-        let val_filter = args.get(1).filter(|v| !v.is_undefined()).map(|v| vm.to_utf8(*v)).transpose()?;
-        let ok = p.borrow().iter().any(|(ek, ev)| {
-            ek == &k && val_filter.as_ref().is_none_or(|vf| ev == vf)
-        });
+        let val_filter = args
+            .get(1)
+            .filter(|v| !v.is_undefined())
+            .map(|v| vm.to_utf8(*v))
+            .transpose()?;
+        let ok = p
+            .borrow()
+            .iter()
+            .any(|(ek, ev)| ek == &k && val_filter.as_ref().is_none_or(|vf| ev == vf));
         Ok(vm.bool(ok))
     })?;
 
@@ -475,60 +642,92 @@ pub fn register_url(vm: &JsVm) -> Result<JsValue, JsValue> {
 
     let url_proto = vm.create_object();
     let url_proto_root = url_proto.root();
-    vm.set_method(url_proto, "toString", 0, |vm, this, _| vm.get(this, "href"))?;
-    vm.set_method(url_proto, "toJSON", 0, |vm, this, _| vm.get(this, "href"))?;
+    vm.set_shared_method(url_proto, "toString", 0, |vm, this, _| {
+        vm.get(this, URL_HREF_KEY)
+    })?;
+    vm.set_shared_method(url_proto, "toJSON", 0, |vm, this, _| {
+        vm.get(this, URL_HREF_KEY)
+    })?;
+    bind_url_accessors(vm, url_proto)?;
 
     let sp_p2 = sp_proto_root.clone();
-    let up_r = url_proto_root.clone();
-    let url_ctor = vm.create_constructor("URL", 1, move |vm, _this, args| {
-        let input = vm.to_utf8(args.first().copied().unwrap_or_else(JsValue::undefined))?;
-        let base = args
-            .get(1)
-            .filter(|v| !v.is_undefined())
-            .map(|v| vm.to_utf8(*v))
-            .transpose()?;
-
-        let parsed = match base {
-            Some(b) => {
-                let base_url = Url::parse(&b)
-                    .map_err(|e| vm.create_error(ErrorKind::TypeError, &format!("Invalid base URL: {e}"), Some("ERR_INVALID_URL")))?;
-                base_url
-                    .join(&input)
-                    .map_err(|e| vm.create_error(ErrorKind::TypeError, &format!("Invalid URL: {e}"), Some("ERR_INVALID_URL")))?
+    let search_params_getter =
+        vm.create_shared_function("searchParams", 0, move |vm, this, _| {
+            if let Ok(existing) = vm.get(this, "__enoUrlSearchParams") {
+                if existing.is_object_like() {
+                    return Ok(existing);
+                }
             }
-            None => Url::parse(&input)
-                .map_err(|e| vm.create_error(ErrorKind::TypeError, &format!("Invalid URL: {e}"), Some("ERR_INVALID_URL")))?,
-        };
+            let href = read_url_href(vm, this)?;
+            let parsed = Url::parse(&href).map_err(|e| {
+                vm.create_error(
+                    ErrorKind::TypeError,
+                    &format!("Invalid URL: {e}"),
+                    Some("ERR_INVALID_URL"),
+                )
+            })?;
+            let pairs = parsed
+                .query_pairs()
+                .map(|(key, value)| (key.into_owned(), value.into_owned()))
+                .collect();
+            let search_params = make_search_params_instance(
+                vm,
+                sp_p2.value(),
+                pairs,
+                Some(url_search_params_change_callback(vm, JsWeak::new(this))),
+            )?;
+            vm.define_readonly(this, "__enoUrlSearchParams", search_params, false)?;
+            Ok(search_params)
+        })?;
+    vm.define_prop_val(
+        url_proto,
+        vm.string("searchParams"),
+        PropDescSpec {
+            value: None,
+            getter: Some(search_params_getter),
+            setter: None,
+            writable: false,
+            enumerable: true,
+            configurable: true,
+        },
+    )?;
+
+    let up_r = url_proto_root.clone();
+    let href_key_root = vm.string(URL_HREF_KEY).root();
+    let url_ctor = vm.create_constructor("URL", 1, move |vm, _this, args| {
+        let input_val = args.first().copied().unwrap_or_else(JsValue::undefined);
+        let base_val = args.get(1).copied().filter(|v| !v.is_undefined());
+
+        let parsed = vm.with_utf8(input_val, |input| match base_val {
+            Some(bv) => vm.with_utf8(bv, |base| parse_url_with_cached_base(input, Some(base))),
+            None => Ok(parse_url_with_cached_base(input, None)),
+        })??;
+        let parsed = parsed.map_err(|(is_base, e)| {
+            let prefix = if is_base {
+                "Invalid base URL"
+            } else {
+                "Invalid URL"
+            };
+            vm.create_error(
+                ErrorKind::TypeError,
+                &format!("{prefix}: {e}"),
+                Some("ERR_INVALID_URL"),
+            )
+        })?;
 
         let instance = vm.create_object_with_proto(up_r.value());
-        let state = Rc::new(RefCell::new(parsed));
-        bind_url_accessors(vm, instance, state.clone())?;
-
-        let pairs: Vec<(String, String)> = state
-            .borrow()
-            .query_pairs()
-            .map(|(k, v)| (k.into_owned(), v.into_owned()))
-            .collect();
-        let st_cb = state.clone();
-        let sp = make_search_params_instance(
-            vm,
-            sp_p2.value(),
-            pairs,
-            Some(Rc::new(move |updated: &[(String, String)]| {
-                let mut u = st_cb.borrow_mut();
-                if updated.is_empty() {
-                    u.set_query(None);
-                } else {
-                    let mut ser = url::form_urlencoded::Serializer::new(String::new());
-                    for (k, v) in updated {
-                        ser.append_pair(k, v);
-                    }
-                    let q = ser.finish();
-                    u.set_query(Some(&q));
-                }
-            })),
+        vm.define_prop_val(
+            instance,
+            href_key_root.value(),
+            PropDescSpec {
+                value: Some(vm.string(parsed.as_str())),
+                getter: None,
+                setter: None,
+                writable: true,
+                enumerable: false,
+                configurable: false,
+            },
         )?;
-        vm.set(instance, "searchParams", sp)?;
         Ok(instance)
     })?;
     vm.set(url_ctor, "prototype", url_proto)?;
@@ -539,7 +738,9 @@ pub fn register_url(vm: &JsVm) -> Result<JsValue, JsValue> {
         if !can_parse_url_args(vm, args) {
             return Ok(vm.null());
         }
-        Ok(vm.construct(url_ctor_r.value(), args).unwrap_or_else(|_| vm.null()))
+        Ok(vm
+            .construct(url_ctor_r.value(), args)
+            .unwrap_or_else(|_| vm.null()))
     })?;
 
     vm.set_method(url_ctor, "canParse", 1, |vm, _, args| {
@@ -597,8 +798,9 @@ pub fn register_url(vm: &JsVm) -> Result<JsValue, JsValue> {
         } else {
             vm.to_utf8(args[0])?
         };
-        let u = Url::parse(&s)
-            .map_err(|e| vm.create_error(ErrorKind::TypeError, &format!("Invalid URL: {e}"), None))?;
+        let u = Url::parse(&s).map_err(|e| {
+            vm.create_error(ErrorKind::TypeError, &format!("Invalid URL: {e}"), None)
+        })?;
         if u.scheme() != "file" {
             return vm.throw_type_error("The URL must be of scheme file");
         }
@@ -623,22 +825,33 @@ pub fn register_url(vm: &JsVm) -> Result<JsValue, JsValue> {
         } else {
             Url::from_file_path(&abs)
         }
-        .map_err(|_| vm.create_error(ErrorKind::TypeError, "Cannot convert path to file URL", None))?;
+        .map_err(|_| {
+            vm.create_error(
+                ErrorKind::TypeError,
+                "Cannot convert path to file URL",
+                None,
+            )
+        })?;
         vm.construct(url_ctor, &[vm.string(u.as_str())])
     })?;
 
     vm.set_method(mod_obj, "parse", 1, |vm, _, args| {
         let s = vm.to_utf8(args[0])?;
-        let u = Url::parse(&s).or_else(|_| Url::parse(&format!("http://localhost/{}", s.trim_start_matches('/'))));
+        let u = Url::parse(&s)
+            .or_else(|_| Url::parse(&format!("http://localhost/{}", s.trim_start_matches('/'))));
         let Ok(parsed) = u else {
             return Ok(vm.create_object());
         };
         let o = vm.create_object();
         sync_url_fields(vm, o, &parsed)?;
-        vm.set_str(o, "path", &match parsed.query() {
-            Some(q) => format!("{}?{q}", parsed.path()),
-            None => parsed.path().to_string(),
-        })?;
+        vm.set_str(
+            o,
+            "path",
+            &match parsed.query() {
+                Some(q) => format!("{}?{q}", parsed.path()),
+                None => parsed.path().to_string(),
+            },
+        )?;
         Ok(o)
     })?;
 

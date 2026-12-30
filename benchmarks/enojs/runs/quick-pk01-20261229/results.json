@@ -1,0 +1,670 @@
+{
+  "schema_version": "1.0",
+  "run_id": "quick-pk01-20261229",
+  "lock_sha256": "28340928d59d47bebeadae1fa38e96d3d9b6616f0990e349b33db3876f8044e2",
+  "manifest_sha256": "8f948aa9724bf0d32ade8ba44f9b0aac80bb2c9ddddd593df2e941bc84ed7bb3",
+  "environment_path": "../../environment.json",
+  "capabilities_path": "../../capabilities.json",
+  "measurement_config": {
+    "seed": 20261229,
+    "cases": [
+      "PK01"
+    ],
+    "trials": 5,
+    "runner": "run_packages.py"
+  },
+  "records": [
+    {
+      "case_id": "PK01",
+      "category": "Packages",
+      "tier": "quick",
+      "track": "workflow",
+      "variant": "default",
+      "runtime": "enojs",
+      "status": "PASS",
+      "primary_metric": "seconds",
+      "unit": "seconds",
+      "direction": "lower",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 0.038379347999580204,
+          "raw_path": "raw/PK01/workflow/default/enojs/trial-01",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.038379347999580204,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497669,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "ci"
+          ]
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 0.03803810599492863,
+          "raw_path": "raw/PK01/workflow/default/enojs/trial-02",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.03803810599492863,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497669,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "ci"
+          ]
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 0.039638215996092185,
+          "raw_path": "raw/PK01/workflow/default/enojs/trial-03",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.039638215996092185,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497669,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "ci"
+          ]
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 0.0405365240003448,
+          "raw_path": "raw/PK01/workflow/default/enojs/trial-04",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.0405365240003448,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497669,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "ci"
+          ]
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 0.04042177100200206,
+          "raw_path": "raw/PK01/workflow/default/enojs/trial-05",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.04042177100200206,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497669,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "ci"
+          ]
+        }
+      ],
+      "evidence_path": "raw/PK01/workflow/default/enojs",
+      "reason": "",
+      "summary": {
+        "median": 0.039638215996092185,
+        "ci95_low": 0.03803810599492863,
+        "ci95_high": 0.0405365240003448,
+        "rank": 3,
+        "valid_trials": 5,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 99.45030942083604,
+        "absolute_gap": 0.019764485987252556,
+        "metrics": {
+          "min": {
+            "value": 0.03803810599492863,
+            "unit": "seconds"
+          },
+          "max": {
+            "value": 0.0405365240003448,
+            "unit": "seconds"
+          },
+          "iqr": {
+            "value": 0.002042423002421856,
+            "unit": "seconds"
+          },
+          "mad": {
+            "value": 0.0008983080042526126,
+            "unit": "seconds"
+          },
+          "speed_factor": {
+            "value": 0.5013780138540777,
+            "unit": "x_of_leader"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "PK01",
+      "category": "Packages",
+      "tier": "quick",
+      "track": "workflow",
+      "variant": "default",
+      "runtime": "node",
+      "status": "PASS",
+      "primary_metric": "seconds",
+      "unit": "seconds",
+      "direction": "lower",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 0.3458314379968215,
+          "raw_path": "raw/PK01/workflow/default/node/trial-01",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.3458314379968215,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497487,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/npm",
+            "ci",
+            "--ignore-scripts",
+            "--no-audit",
+            "--no-fund",
+            "--registry",
+            "http://127.0.0.1:38057"
+          ]
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 0.3248339220008347,
+          "raw_path": "raw/PK01/workflow/default/node/trial-02",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.3248339220008347,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497487,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/npm",
+            "ci",
+            "--ignore-scripts",
+            "--no-audit",
+            "--no-fund",
+            "--registry",
+            "http://127.0.0.1:38057"
+          ]
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 0.31310570100322366,
+          "raw_path": "raw/PK01/workflow/default/node/trial-03",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.31310570100322366,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497487,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/npm",
+            "ci",
+            "--ignore-scripts",
+            "--no-audit",
+            "--no-fund",
+            "--registry",
+            "http://127.0.0.1:38057"
+          ]
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 0.36239020599168725,
+          "raw_path": "raw/PK01/workflow/default/node/trial-04",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.36239020599168725,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497487,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/npm",
+            "ci",
+            "--ignore-scripts",
+            "--no-audit",
+            "--no-fund",
+            "--registry",
+            "http://127.0.0.1:38057"
+          ]
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 0.3464418340008706,
+          "raw_path": "raw/PK01/workflow/default/node/trial-05",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.3464418340008706,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497487,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/npm",
+            "ci",
+            "--ignore-scripts",
+            "--no-audit",
+            "--no-fund",
+            "--registry",
+            "http://127.0.0.1:38057"
+          ]
+        }
+      ],
+      "evidence_path": "raw/PK01/workflow/default/node",
+      "reason": "",
+      "summary": {
+        "median": 0.3458314379968215,
+        "ci95_low": 0.31310570100322366,
+        "ci95_high": 0.36239020599168725,
+        "rank": 4,
+        "valid_trials": 5,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 1640.1435857435881,
+        "absolute_gap": 0.32595770798798185,
+        "metrics": {
+          "min": {
+            "value": 0.31310570100322366,
+            "unit": "seconds"
+          },
+          "max": {
+            "value": 0.36239020599168725,
+            "unit": "seconds"
+          },
+          "iqr": {
+            "value": 0.021607912000035867,
+            "unit": "seconds"
+          },
+          "mad": {
+            "value": 0.016558767994865775,
+            "unit": "seconds"
+          },
+          "speed_factor": {
+            "value": 0.05746652219924057,
+            "unit": "x_of_leader"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "PK01",
+      "category": "Packages",
+      "tier": "quick",
+      "track": "workflow",
+      "variant": "default",
+      "runtime": "bun",
+      "status": "PASS",
+      "primary_metric": "seconds",
+      "unit": "seconds",
+      "direction": "lower",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 0.01921282900730148,
+          "raw_path": "raw/PK01/workflow/default/bun/trial-01",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.01921282900730148,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7496631,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "install",
+            "--frozen-lockfile",
+            "--ignore-scripts",
+            "--registry",
+            "http://127.0.0.1:38057"
+          ]
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 0.020596043003024533,
+          "raw_path": "raw/PK01/workflow/default/bun/trial-02",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.020596043003024533,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7496631,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "install",
+            "--frozen-lockfile",
+            "--ignore-scripts",
+            "--registry",
+            "http://127.0.0.1:38057"
+          ]
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 0.020310905994847417,
+          "raw_path": "raw/PK01/workflow/default/bun/trial-03",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.020310905994847417,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7496631,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "install",
+            "--frozen-lockfile",
+            "--ignore-scripts",
+            "--registry",
+            "http://127.0.0.1:38057"
+          ]
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 0.018793098992318846,
+          "raw_path": "raw/PK01/workflow/default/bun/trial-04",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.018793098992318846,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7496631,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "install",
+            "--frozen-lockfile",
+            "--ignore-scripts",
+            "--registry",
+            "http://127.0.0.1:38057"
+          ]
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 0.01987373000883963,
+          "raw_path": "raw/PK01/workflow/default/bun/trial-05",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.01987373000883963,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7496631,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "install",
+            "--frozen-lockfile",
+            "--ignore-scripts",
+            "--registry",
+            "http://127.0.0.1:38057"
+          ]
+        }
+      ],
+      "evidence_path": "raw/PK01/workflow/default/bun",
+      "reason": "",
+      "summary": {
+        "median": 0.01987373000883963,
+        "ci95_low": 0.018793098992318846,
+        "ci95_high": 0.020596043003024533,
+        "rank": 1,
+        "valid_trials": 5,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "absolute_gap": 0.0,
+        "metrics": {
+          "min": {
+            "value": 0.018793098992318846,
+            "unit": "seconds"
+          },
+          "max": {
+            "value": 0.020596043003024533,
+            "unit": "seconds"
+          },
+          "iqr": {
+            "value": 0.0010980769875459373,
+            "unit": "seconds"
+          },
+          "mad": {
+            "value": 0.00066090100153815,
+            "unit": "seconds"
+          },
+          "speed_factor": {
+            "value": 1.0,
+            "unit": "x_of_leader"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "PK01",
+      "category": "Packages",
+      "tier": "quick",
+      "track": "workflow",
+      "variant": "default",
+      "runtime": "deno",
+      "status": "PASS",
+      "primary_metric": "seconds",
+      "unit": "seconds",
+      "direction": "lower",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 0.027790424996055663,
+          "raw_path": "raw/PK01/workflow/default/deno/trial-01",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.027790424996055663,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497806,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "install",
+            "--node-modules-dir=auto",
+            "--frozen-lockfile",
+            "--no-prompt"
+          ]
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 0.02768156200181693,
+          "raw_path": "raw/PK01/workflow/default/deno/trial-02",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.02768156200181693,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497806,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "install",
+            "--node-modules-dir=auto",
+            "--frozen-lockfile",
+            "--no-prompt"
+          ]
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 0.026802171996678226,
+          "raw_path": "raw/PK01/workflow/default/deno/trial-03",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.026802171996678226,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497806,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "install",
+            "--node-modules-dir=auto",
+            "--frozen-lockfile",
+            "--no-prompt"
+          ]
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 0.029527651000535116,
+          "raw_path": "raw/PK01/workflow/default/deno/trial-04",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.029527651000535116,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497806,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "install",
+            "--node-modules-dir=auto",
+            "--frozen-lockfile",
+            "--no-prompt"
+          ]
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 0.030871206006850116,
+          "raw_path": "raw/PK01/workflow/default/deno/trial-05",
+          "valid_operations": 3,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.030871206006850116,
+          "metrics": {
+            "node_modules_bytes": {
+              "value": 7497806,
+              "unit": "bytes"
+            }
+          },
+          "reason": "",
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "install",
+            "--node-modules-dir=auto",
+            "--frozen-lockfile",
+            "--no-prompt"
+          ]
+        }
+      ],
+      "evidence_path": "raw/PK01/workflow/default/deno",
+      "reason": "",
+      "summary": {
+        "median": 0.027790424996055663,
+        "ci95_low": 0.026802171996678226,
+        "ci95_high": 0.030871206006850116,
+        "rank": 2,
+        "valid_trials": 5,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 39.83497302063965,
+        "absolute_gap": 0.007916694987216033,
+        "metrics": {
+          "min": {
+            "value": 0.026802171996678226,
+            "unit": "seconds"
+          },
+          "max": {
+            "value": 0.030871206006850116,
+            "unit": "seconds"
+          },
+          "iqr": {
+            "value": 0.0018460889987181872,
+            "unit": "seconds"
+          },
+          "mad": {
+            "value": 0.000988252999377437,
+            "unit": "seconds"
+          },
+          "speed_factor": {
+            "value": 0.715128682330707,
+            "unit": "x_of_leader"
+          }
+        }
+      }
+    }
+  ]
+}

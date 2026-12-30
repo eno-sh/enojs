@@ -1,0 +1,1 @@
+RESULT {"case":"N06","variant":"default","elapsed_seconds":0.13340152900000002,"operations":1000,"failed_operations":0,"primary_value":7496.165954739543,"valid":true}

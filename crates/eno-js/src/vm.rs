@@ -1,8 +1,10 @@
 use crate::error::{EnoJsError, ErrorKind};
-use crate::ffi::{self, EnoGoalCheckFn, EnoHostCallbacks, EnoJsValue, EnoModuleHandle, EnoResult, EnoVm};
+use crate::ffi::{
+    self, EnoGoalCheckFn, EnoHostCallbacks, EnoJsValue, EnoModuleHandle, EnoResult, EnoVm,
+};
 use crate::value::{
-    BufferInfo, BufferKind, JsFinalizer, JsModule, JsPromiseCap, JsRoot, JsValue, JsWeak,
-    PromiseState, PropDescSpec, take_ffi_bytes, take_ffi_string,
+    take_ffi_bytes, take_ffi_string, BufferInfo, BufferKind, JsFinalizer, JsModule, JsPromiseCap,
+    JsRoot, JsValue, JsWeak, PromiseState, PropDescSpec,
 };
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -32,7 +34,7 @@ struct HostDispatchState {
     resolver: RefCell<Option<Rc<ModuleResolverFn>>>,
     spinner: RefCell<Option<Rc<SpinEventLoopFn>>>,
     import_meta_hook: RefCell<Option<Rc<ImportMetaFn>>>,
-    finalize_hook: RefCell<Option<Rc<FinalizeFn>>>,
+    finalize_hooks: RefCell<Vec<Rc<FinalizeFn>>>,
     destroy_hooks: RefCell<Vec<Box<dyn FnOnce()>>>,
 }
 
@@ -58,13 +60,13 @@ impl Drop for JsVmCore {
                 let resolver = dispatch.resolver.borrow_mut().take();
                 let spinner = dispatch.spinner.borrow_mut().take();
                 let import_meta_hook = dispatch.import_meta_hook.borrow_mut().take();
-                let finalize_hook = dispatch.finalize_hook.borrow_mut().take();
+                let finalize_hooks = std::mem::take(&mut *dispatch.finalize_hooks.borrow_mut());
                 let had_any = !hooks.is_empty()
                     || !callbacks.is_empty()
                     || resolver.is_some()
                     || spinner.is_some()
                     || import_meta_hook.is_some()
-                    || finalize_hook.is_some();
+                    || !finalize_hooks.is_empty();
                 for h in hooks {
                     h();
                 }
@@ -72,7 +74,7 @@ impl Drop for JsVmCore {
                 drop(resolver);
                 drop(spinner);
                 drop(import_meta_hook);
-                drop(finalize_hook);
+                drop(finalize_hooks);
                 if !had_any {
                     break;
                 }
@@ -99,7 +101,7 @@ impl JsVm {
             resolver: RefCell::new(None),
             spinner: RefCell::new(None),
             import_meta_hook: RefCell::new(None),
-            finalize_hook: RefCell::new(None),
+            finalize_hooks: RefCell::new(Vec::new()),
             destroy_hooks: RefCell::new(Vec::new()),
         });
         let dispatch_ptr = Box::into_raw(dispatch_box);
@@ -129,7 +131,8 @@ impl JsVm {
             dispatch: dispatch_ptr,
         });
         ACTIVE_VMS.with(|map| {
-            map.borrow_mut().insert(dispatch_ptr as usize, Rc::downgrade(&core));
+            map.borrow_mut()
+                .insert(dispatch_ptr as usize, Rc::downgrade(&core));
         });
         Ok(Self {
             core,
@@ -178,7 +181,19 @@ impl JsVm {
     where
         F: Fn(u64) + 'static,
     {
-        *self.dispatch().finalize_hook.borrow_mut() = Some(Rc::new(Box::new(hook)));
+        let mut hooks = self.dispatch().finalize_hooks.borrow_mut();
+        hooks.clear();
+        hooks.push(Rc::new(Box::new(hook)));
+    }
+
+    pub fn add_finalize_hook<F>(&self, hook: F)
+    where
+        F: Fn(u64) + 'static,
+    {
+        self.dispatch()
+            .finalize_hooks
+            .borrow_mut()
+            .push(Rc::new(Box::new(hook)));
     }
 
     pub fn drain_finalizers(&self) {
@@ -241,8 +256,9 @@ impl JsVm {
 
     pub fn create_array(&self, items: &[JsValue]) -> JsValue {
         let raw_items: Vec<EnoJsValue> = items.iter().map(|v| v.raw()).collect();
-        let res =
-            unsafe { ffi::eno_js_array_create(self.raw_ptr(), raw_items.as_ptr(), raw_items.len()) };
+        let res = unsafe {
+            ffi::eno_js_array_create(self.raw_ptr(), raw_items.as_ptr(), raw_items.len())
+        };
         debug_assert!(res.ok);
         JsValue::from_raw(res.value)
     }
@@ -263,10 +279,20 @@ impl JsVm {
     where
         F: FnMut(&JsVm, JsValue, &[JsValue]) -> Result<JsValue, JsValue> + 'static,
     {
-        self.register_callback(name, arity, false, HostCallback::Exclusive(Rc::new(RefCell::new(Box::new(f)))))
+        self.register_callback(
+            name,
+            arity,
+            false,
+            HostCallback::Exclusive(Rc::new(RefCell::new(Box::new(f)))),
+        )
     }
 
-    pub fn create_shared_function<F>(&self, name: &str, arity: i32, f: F) -> Result<JsValue, JsValue>
+    pub fn create_shared_function<F>(
+        &self,
+        name: &str,
+        arity: i32,
+        f: F,
+    ) -> Result<JsValue, JsValue>
     where
         F: Fn(&JsVm, JsValue, &[JsValue]) -> Result<JsValue, JsValue> + 'static,
     {
@@ -277,7 +303,12 @@ impl JsVm {
     where
         F: FnMut(&JsVm, JsValue, &[JsValue]) -> Result<JsValue, JsValue> + 'static,
     {
-        self.register_callback(name, arity, true, HostCallback::Exclusive(Rc::new(RefCell::new(Box::new(f)))))
+        self.register_callback(
+            name,
+            arity,
+            true,
+            HostCallback::Exclusive(Rc::new(RefCell::new(Box::new(f)))),
+        )
     }
 
     fn register_callback(
@@ -360,17 +391,50 @@ impl JsVm {
         }
     }
 
-    pub fn to_utf8(&self, val: JsValue) -> Result<String, JsValue> {
-        let mut out = ffi::EnoString {
-            ptr: std::ptr::null_mut(),
-            len: 0,
+    pub fn with_utf8<R, F>(&self, val: JsValue, f: F) -> Result<R, JsValue>
+    where
+        F: FnOnce(&str) -> R,
+    {
+        struct Ctx<R, F> {
+            f: Option<F>,
+            out: Option<R>,
+        }
+        extern "C" fn visit<R, F>(ctx: *mut c_void, ptr: *const u8, len: usize)
+        where
+            F: FnOnce(&str) -> R,
+        {
+            let ctx = unsafe { &mut *ctx.cast::<Ctx<R, F>>() };
+            let bytes = if ptr.is_null() || len == 0 {
+                &[]
+            } else {
+                unsafe { std::slice::from_raw_parts(ptr, len) }
+            };
+            let s = unsafe { std::str::from_utf8_unchecked(bytes) };
+            if let Some(func) = ctx.f.take() {
+                ctx.out = Some(func(s));
+            }
+        }
+        let mut ctx = Ctx {
+            f: Some(f),
+            out: None,
         };
-        let res = unsafe { ffi::eno_js_to_utf8(self.raw_ptr(), val.raw(), &mut out) };
+        let res = unsafe {
+            ffi::eno_js_to_utf8_cb(
+                self.raw_ptr(),
+                val.raw(),
+                (&raw mut ctx).cast::<c_void>(),
+                visit::<R, F>,
+            )
+        };
         if res.ok {
-            Ok(take_ffi_string(out))
+            Ok(ctx.out.expect("utf8 visitor did not run"))
         } else {
             Err(JsValue::from_raw(res.value))
         }
+    }
+
+    pub fn to_utf8(&self, val: JsValue) -> Result<String, JsValue> {
+        self.with_utf8(val, str::to_owned)
     }
 
     pub fn extract_bytes(&self, val: JsValue) -> Option<Vec<u8>> {
@@ -394,11 +458,17 @@ impl JsVm {
     pub fn array_len(&self, arr: JsValue) -> Option<usize> {
         let mut ok = false;
         let len = unsafe { ffi::eno_js_array_length(self.raw_ptr(), arr.raw(), &mut ok) };
-        if ok { Some(len) } else { None }
+        if ok {
+            Some(len)
+        } else {
+            None
+        }
     }
 
     pub fn get(&self, obj: JsValue, key: &str) -> Result<JsValue, JsValue> {
-        wrap_res(unsafe { ffi::eno_js_object_get(self.raw_ptr(), obj.raw(), key.as_ptr(), key.len()) })
+        wrap_res(unsafe {
+            ffi::eno_js_object_get(self.raw_ptr(), obj.raw(), key.as_ptr(), key.len())
+        })
     }
 
     pub fn get_index(&self, obj: JsValue, idx: u32) -> Result<JsValue, JsValue> {
@@ -407,7 +477,13 @@ impl JsVm {
 
     pub fn set(&self, obj: JsValue, key: &str, val: JsValue) -> Result<(), JsValue> {
         let res = unsafe {
-            ffi::eno_js_object_set(self.raw_ptr(), obj.raw(), key.as_ptr(), key.len(), val.raw())
+            ffi::eno_js_object_set(
+                self.raw_ptr(),
+                obj.raw(),
+                key.as_ptr(),
+                key.len(),
+                val.raw(),
+            )
         };
         if res.ok {
             Ok(())
@@ -416,8 +492,30 @@ impl JsVm {
         }
     }
 
+    pub fn set_direct(&self, obj: JsValue, key: &str, val: JsValue) -> Result<(), JsValue> {
+        let res = unsafe {
+            ffi::eno_js_object_set_direct(
+                self.raw_ptr(),
+                obj.raw(),
+                key.as_ptr(),
+                key.len(),
+                val.raw(),
+            )
+        };
+        if res.ok {
+            Ok(())
+        } else {
+            Err(JsValue::from_raw(res.value))
+        }
+    }
+
+    pub fn set_direct_str(&self, obj: JsValue, key: &str, val: &str) -> Result<(), JsValue> {
+        self.set_direct(obj, key, self.string(val))
+    }
+
     pub fn set_index(&self, obj: JsValue, idx: u32, val: JsValue) -> Result<(), JsValue> {
-        let res = unsafe { ffi::eno_js_object_set_index(self.raw_ptr(), obj.raw(), idx, val.raw()) };
+        let res =
+            unsafe { ffi::eno_js_object_set_index(self.raw_ptr(), obj.raw(), idx, val.raw()) };
         if res.ok {
             Ok(())
         } else {
@@ -449,7 +547,13 @@ impl JsVm {
         }
     }
 
-    pub fn set_method<F>(&self, obj: JsValue, name: &str, arity: i32, f: F) -> Result<JsValue, JsValue>
+    pub fn set_method<F>(
+        &self,
+        obj: JsValue,
+        name: &str,
+        arity: i32,
+        f: F,
+    ) -> Result<JsValue, JsValue>
     where
         F: FnMut(&JsVm, JsValue, &[JsValue]) -> Result<JsValue, JsValue> + 'static,
     {
@@ -458,7 +562,13 @@ impl JsVm {
         Ok(fn_val)
     }
 
-    pub fn set_shared_method<F>(&self, obj: JsValue, name: &str, arity: i32, f: F) -> Result<JsValue, JsValue>
+    pub fn set_shared_method<F>(
+        &self,
+        obj: JsValue,
+        name: &str,
+        arity: i32,
+        f: F,
+    ) -> Result<JsValue, JsValue>
     where
         F: Fn(&JsVm, JsValue, &[JsValue]) -> Result<JsValue, JsValue> + 'static,
     {
@@ -474,13 +584,7 @@ impl JsVm {
     pub fn has_own(&self, obj: JsValue, key: &str) -> Result<bool, JsValue> {
         let mut out = false;
         let res = unsafe {
-            ffi::eno_js_object_has_own(
-                self.raw_ptr(),
-                obj.raw(),
-                key.as_ptr(),
-                key.len(),
-                &mut out,
-            )
+            ffi::eno_js_object_has_own(self.raw_ptr(), obj.raw(), key.as_ptr(), key.len(), &mut out)
         };
         if res.ok {
             Ok(out)
@@ -500,6 +604,56 @@ impl JsVm {
         Ok(out)
     }
 
+    pub fn for_each_own_prop<F>(&self, obj: JsValue, f: F) -> Result<(), JsValue>
+    where
+        F: FnMut(&str, JsValue) -> Result<(), JsValue>,
+    {
+        struct Ctx<F> {
+            f: F,
+            err: Option<JsValue>,
+        }
+        extern "C" fn visit<F>(
+            ctx: *mut c_void,
+            key_ptr: *const u8,
+            key_len: usize,
+            val: ffi::EnoJsValue,
+        ) -> bool
+        where
+            F: FnMut(&str, JsValue) -> Result<(), JsValue>,
+        {
+            let ctx = unsafe { &mut *ctx.cast::<Ctx<F>>() };
+            let bytes = if key_ptr.is_null() || key_len == 0 {
+                &[]
+            } else {
+                unsafe { std::slice::from_raw_parts(key_ptr, key_len) }
+            };
+            let key = unsafe { std::str::from_utf8_unchecked(bytes) };
+            match (ctx.f)(key, JsValue::from_raw(val)) {
+                Ok(()) => true,
+                Err(err) => {
+                    ctx.err = Some(err);
+                    false
+                }
+            }
+        }
+        let mut ctx = Ctx { f, err: None };
+        let res = unsafe {
+            ffi::eno_js_object_for_each_own_prop(
+                self.raw_ptr(),
+                obj.raw(),
+                (&raw mut ctx).cast::<c_void>(),
+                visit::<F>,
+            )
+        };
+        if !res.ok {
+            return Err(JsValue::from_raw(res.value));
+        }
+        if let Some(err) = ctx.err {
+            return Err(err);
+        }
+        Ok(())
+    }
+
     pub fn own_keys(&self, obj: JsValue) -> Result<Vec<JsValue>, JsValue> {
         let arr = wrap_res(unsafe { ffi::eno_js_object_own_keys(self.raw_ptr(), obj.raw()) })?;
         let len = self.array_len(arr).unwrap_or(0);
@@ -511,7 +665,8 @@ impl JsVm {
     }
 
     pub fn set_prototype(&self, obj: JsValue, proto: JsValue) -> Result<bool, JsValue> {
-        let res = unsafe { ffi::eno_js_object_set_prototype(self.raw_ptr(), obj.raw(), proto.raw()) };
+        let res =
+            unsafe { ffi::eno_js_object_set_prototype(self.raw_ptr(), obj.raw(), proto.raw()) };
         if res.ok {
             Ok(JsValue::from_raw(res.value).to_bool())
         } else {
@@ -555,7 +710,12 @@ impl JsVm {
     pub fn construct(&self, ctor: JsValue, args: &[JsValue]) -> Result<JsValue, JsValue> {
         let raw_args: Vec<EnoJsValue> = args.iter().map(|v| v.raw()).collect();
         wrap_res(unsafe {
-            ffi::eno_js_construct(self.raw_ptr(), ctor.raw(), raw_args.as_ptr(), raw_args.len())
+            ffi::eno_js_construct(
+                self.raw_ptr(),
+                ctor.raw(),
+                raw_args.as_ptr(),
+                raw_args.len(),
+            )
         })
     }
 
@@ -839,7 +999,10 @@ impl JsVm {
         }
     }
 
-    pub fn create_array_buffer_uninit(&self, byte_length: usize) -> Result<(JsValue, *mut u8), JsValue> {
+    pub fn create_array_buffer_uninit(
+        &self,
+        byte_length: usize,
+    ) -> Result<(JsValue, *mut u8), JsValue> {
         let mut ptr = std::ptr::null_mut();
         let val = wrap_res(unsafe {
             ffi::eno_js_arraybuffer_create(self.raw_ptr(), byte_length, &mut ptr)
@@ -1281,16 +1444,18 @@ extern "C" fn trampoline_populate_import_meta(
 }
 
 extern "C" fn trampoline_finalize(host_ctx: *mut c_void, finalizer_id: u64) {
-    let hook_opt = if let Some(vm) = current_vm_for(host_ctx) {
-        vm.dispatch().finalize_hook.borrow().clone()
+    let hooks = if let Some(vm) = current_vm_for(host_ctx) {
+        Some(vm.dispatch().finalize_hooks.borrow().clone())
     } else if let Some(dispatch) = unsafe { host_ctx.cast::<HostDispatchState>().as_ref() } {
-        dispatch.finalize_hook.borrow().clone()
+        Some(dispatch.finalize_hooks.borrow().clone())
     } else {
-        None
+        return;
     };
-    if let Some(hook) = hook_opt {
-        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            hook(finalizer_id);
-        }));
+    if let Some(hooks) = hooks {
+        for hook in hooks {
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                hook(finalizer_id);
+            }));
+        }
     }
 }

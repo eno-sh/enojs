@@ -1,0 +1,5 @@
+case_id,category,tier,track,variant,runtime,status,primary_metric,unit,direction,median,ci95_low,ci95_high,rank,comparison,valid_trials,gap_to_leader_pct,absolute_gap,p50_ms,p95_ms,p99_ms,server_cpu_seconds_measurement,server_sampled_peak_rss_mib,error_percent,evidence_path,reason
+PK01,Packages,quick,workflow,default,enojs,PASS,seconds,seconds,lower,0.039638215996092185,0.03803810599492863,0.0405365240003448,3,clear_difference,5,99.45030942083604,0.019764485987252556,,,,,,,raw/PK01/workflow/default/enojs,
+PK01,Packages,quick,workflow,default,node,PASS,seconds,seconds,lower,0.3458314379968215,0.31310570100322366,0.36239020599168725,4,clear_difference,5,1640.1435857435881,0.32595770798798185,,,,,,,raw/PK01/workflow/default/node,
+PK01,Packages,quick,workflow,default,bun,PASS,seconds,seconds,lower,0.01987373000883963,0.018793098992318846,0.020596043003024533,1,leader,5,0.0,0.0,,,,,,,raw/PK01/workflow/default/bun,
+PK01,Packages,quick,workflow,default,deno,PASS,seconds,seconds,lower,0.027790424996055663,0.026802171996678226,0.030871206006850116,2,clear_difference,5,39.83497302063965,0.007916694987216033,,,,,,,raw/PK01/workflow/default/deno,

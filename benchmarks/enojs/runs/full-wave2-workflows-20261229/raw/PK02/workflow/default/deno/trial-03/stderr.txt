@@ -1,0 +1,228 @@
+Seeded deno.lock from /var/tmp/enojs-benchmark-pack-20261229/work_tmp/pk02_deno_v0l1ocr7/proj/package-lock.json
+Download http://127.0.0.1:40445/three
+Download http://127.0.0.1:40445/vite
+Download http://127.0.0.1:40445/typescript
+Download http://127.0.0.1:40445/react-dom
+Download http://127.0.0.1:40445/react
+Download http://127.0.0.1:40445/three (full packument)
+Download http://127.0.0.1:40445/vite (full packument)
+Download http://127.0.0.1:40445/react-dom (full packument)
+Download http://127.0.0.1:40445/typescript (full packument)
+Download http://127.0.0.1:40445/react (full packument)
+Download http://127.0.0.1:40445/scheduler
+Download http://127.0.0.1:40445/@typescript%2ftypescript-aix-ppc64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-android-arm64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-darwin-arm64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-darwin-x64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-freebsd-arm64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-freebsd-x64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-arm
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-arm64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-loong64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-mips64el
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-ppc64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-riscv64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-s390x
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-x64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-netbsd-arm64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-netbsd-x64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-openbsd-arm64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-openbsd-x64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-sunos-x64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-win32-arm64
+Download http://127.0.0.1:40445/@typescript%2ftypescript-win32-x64
+Download http://127.0.0.1:40445/esbuild
+Download http://127.0.0.1:40445/fsevents
+Download http://127.0.0.1:40445/postcss
+Download http://127.0.0.1:40445/rollup
+Download http://127.0.0.1:40445/@esbuild%2faix-ppc64
+Download http://127.0.0.1:40445/@esbuild%2fandroid-arm
+Download http://127.0.0.1:40445/@esbuild%2fandroid-arm64
+Download http://127.0.0.1:40445/@esbuild%2fandroid-x64
+Download http://127.0.0.1:40445/@esbuild%2fdarwin-arm64
+Download http://127.0.0.1:40445/@esbuild%2fdarwin-x64
+Download http://127.0.0.1:40445/@esbuild%2ffreebsd-arm64
+Download http://127.0.0.1:40445/@esbuild%2ffreebsd-x64
+Download http://127.0.0.1:40445/@esbuild%2flinux-arm
+Download http://127.0.0.1:40445/@esbuild%2flinux-arm64
+Download http://127.0.0.1:40445/@esbuild%2flinux-ia32
+Download http://127.0.0.1:40445/@esbuild%2flinux-loong64
+Download http://127.0.0.1:40445/@esbuild%2flinux-mips64el
+Download http://127.0.0.1:40445/@esbuild%2flinux-ppc64
+Download http://127.0.0.1:40445/@esbuild%2flinux-riscv64
+Download http://127.0.0.1:40445/@esbuild%2flinux-s390x
+Download http://127.0.0.1:40445/@esbuild%2flinux-x64
+Download http://127.0.0.1:40445/@esbuild%2fnetbsd-arm64
+Download http://127.0.0.1:40445/@esbuild%2fnetbsd-x64
+Download http://127.0.0.1:40445/@esbuild%2fopenbsd-arm64
+Download http://127.0.0.1:40445/@esbuild%2fopenbsd-x64
+Download http://127.0.0.1:40445/@esbuild%2fopenharmony-arm64
+Download http://127.0.0.1:40445/@esbuild%2fsunos-x64
+Download http://127.0.0.1:40445/@esbuild%2fwin32-arm64
+Download http://127.0.0.1:40445/@esbuild%2fwin32-ia32
+Download http://127.0.0.1:40445/@esbuild%2fwin32-x64
+Download http://127.0.0.1:40445/nanoid
+Download http://127.0.0.1:40445/picocolors
+Download http://127.0.0.1:40445/source-map-js
+Download http://127.0.0.1:40445/@rollup%2frollup-android-arm-eabi
+Download http://127.0.0.1:40445/@rollup%2frollup-android-arm64
+Download http://127.0.0.1:40445/@rollup%2frollup-android-x64
+Download http://127.0.0.1:40445/@rollup%2frollup-darwin-arm64
+Download http://127.0.0.1:40445/@rollup%2frollup-darwin-x64
+Download http://127.0.0.1:40445/@rollup%2frollup-freebsd-arm64
+Download http://127.0.0.1:40445/@rollup%2frollup-freebsd-x64
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-arm-gnueabihf
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-arm-musleabihf
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-arm64-gnu
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-arm64-musl
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-loong64-gnu
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-loong64-musl
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-ppc64-gnu
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-ppc64-musl
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-riscv64-gnu
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-riscv64-musl
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-s390x-gnu
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-x64-gnu
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-x64-musl
+Download http://127.0.0.1:40445/@rollup%2frollup-openbsd-x64
+Download http://127.0.0.1:40445/@rollup%2frollup-openharmony-arm64
+Download http://127.0.0.1:40445/@rollup%2frollup-win32-arm64-msvc
+Download http://127.0.0.1:40445/@rollup%2frollup-win32-ia32-msvc
+Download http://127.0.0.1:40445/@rollup%2frollup-win32-x64-gnu
+Download http://127.0.0.1:40445/@rollup%2frollup-win32-x64-msvc
+Download http://127.0.0.1:40445/@types%2festree
+Download http://127.0.0.1:40445/@typescript%2ftypescript-freebsd-x64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-android-arm64 (full packument)
+Download http://127.0.0.1:40445/scheduler (full packument)
+Download http://127.0.0.1:40445/fsevents (full packument)
+Download http://127.0.0.1:40445/picocolors (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-darwin-x64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-s390x (full packument)
+Download http://127.0.0.1:40445/nanoid (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-darwin-arm64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-aix-ppc64 (full packument)
+Download http://127.0.0.1:40445/source-map-js (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-android-arm-eabi (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-freebsd-arm64 (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-android-arm64 (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-android-x64 (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-darwin-arm64 (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-riscv64-gnu (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-win32-arm64-msvc (full packument)
+Download http://127.0.0.1:40445/@types%2festree (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-win32-x64-msvc (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-win32-x64-gnu (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-win32-ia32-msvc (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-openharmony-arm64 (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-openbsd-x64 (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-x64-musl (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-freebsd-x64 (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-s390x-gnu (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-x64-gnu (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-riscv64-musl (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-ppc64-musl (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-ppc64-gnu (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-loong64-musl (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-arm (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-loong64-gnu (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-arm64-gnu (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-arm-musleabihf (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-arm64-musl (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-linux-arm-gnueabihf (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-freebsd-arm64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-mips64el (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-loong64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-ppc64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-riscv64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-arm64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-linux-x64 (full packument)
+Download http://127.0.0.1:40445/@rollup%2frollup-darwin-x64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fwin32-x64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fwin32-arm64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fwin32-ia32 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fsunos-x64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fopenharmony-arm64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-openbsd-arm64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-netbsd-arm64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-netbsd-x64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-openbsd-x64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-win32-arm64 (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-sunos-x64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fopenbsd-x64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fopenbsd-arm64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fnetbsd-x64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fnetbsd-arm64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2flinux-x64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2flinux-s390x (full packument)
+Download http://127.0.0.1:40445/@typescript%2ftypescript-win32-x64 (full packument)
+Download http://127.0.0.1:40445/esbuild (full packument)
+Download http://127.0.0.1:40445/postcss (full packument)
+Download http://127.0.0.1:40445/rollup (full packument)
+Download http://127.0.0.1:40445/@esbuild%2faix-ppc64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fandroid-arm (full packument)
+Download http://127.0.0.1:40445/@esbuild%2flinux-riscv64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2flinux-ppc64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2flinux-mips64el (full packument)
+Download http://127.0.0.1:40445/@esbuild%2flinux-ia32 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2flinux-arm64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2ffreebsd-arm64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2flinux-loong64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fandroid-x64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fdarwin-x64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fdarwin-arm64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2fandroid-arm64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2ffreebsd-x64 (full packument)
+Download http://127.0.0.1:40445/@esbuild%2flinux-arm (full packument)
+error: The lockfile is out of date. Run `deno install --frozen=false`, or rerun with `--frozen=false` to update it.
+changes:
+  1 | +{
+  2 | +  "version": "5",
+  3 | +  "specifiers": {
+  4 | +    "npm:react-dom@19.3.1": "19.3.1",
+  5 | +    "npm:react@19.3.1": "19.3.1",
+  6 | +    "npm:three@0.175.0": "0.175.0",
+  7 | +    "npm:typescript@7.1.2": "7.1.2",
+  8 | +    "npm:vite@6.2.0": "6.2.0"
+  9 | +  },
+ 10 | +  "npm": {
+ 11 | +    "@esbuild/aix-ppc64@0.25.12": {
+ 12 | +      "integrity": "sha512-Hhmwd6CInZ3dwpuGTF8fJG6yoWmsToE+vYgD4nytZVxcu1ulHpUQRAB1UJ8+N1Am3Mz4+xOByoQoSZf4D+CpkA==",
+ 13 | +      "os": ["aix"],
+ 14 | +      "cpu": ["ppc64"],
+ 15 | +      "tarball": "http://127.0.0.1:40445/@esbuild/aix-ppc64/-/aix-ppc64-0.25.12.tgz"
+ 16 | +    },
+ 17 | +    "@esbuild/android-arm64@0.25.12": {
+ 18 | +      "integrity": "sha512-6AAmLG7zwD1Z159jCKPvAxZd4y/VTO0VkprYy+3N2FtJ8+BQWFXU+OxARIwA46c5tdD9SsKGZ/1ocqBS/gAKHg==",
+ 19 | +      "os": ["android"],
+ 20 | +      "cpu": ["arm64"],
+ 21 | +      "tarball": "http://127.0.0.1:40445/@esbuild/android-arm64/-/android-arm64-0.25.12.tgz"
+ 22 | +    },
+ 23 | +    "@esbuild/android-arm@0.25.12": {
+ 24 | +      "integrity": "sha512-VJ+sKvNA/GE7Ccacc9Cha7bpS8nyzVv0jdVgwNDaR4gDMC/2TTRc33Ip8qrNYUcpkOHUT5OZ0bUcNNVZQ9RLlg==",
+ 25 | +      "os": ["android"],
+ 26 | +      "cpu": ["arm"],
+ 27 | +      "tarball": "http://127.0.0.1:40445/@esbuild/android-arm/-/android-arm-0.25.12.tgz"
+ 28 | +    },
+ 29 | +    "@esbuild/android-x64@0.25.12": {
+ 30 | +      "integrity": "sha512-5jbb+2hhDHx5phYR2By8GTWEzn6I9UqR11Kwf22iKbNpYrsmRB18aX/9ivc5cabcUiAT/wM+YIZ6SG9QO6a8kg==",
+ 31 | +      "os": ["android"],
+ 32 | +      "cpu": ["x64"],
+ 33 | +      "tarball": "http://127.0.0.1:40445/@esbuild/android-x64/-/android-x64-0.25.12.tgz"
+ 34 | +    },
+ 35 | +    "@esbuild/darwin-arm64@0.25.12": {
+ 36 | +      "integrity": "sha512-N3zl+lxHCifgIlcMUP5016ESkeQjLj/959RxxNYIthIg+CQHInujFuXeWbWMgnTo4cp5XVHqFPmpyu9J65C1Yg==",
+ 37 | +      "os": ["darwin"],
+ 38 | +      "cpu": ["arm64"],
+ 39 | +      "tarball": "http://127.0.0.1:40445/@esbuild/darwin-arm64/-/darwin-arm64-0.25.12.tgz"
+ 40 | +    },
+ 41 | +    "@esbuild/darwin-x64@0.25.12": {
+ 42 | +      "integrity": "sha512-HQ9ka4Kx21qHXwtlTUVbKJOAnmG1ipXhdWTmNXiPzPfWKpXqASVcWdnf2bnL73wgjNrFXAa3yYvBSd9pzfEIpA==",
+ 43 | +      "os": ["darwin"],
+ 44 | +      "cpu": ["x64"],
+ 45 | +      "tarball": "http://127.0.0.1:40445/@esbuild/darwin-x64/-/darwin-x64-0.25.12.tgz"
+ 46 | +    },
+ 47 | +    "@esbuild/freebsd-arm64@0.25.12": {
+ 48 | +      "integrity": "sha512-gA0Bx759+7Jve03K1S0vkOu5Lg/85dou3EseOGUes8flVOGxbhDDh/iZaoek11Y8mtyKPGF3vP8XhnkDEAmzeg==",
+ 49 | +      "os": ["freebsd"],
+ 50 | +      "cpu": ["arm64"],
+... 564 more lines omitted ...

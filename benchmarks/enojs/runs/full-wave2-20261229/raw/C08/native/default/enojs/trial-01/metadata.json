@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/C08_nat_enojs_8sto_nb2/cpu_nat.mjs"
+  ],
+  "elapsed_seconds": 0.44460981400000005,
+  "failed_operations": 0,
+  "metrics": {
+    "compressed_bytes": {
+      "unit": "bytes",
+      "value": 3047944
+    }
+  },
+  "primary_value": 71.97322009630673,
+  "raw_path": "raw/C08/native/default/enojs/trial-01",
+  "reason": "",
+  "status": "PASS",
+  "trial": 1,
+  "valid_operations": 33554432
+}

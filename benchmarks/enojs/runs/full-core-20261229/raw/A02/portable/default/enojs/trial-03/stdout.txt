@@ -1,0 +1,1 @@
+RESULT {"case":"A02","variant":"default","elapsed_seconds":0.006362374000000002,"operations":10000,"primary_value":4.755061999999995,"valid":true,"metrics":{"p50_ms":2.569464,"p99_ms":4.755061999999995}}

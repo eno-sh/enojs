@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+    "install",
+    "--node-modules-dir=auto",
+    "--frozen-lockfile",
+    "--no-prompt"
+  ],
+  "elapsed_seconds": 20.324221943999873,
+  "failed_operations": 1,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/PK02/workflow/default/deno/trial-05",
+  "reason": "rc=1 err=Seeded deno.lock from /var/tmp/enojs-benchmark-pack-20261229/work_tmp/pk02_deno_my9l6s3r/proj/package-lock.json\nDownload http://127.0.0.1:40445/three\nDownload http://127.0.0.1:4044 smoke=",
+  "status": "FAILED_RUNTIME",
+  "trial": 5,
+  "valid_operations": 0
+}

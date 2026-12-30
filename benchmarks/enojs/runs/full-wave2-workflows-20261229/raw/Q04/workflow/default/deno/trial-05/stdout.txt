@@ -1,0 +1,146 @@
+Watcher Test started.
+running 1 test from ./sample.test.mjs
+step_0 ... ok (268µs)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (5ms)
+
+running 1 test from ./sample.test.mjs
+step_1 ... ok (1ms)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (8ms)
+
+running 1 test from ./sample.test.mjs
+step_2 ... ok (1ms)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (5ms)
+
+running 1 test from ./sample.test.mjs
+step_3 ... ok (317µs)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (5ms)
+
+running 1 test from ./sample.test.mjs
+step_4 ... ok (1ms)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (4ms)
+
+running 1 test from ./sample.test.mjs
+step_5 ... ok (1ms)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (5ms)
+
+running 1 test from ./sample.test.mjs
+step_6 ... ok (1ms)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (5ms)
+
+running 1 test from ./sample.test.mjs
+step_7 ... ok (1ms)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (4ms)
+
+running 1 test from ./sample.test.mjs
+step_8 ... ok (276µs)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (4ms)
+
+running 1 test from ./sample.test.mjs
+step_9 ... ok (1ms)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (4ms)
+
+running 1 test from ./sample.test.mjs
+step_10 ... ok (286µs)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (4ms)
+
+running 1 test from ./sample.test.mjs
+step_11 ... ok (297µs)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (5ms)
+
+running 1 test from ./sample.test.mjs
+step_12 ... ok (1ms)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (4ms)
+
+running 1 test from ./sample.test.mjs
+step_13 ... ok (1ms)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (5ms)
+
+running 1 test from ./sample.test.mjs
+step_14 ... ok (259µs)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (4ms)
+
+running 1 test from ./sample.test.mjs
+step_15 ... ok (281µs)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (8ms)
+
+running 1 test from ./sample.test.mjs
+step_16 ... ok (1ms)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (4ms)
+
+running 1 test from ./sample.test.mjs
+step_17 ... ok (563µs)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (8ms)
+
+running 1 test from ./sample.test.mjs
+step_18 ... ok (298µs)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (10ms)
+
+running 1 test from ./sample.test.mjs
+step_19 ... ok (265µs)
+
+Watcher Test finished. Restarting on file change...
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_deno__g_sw5if/sample.test.mjs"
+ok | 1 passed | 0 failed (5ms)
+
+running 1 test from ./sample.test.mjs
+step_20 ... ok (325µs)
+
+Watcher Test finished. Restarting on file change...
+ok | 1 passed | 0 failed (4ms)

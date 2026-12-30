@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+    "run",
+    "--no-prompt",
+    "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/var/tmp/enojs-benchmark-pack-20261229/work_tmp,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/i05_deno_native_dace1837",
+    "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/var/tmp/enojs-benchmark-pack-20261229/work_tmp,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/i05_deno_native_dace1837",
+    "--allow-net=127.0.0.1",
+    "--no-check",
+    "--allow-env",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/i05_deno_native_dace1837/watch.mjs"
+  ],
+  "elapsed_seconds": 10.036706733997562,
+  "failed_operations": 0,
+  "metrics": {
+    "distinct_edits_seen": {
+      "unit": "edits",
+      "value": 100
+    },
+    "observed_events": {
+      "unit": "events",
+      "value": 100
+    },
+    "p50_ms": {
+      "unit": "ms",
+      "value": 0.5160339933354408
+    }
+  },
+  "primary_value": 0.7550029986305162,
+  "raw_path": "raw/I05/native/default/deno/trial-05",
+  "reason": "",
+  "status": "PASS",
+  "trial": 5,
+  "valid_operations": 100
+}

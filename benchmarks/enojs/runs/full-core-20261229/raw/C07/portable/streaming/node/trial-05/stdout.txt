@@ -1,0 +1,1 @@
+RESULT {"case":"C07","variant":"streaming","elapsed_seconds":0.031379357999999996,"operations":67108864,"primary_value":2039.557342122806,"checksum":"98f81d3348729c206424163ef246fca37be6253a2c287f2417098ffc80b96ee1","valid":true}

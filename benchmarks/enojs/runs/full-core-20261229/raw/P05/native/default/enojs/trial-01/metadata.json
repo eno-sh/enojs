@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/p05_enojs__ow6o6o3/app_enojs"
+  ],
+  "elapsed_seconds": 0.01118151200353168,
+  "failed_operations": 0,
+  "metrics": {
+    "binary_bytes": {
+      "unit": "bytes",
+      "value": 70026454
+    },
+    "compile_seconds": {
+      "unit": "seconds",
+      "value": 0.04075436000130139
+    },
+    "sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 27.9765625
+    }
+  },
+  "primary_value": 11.18151200353168,
+  "raw_path": "raw/P05/native/default/enojs/trial-01",
+  "reason": "",
+  "status": "PASS",
+  "trial": 1,
+  "valid_operations": 1
+}

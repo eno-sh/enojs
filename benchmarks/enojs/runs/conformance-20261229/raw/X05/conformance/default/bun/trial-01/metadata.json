@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 100.0,
+  "raw_path": "raw/X05/conformance/default/bun/trial-01",
+  "valid_operations": 2,
+  "failed_operations": 0,
+  "reason": "{\"default\": {\"read_allowed\": true, \"write_allowed\": true, \"env_allowed\": true}, \"explicit_enforcement\": {\"note\": \"bun does not expose Deno/Node-style fs sandbox flags\"}}"
+}

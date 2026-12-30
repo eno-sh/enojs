@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 100.0,
+  "raw_path": "raw/X06/conformance/default/deno/trial-01",
+  "valid_operations": 4,
+  "failed_operations": 0,
+  "reason": "{\"stack\": true, \"unhandled_rejection\": true, \"exit_42\": true, \"sigterm\": true}"
+}

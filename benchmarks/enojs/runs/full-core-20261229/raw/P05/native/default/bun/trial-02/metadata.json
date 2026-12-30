@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/p05_bun_mw4qunds/app_bun"
+  ],
+  "elapsed_seconds": 0.0032576859957771376,
+  "failed_operations": 0,
+  "metrics": {
+    "binary_bytes": {
+      "unit": "bytes",
+      "value": 161147408
+    },
+    "compile_seconds": {
+      "unit": "seconds",
+      "value": 0.03498131099331658
+    }
+  },
+  "primary_value": 3.2576859957771376,
+  "raw_path": "raw/P05/native/default/bun/trial-02",
+  "reason": "",
+  "status": "PASS",
+  "trial": 2,
+  "valid_operations": 1
+}

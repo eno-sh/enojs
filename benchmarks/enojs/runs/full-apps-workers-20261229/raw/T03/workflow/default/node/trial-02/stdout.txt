@@ -1,0 +1,10 @@
+../work_tmp/full_apps_workers_c1a79929/t03_graph/m000.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+../work_tmp/full_apps_workers_c1a79929/t03_graph/m001.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+../work_tmp/full_apps_workers_c1a79929/t03_graph/m002.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+../work_tmp/full_apps_workers_c1a79929/t03_graph/m003.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+../work_tmp/full_apps_workers_c1a79929/t03_graph/m004.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+../work_tmp/full_apps_workers_c1a79929/t03_graph/m005.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+../work_tmp/full_apps_workers_c1a79929/t03_graph/m006.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+../work_tmp/full_apps_workers_c1a79929/t03_graph/m007.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+../work_tmp/full_apps_workers_c1a79929/t03_graph/m008.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+../work_tmp/full_apps_workers_c1a79929/t03_graph/m009.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.

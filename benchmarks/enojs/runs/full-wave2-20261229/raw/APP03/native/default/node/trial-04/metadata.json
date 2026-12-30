@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_wave2.mjs"
+  ],
+  "elapsed_seconds": 0.0,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/APP03/native/default/node/trial-04",
+  "reason": "UNSUPPORTED_NATIVE_WS_SERVER",
+  "status": "UNSUPPORTED",
+  "trial": 4,
+  "valid_operations": 0
+}

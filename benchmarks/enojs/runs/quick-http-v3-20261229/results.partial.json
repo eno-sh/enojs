@@ -1,0 +1,17 @@
+{
+  "run_id": "quick-http-v3-20261229",
+  "manifest_sha256": "8f948aa9724bf0d32ade8ba44f9b0aac80bb2c9ddddd593df2e941bc84ed7bb3",
+  "lock_sha256": "PENDING_LOCK_SHA256",
+  "records_seen": 200,
+  "progress": {
+    "finished_samples": 200,
+    "last_key": [
+      "APP01",
+      "portable",
+      "c64",
+      5,
+      "enojs"
+    ],
+    "planned_samples": 200
+  }
+}

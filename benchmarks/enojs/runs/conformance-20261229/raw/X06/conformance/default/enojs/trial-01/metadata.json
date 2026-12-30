@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 75.0,
+  "raw_path": "raw/X06/conformance/default/enojs/trial-01",
+  "valid_operations": 3,
+  "failed_operations": 1,
+  "reason": "{\"stack\": true, \"unhandled_rejection\": true, \"exit_42\": true, \"sigterm\": false}"
+}

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+    "test",
+    "--no-prompt",
+    "--allow-read=/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_deno_v0ab1wpf",
+    "--allow-net=127.0.0.1",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_deno_v0ab1wpf/int_00.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_deno_v0ab1wpf/int_01.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_deno_v0ab1wpf/int_02.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_deno_v0ab1wpf/int_03.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_deno_v0ab1wpf/int_04.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_deno_v0ab1wpf/int_05.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_deno_v0ab1wpf/int_06.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_deno_v0ab1wpf/int_07.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_deno_v0ab1wpf/int_08.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_deno_v0ab1wpf/int_09.test.mjs"
+  ],
+  "elapsed_seconds": 0.7084910480043618,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 0.7084910480043618,
+  "raw_path": "raw/Q02/workflow/default/deno/trial-02",
+  "reason": "",
+  "status": "PASS",
+  "trial": 2,
+  "valid_operations": 100
+}

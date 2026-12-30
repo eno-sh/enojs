@@ -1,0 +1,1 @@
+RESULT {"case":"C04","variant":"default","elapsed_seconds":0.04237501100000003,"operations":300000,"primary_value":7079644.1799153695,"checksum":"5000050000","valid":true}

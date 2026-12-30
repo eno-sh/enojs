@@ -1,0 +1,13 @@
+{
+  "name": "enojs-wave2-deps",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.175.0",
+    "typescript": "7.1.2",
+    "vite": "6.2.0"
+  }
+}

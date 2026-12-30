@@ -1,0 +1,548 @@
+{
+  "node_commit": "ff3476cae8c6f2b1bd40dc6e196156275b8e94a5",
+  "excluded_internal_tests": 133,
+  "eligible": 125,
+  "passed": 0,
+  "failed": 125,
+  "pass_percentage": 0.0,
+  "by_api": {
+    "fs": {
+      "pass": 0,
+      "fail": 15
+    },
+    "path": {
+      "pass": 0,
+      "fail": 15
+    },
+    "buffer": {
+      "pass": 0,
+      "fail": 15
+    },
+    "events": {
+      "pass": 0,
+      "fail": 5
+    },
+    "http": {
+      "pass": 0,
+      "fail": 15
+    },
+    "stream": {
+      "pass": 0,
+      "fail": 15
+    },
+    "crypto": {
+      "pass": 0,
+      "fail": 15
+    },
+    "net": {
+      "pass": 0,
+      "fail": 15
+    },
+    "worker_threads": {
+      "pass": 0,
+      "fail": 15
+    }
+  },
+  "non_pass_sample": [
+    {
+      "api": "fs",
+      "test": "test-fs-write-buffer-large.js",
+      "err": "19 |   common.skip('skipped due to memory requirements');\n20 | }\n21 | \n22 | const filename = tmpdir.resolve('write9.txt');\n23 | fs.open(filename, 'w', 0o644, co"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-realpath-pipe.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-readv-promises.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-promises-watch-iterator.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-read.js",
+      "err": "91 |     'TypedArray, or DataView. Received an instance of Object',\n92 |   },\n93 |   'throws when options.buffer is null'\n94 | );\n95 | \n96 | assert.throws(\n    "
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-readlink-type-check.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-readfile-flags.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-fchmod.js",
+      "err": "25 |   };\n26 |   assert.throws(() => fs.fchmod(1, input), errObj);\n27 |   assert.throws(() => fs.fchmodSync(1, input), errObj);\n28 | });\n29 | \n30 | assert.throw"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-exists.js",
+      "err": "49 | \n50 | assert(fs.existsSync(f));\n51 | assert(!fs.existsSync(`${f}-NO`));\n52 | \n53 | // fs.existsSync() throws on invalid argument types\n54 | assert.throws(("
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-cp-sync-directory-mode.mjs",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-cp-async-special-files-in-tree.mjs",
+      "err": "30 |   if (!listening) {\n31 |     common.printSkipMessage('socket path too long');\n32 |   } else {\n33 |     await assert.rejects(promises.cp(src, nextdir(), { r"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-rmSync-special-char.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-open-mode-mask.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-stream-options.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-cp-sync-resolve-relative-symlinks-default.mjs",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "path",
+      "test": "test-path-extname.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "path",
+      "test": "test-path-glob.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "path",
+      "test": "test-path-normalize.js",
+      "err": "38 | assert.strictEqual(\n39 |   path.win32.normalize('../.../../foobar/../../../bar/../../baz'),\n40 |   '..\\\\..\\\\..\\\\..\\\\baz'\n41 | );\n42 | assert.strictEqual(pa"
+    },
+    {
+      "api": "path",
+      "test": "test-path-parse-format.js",
+      "err": "210 |   testCases.forEach(([element, expect]) => {\n211 |     assert.strictEqual(path.format(element), expect);\n212 |   });\n213 | \n214 |   [null, undefined, 1, t"
+    },
+    {
+      "api": "path",
+      "test": "test-path-isabsolute.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "path",
+      "test": "test-path-zero-length-strings.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "path",
+      "test": "test-path-posix-relative-on-windows.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "path",
+      "test": "test-path-relative.js",
+      "err": "69 |         JSON.stringify(expected)}\\n  actual=${JSON.stringify(actual)}`;\n70 |       failures.push(`\\n${message}`);\n71 |     }\n72 |   });\n73 | });\n74 | asser"
+    },
+    {
+      "api": "path",
+      "test": "test-path-posix-exists.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "path",
+      "test": "test-path-dirname.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "path",
+      "test": "test-path-join.js",
+      "err": "153 |         failures.push(`\\n${message}`);\n154 |       }\n155 |     });\n156 |   });\n157 | });\n158 | assert.strictEqual(failures.length, 0, failures.join(''));\n"
+    },
+    {
+      "api": "path",
+      "test": "test-path-win32-exists.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "path",
+      "test": "test-path-basename.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "path",
+      "test": "test-path-resolve.js",
+      "err": "67 |         JSON.stringify(expected)}\\n  actual=${JSON.stringify(actual)}`;\n68 |     if (actual !== expected && actualAlt !== expected)\n69 |       failures.pus"
+    },
+    {
+      "api": "path",
+      "test": "test-path-win32-normalize-device-names.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-constructor-outside-node-modules.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-over-max-length.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-nopendingdep-map.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-swap.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-writeint.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-hash.js",
+      "err": "65 |    0xd869e37a3c559127n],\n66 |   [1024, 0xdbb344903e9f2912n, 0x3a8f40d4138c6b67n, 0xdd7708c872fcbfc4n,\n67 |    0x714d5865d77b0ce3n],\n68 | ].forEach(([length"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-concat.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-from.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-hash-tampering.js",
+      "err": "11 | const seed = 0xfedcba9876543211n;\n12 | const bytes = Array.from({ length: 16 }, (_, i) => i * 3 + 1);\n13 | const key = Buffer.from(Array.from({ length: 16 "
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-tostring-4gb.js",
+      "err": " 8 | // when start and end are above the threshold\n 9 | common.skipIf32Bits();\n10 | const threshold = 0xFFFFFFFF; // 2^32 - 1\n11 | let largeBuffer;\n12 | try {\n1"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-tojson.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-badhex.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-writefloat.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-set-inspect-max-bytes.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-pending-deprecation.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "events",
+      "test": "test-events-listener-count-with-listener.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "events",
+      "test": "test-events-uncaught-exception-stack.js",
+      "err": " 5 | \n 6 | // Tests that the error stack where the exception was thrown is *not* appended.\n 7 | \n 8 | process.on('uncaughtException', common.mustCall((err) => {"
+    },
+    {
+      "api": "events",
+      "test": "test-events-getmaxlisteners.js",
+      "err": "18 |   assert.strictEqual(getMaxListeners(et), 101);\n19 | }\n20 | \n21 | {\n22 |   const ac = new AbortController();\n23 |   assert.strictEqual(getMaxListeners(ac.s"
+    },
+    {
+      "api": "events",
+      "test": "test-events-list.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "events",
+      "test": "test-events-add-abort-listener.mjs",
+      "err": "1 | import * as common from '../common/index.mjs';\n2 | import * as events from 'node:events';\n3 | import * as assert from 'node:assert';\n4 | import { describe, "
+    },
+    {
+      "api": "http",
+      "test": "test-http-client-keep-alive-release-before-finish.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "http",
+      "test": "test-http-agent-uninitialized.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "http",
+      "test": "test-http-server-request-timeout-keepalive.js",
+      "err": "TIMEOUT 15s"
+    },
+    {
+      "api": "http",
+      "test": "test-http-agent-free-socket-reuse-data-guard.js",
+      "err": "TIMEOUT 15s"
+    },
+    {
+      "api": "http",
+      "test": "test-http-early-hints.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "http",
+      "test": "test-http-incoming-message-options.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "http",
+      "test": "test-http-client-finished.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "http",
+      "test": "test-http-server-drop-connections-in-cluster.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "http",
+      "test": "test-http-client-close-event.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "http",
+      "test": "test-http-server-multiheaders2.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "http",
+      "test": "test-http-server-non-utf8-header.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "http",
+      "test": "test-http-contentLength0.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "http",
+      "test": "test-http-client-read-in-error.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "http",
+      "test": "test-http-multi-line-headers.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "http",
+      "test": "test-http-invalid-path-chars.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream3-cork-uncork.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-writable-finish-destroyed.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-transform-hwm0.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream2-readable-wrap-empty.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-passthrough-drain.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-concurrent-next.js",
+      "err": "(node:363895) ExperimentalWarning: stream/iter is an experimental feature and might change at any time\n(Use `bun --trace-warnings ...` to show where the warning"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream2-readable-non-empty-end.js",
+      "err": "br=54 len=55\n436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       a"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-throw-queued.js",
+      "err": "(node:363913) ExperimentalWarning: stream/iter is an experimental feature and might change at any time\n(Use `bun --trace-warnings ...` to show where the warning"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-writer-reentrancy.js",
+      "err": "(node:363924) ExperimentalWarning: stream/iter is an experimental feature and might change at any time\n(Use `bun --trace-warnings ...` to show where the warning"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-pipe-same-destination-twice.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-construct.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-transform-params.js",
+      "err": "(node:363948) ExperimentalWarning: stream/iter is an experimental feature and might change at any time\n(Use `bun --trace-warnings ...` to show where the warning"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-destroy-event-order.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-writable-interop.js",
+      "err": "(node:363962) ExperimentalWarning: stream/iter is an experimental feature and might change at any time\n(Use `bun --trace-warnings ...` to show where the warning"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream2-readable-wrap-destroy.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-dh-leak.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-randomfillsync-trace-sync-io.js",
+      "err": "17 | }\n18 | \n19 | const { stderr, status } = spawnSync(process.execPath,\n20 |                                      ['--trace-sync-io', __filename, 'child'],\n21 "
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-keygen-async-rsa.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-des3-wrap.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-ec-jwk-coordinates.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-dh-curves.js",
+      "err": "105 |   // Point formats\n106 |   assert.strictEqual(ecdh1.getPublicKey('buffer', 'uncompressed')[0], 4);\n107 |   let firstByte = ecdh1.getPublicKey('buffer', 'c"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-keygen-promisify.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-subtle-cross-realm.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-keygen-rfc8017-9-1.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-subtle-zero-length.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-mac-unsupported.js",
+      "err": "17 | \n18 | const algorithm = 'hmac';\n19 | const options = { digest: 'sha256' };\n20 | const key = Buffer.from('key');\n21 | \n22 | assert.strictEqual(typeof crypto"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-hash-hmac-constructor.js",
+      "err": "(node:364048) [DEP0179] DeprecationWarning: crypto.Hash constructor is deprecated.\n(Use `bun --trace-warnings ...` to show where the warning was created)\n12 | c"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-dh-modp2.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-update-input-encoding.js",
+      "err": "36 | \n37 | for (const create of factories) {\n38 |   const expected = finish(create(), bytes);\n39 |   for (const encoding of ['bad', 'buffer']) {\n40 |     const "
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-digest-cache-fips.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "net",
+      "test": "test-net-local-address-port.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "net",
+      "test": "test-net-allow-half-open-async-iter.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "net",
+      "test": "test-net-server-capture-rejection.js",
+      "err": "436 |   }\n437 | \n438 |   process.on('exit', function() {\n439 |     const leaked = leakedGlobals();\n440 |     if (leaked.length > 0) {\n441 |       assert.fail(`U"
+    },
+    {
+      "api": "net",
+      "test": "test-net-socket-transfer-worker.js",
+      "err": "DataCloneError: Found invalid value in transferList.\nDOMException {\n  line: 23,\n  column: 23,\n  sourceURL: \"/var/tmp/enojs-benchmark-pack-20261229/scratch/upstr"
+    },
+    {
+      "api": "net",
+      "test": "test-net-socket-not-duplicates-destroy-soon-listeners.js",
+      "err": " 5 | const { Socket } = require('net');\n 6 | \n 7 | const socket = new Socket();\n 8 | socket.destroySoon();\n 9 | socket.destroySoon();\n10 | assert.strictEqual(so"
+    }
+  ]
+}

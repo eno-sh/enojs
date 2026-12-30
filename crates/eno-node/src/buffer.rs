@@ -1,5 +1,44 @@
 use data_encoding::{BASE64, BASE64URL_NOPAD};
-use eno_js::{ErrorKind, JsRoot, JsValue, JsVm, ValueKind};
+use eno_js::{BufferKind, ErrorKind, JsRoot, JsValue, JsVm, ValueKind};
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+thread_local! {
+    static BUFFER_PROTOS: RefCell<HashMap<usize, JsRoot>> = RefCell::new(HashMap::new());
+}
+
+fn buffer_bytes_slice<'a>(vm: &JsVm, val: JsValue) -> Option<&'a [u8]> {
+    let info = vm.buffer_info(val);
+    if info.kind == BufferKind::None
+        || (info.array_buffer.is_object_like() && vm.is_detached_arraybuffer(info.array_buffer))
+    {
+        return None;
+    }
+    if info.byte_len == 0 {
+        return Some(&[]);
+    }
+    if info.data.is_null() {
+        return None;
+    }
+    Some(unsafe { std::slice::from_raw_parts(info.data, info.byte_len) })
+}
+
+fn cache_buffer_prototype(vm: &JsVm, proto: JsRoot) {
+    let vm_key = vm.dispatch_id();
+    let needs_destroy = BUFFER_PROTOS.with(|map| {
+        let mut guard = map.borrow_mut();
+        let fresh = !guard.contains_key(&vm_key);
+        guard.insert(vm_key, proto);
+        fresh
+    });
+    if needs_destroy {
+        vm.on_destroy(Box::new(move || {
+            BUFFER_PROTOS.with(|map| {
+                map.borrow_mut().remove(&vm_key);
+            });
+        }));
+    }
+}
 
 pub fn encode_bytes(bytes: &[u8], enc: &str) -> Result<String, String> {
     match enc.to_ascii_lowercase().as_str() {
@@ -86,11 +125,29 @@ fn make_buffer_from_bytes(vm: &JsVm, proto: &JsRoot, bytes: &[u8]) -> Result<JsV
     Ok(arr)
 }
 
+fn copy_buffer_instance(
+    vm: &JsVm,
+    uint8_array_ctor: JsValue,
+    proto: &JsRoot,
+    source: JsValue,
+) -> Result<JsValue, JsValue> {
+    let copy = vm.construct(uint8_array_ctor, &[source])?;
+    vm.set_prototype(copy, proto.value())?;
+    Ok(copy)
+}
+
 pub(crate) fn make_buffer_fast(vm: &JsVm, bytes: &[u8]) -> Result<JsValue, JsValue> {
     let arr = vm.create_uint8_array(bytes)?;
+    let vm_key = vm.dispatch_id();
+    let cached = BUFFER_PROTOS.with(|map| map.borrow().get(&vm_key).map(JsRoot::value));
+    if let Some(proto) = cached {
+        let _ = vm.set_prototype(arr, proto);
+        return Ok(arr);
+    }
     let g = vm.global();
     if let Ok(ctor) = vm.get(g, "Buffer") {
         if let Ok(proto) = vm.get(ctor, "prototype") {
+            cache_buffer_prototype(vm, proto.root());
             let _ = vm.set_prototype(arr, proto);
         }
     }
@@ -109,6 +166,8 @@ pub fn install_buffer_and_encoding_globals(vm: &JsVm) -> Result<JsValue, JsValue
 
     let buf_proto = vm.create_object_with_proto(u8_proto);
     let buf_proto_root = buf_proto.root();
+    cache_buffer_prototype(vm, buf_proto_root.clone());
+    let u8_ctor_root = u8_ctor.root();
 
     let bp_ref = buf_proto_root.clone();
     let buf_ctor = vm.create_constructor("Buffer", 1, move |vm, _this, args| {
@@ -147,6 +206,8 @@ pub fn install_buffer_and_encoding_globals(vm: &JsVm) -> Result<JsValue, JsValue
 
     // Buffer static methods
     let bp = buf_proto_root.clone();
+    let buffer_ctor = buf_ctor_root.clone();
+    let u8_ctor = u8_ctor_root.clone();
     vm.set_method(buf_ctor, "from", 1, move |vm, _, args| {
         let Some(&val) = args.first() else {
             return vm.throw_type_error("Buffer.from requires an argument");
@@ -182,6 +243,9 @@ pub fn install_buffer_and_encoding_globals(vm: &JsVm) -> Result<JsValue, JsValue
             vm.set_prototype(view, bp.value())?;
             return Ok(view);
         }
+        if vm.instance_of(val, buffer_ctor.value()).unwrap_or(false) {
+            return copy_buffer_instance(vm, u8_ctor.value(), &bp, val);
+        }
         if let Some(bytes) = vm.extract_bytes(val) {
             return make_buffer_from_bytes(vm, &bp, &bytes);
         }
@@ -199,7 +263,9 @@ pub fn install_buffer_and_encoding_globals(vm: &JsVm) -> Result<JsValue, JsValue
                 }
             }
         }
-        vm.throw_type_error("First argument must be string, Buffer, ArrayBuffer, Array, or Array-like")
+        vm.throw_type_error(
+            "First argument must be string, Buffer, ArrayBuffer, Array, or Array-like",
+        )
     })?;
 
     let bp = buf_proto_root.clone();
@@ -255,18 +321,37 @@ pub fn install_buffer_and_encoding_globals(vm: &JsVm) -> Result<JsValue, JsValue
     vm.set(buf_ctor, "allocUnsafeSlow", alloc_unsafe)?;
 
     let bp = buf_proto_root.clone();
+    let buffer_ctor = buf_ctor_root.clone();
+    let u8_ctor = u8_ctor_root.clone();
     vm.set_method(buf_ctor, "concat", 1, move |vm, _, args| {
         let Some(&list) = args.first() else {
             return vm.throw_type_error("Buffer.concat expects an array");
         };
         let len = vm.array_len(list).unwrap_or(0);
+        if len == 1 {
+            let item = vm.get_index(list, 0)?;
+            if vm.instance_of(item, buffer_ctor.value()).unwrap_or(false) {
+                let item_len = vm.buffer_info(item).byte_len;
+                let target_len = args
+                    .get(1)
+                    .and_then(|v| v.as_f64())
+                    .map_or(item_len, |n| (n.max(0.0) as usize).min(item_len));
+                if target_len == item_len {
+                    return copy_buffer_instance(vm, u8_ctor.value(), &bp, item);
+                }
+            }
+        }
         let mut chunks = Vec::with_capacity(len);
         let mut total = 0usize;
         for i in 0..len {
             let item = vm.get_index(list, i as u32)?;
-            let bytes = vm
-                .extract_bytes(item)
-                .ok_or_else(|| vm.create_error(ErrorKind::TypeError, "List elements must be Uint8Array", None))?;
+            let bytes = vm.extract_bytes(item).ok_or_else(|| {
+                vm.create_error(
+                    ErrorKind::TypeError,
+                    "List elements must be Uint8Array",
+                    None,
+                )
+            })?;
             total += bytes.len();
             chunks.push(bytes);
         }
@@ -303,23 +388,33 @@ pub fn install_buffer_and_encoding_globals(vm: &JsVm) -> Result<JsValue, JsValue
         Ok(vm.bool(is_valid_encoding_name(&enc)))
     })?;
 
-    vm.set_method(buf_ctor, "byteLength", 1, |vm, _, args| {
+    vm.set_shared_method(buf_ctor, "byteLength", 1, |vm, _, args| {
         let Some(&val) = args.first() else {
             return vm.throw_type_error("byteLength requires string or Buffer");
         };
-        if let Some(bytes) = vm.extract_bytes(val) {
-            return Ok(vm.number(bytes.len() as f64));
+        if !val.is_string() {
+            let info = vm.buffer_info(val);
+            if info.kind != BufferKind::None
+                && (!info.array_buffer.is_object_like()
+                    || !vm.is_detached_arraybuffer(info.array_buffer))
+            {
+                return Ok(vm.number(info.byte_len as f64));
+            }
         }
-        let s = vm.to_utf8(val)?;
-        let enc = args
-            .get(1)
-            .filter(|v| !v.is_undefined())
-            .map(|v| vm.to_utf8(*v))
-            .transpose()?
-            .unwrap_or_else(|| "utf8".to_string());
-        let len = decode_string_to_bytes(&s, &enc)
-            .map_err(|e| vm.create_error(ErrorKind::TypeError, &e, None))?
-            .len();
+        let enc_arg = args.get(1).copied().filter(|v| !v.is_undefined());
+        let len = if let Some(enc_val) = enc_arg {
+            let enc = vm.to_utf8(enc_val)?;
+            vm.with_utf8(val, |s| match enc.to_ascii_lowercase().as_str() {
+                "utf8" | "utf-8" | "" | "ascii" => Ok(s.len()),
+                "latin1" | "binary" => Ok(s.chars().count()),
+                "utf16le" | "utf-16le" | "ucs2" | "ucs-2" => Ok(s.encode_utf16().count() * 2),
+                other => decode_string_to_bytes(s, other)
+                    .map(|bytes| bytes.len())
+                    .map_err(|e| vm.create_error(ErrorKind::TypeError, &e, None)),
+            })??
+        } else {
+            vm.with_utf8(val, str::len)?
+        };
         Ok(vm.number(len as f64))
     })?;
 
@@ -327,11 +422,15 @@ pub fn install_buffer_and_encoding_globals(vm: &JsVm) -> Result<JsValue, JsValue
         let a = args
             .first()
             .and_then(|v| vm.extract_bytes(*v))
-            .ok_or_else(|| vm.create_error(ErrorKind::TypeError, "Arguments must be Uint8Array", None))?;
+            .ok_or_else(|| {
+                vm.create_error(ErrorKind::TypeError, "Arguments must be Uint8Array", None)
+            })?;
         let b = args
             .get(1)
             .and_then(|v| vm.extract_bytes(*v))
-            .ok_or_else(|| vm.create_error(ErrorKind::TypeError, "Arguments must be Uint8Array", None))?;
+            .ok_or_else(|| {
+                vm.create_error(ErrorKind::TypeError, "Arguments must be Uint8Array", None)
+            })?;
         Ok(vm.int32(match a.cmp(&b) {
             std::cmp::Ordering::Less => -1,
             std::cmp::Ordering::Equal => 0,
@@ -340,30 +439,33 @@ pub fn install_buffer_and_encoding_globals(vm: &JsVm) -> Result<JsValue, JsValue
     })?;
 
     // Buffer.prototype methods
-    vm.set_method(buf_proto, "toString", 0, |vm, this, args| {
-        let bytes = vm
-            .extract_bytes(this)
+    vm.set_shared_method(buf_proto, "toString", 0, |vm, this, args| {
+        if buffer_bytes_slice(vm, this).is_none() {
+            return Err(vm.create_error(ErrorKind::TypeError, "Not a Buffer", None));
+        }
+        let enc_arg = args.first().copied().filter(|v| !v.is_undefined());
+        let enc = enc_arg.map(|v| vm.to_utf8(v)).transpose()?;
+        let start_arg = args.get(1).and_then(|v| v.as_f64());
+        let end_arg = args.get(2).and_then(|v| v.as_f64());
+        let bytes = buffer_bytes_slice(vm, this)
             .ok_or_else(|| vm.create_error(ErrorKind::TypeError, "Not a Buffer", None))?;
-        let enc = args
-            .first()
-            .filter(|v| !v.is_undefined())
-            .map(|v| vm.to_utf8(*v))
-            .transpose()?
-            .unwrap_or_else(|| "utf8".to_string());
-        let start = args
-            .get(1)
-            .and_then(|v| v.as_f64())
+        let start = start_arg
             .map_or(0, |n| n.max(0.0) as usize)
             .min(bytes.len());
-        let end = args
-            .get(2)
-            .and_then(|v| v.as_f64())
+        let end = end_arg
             .map_or(bytes.len(), |n| n.max(0.0) as usize)
             .min(bytes.len());
         if start >= end {
             return Ok(vm.string(""));
         }
-        let s = encode_bytes(&bytes[start..end], &enc)
+        let slice = &bytes[start..end];
+        let enc_str = enc.as_deref().unwrap_or("utf8");
+        if enc_str.eq_ignore_ascii_case("utf8") || enc_str.eq_ignore_ascii_case("utf-8") {
+            if let Ok(utf8) = std::str::from_utf8(slice) {
+                return Ok(vm.string(utf8));
+            }
+        }
+        let s = encode_bytes(slice, enc_str)
             .map_err(|e| vm.create_error(ErrorKind::TypeError, &e, None))?;
         Ok(vm.string(&s))
     })?;
@@ -451,11 +553,17 @@ pub fn install_buffer_and_encoding_globals(vm: &JsVm) -> Result<JsValue, JsValue
         let Some(&target) = args.first() else {
             return vm.throw_type_error("Buffer.copy requires target");
         };
-        let dst = vm
-            .extract_bytes(target)
-            .ok_or_else(|| vm.create_error(ErrorKind::TypeError, "Target must be Uint8Array", None))?;
-        let target_start = args.get(1).and_then(|v| v.as_f64()).map_or(0, |n| n.max(0.0) as usize);
-        let src_start = args.get(2).and_then(|v| v.as_f64()).map_or(0, |n| n.max(0.0) as usize);
+        let dst = vm.extract_bytes(target).ok_or_else(|| {
+            vm.create_error(ErrorKind::TypeError, "Target must be Uint8Array", None)
+        })?;
+        let target_start = args
+            .get(1)
+            .and_then(|v| v.as_f64())
+            .map_or(0, |n| n.max(0.0) as usize);
+        let src_start = args
+            .get(2)
+            .and_then(|v| v.as_f64())
+            .map_or(0, |n| n.max(0.0) as usize);
         let src_end = args
             .get(3)
             .and_then(|v| v.as_f64())
@@ -526,9 +634,9 @@ pub fn install_buffer_and_encoding_globals(vm: &JsVm) -> Result<JsValue, JsValue
         let Some(&dst) = args.get(1) else {
             return vm.throw_type_error("encodeInto requires destination Uint8Array");
         };
-        let dst_bytes = vm
-            .extract_bytes(dst)
-            .ok_or_else(|| vm.create_error(ErrorKind::TypeError, "Destination must be Uint8Array", None))?;
+        let dst_bytes = vm.extract_bytes(dst).ok_or_else(|| {
+            vm.create_error(ErrorKind::TypeError, "Destination must be Uint8Array", None)
+        })?;
         let mut written = 0usize;
         let mut read = 0usize;
         for ch in s.chars() {
@@ -558,8 +666,13 @@ pub fn install_buffer_and_encoding_globals(vm: &JsVm) -> Result<JsValue, JsValue
             .map(|v| vm.to_utf8(*v))
             .transpose()?
             .unwrap_or_else(|| "utf-8".to_string());
-        let enc = encoding_rs::Encoding::for_label(label.trim().as_bytes())
-            .ok_or_else(|| vm.create_error(ErrorKind::RangeError, &format!("Unsupported encoding '{label}'"), None))?;
+        let enc = encoding_rs::Encoding::for_label(label.trim().as_bytes()).ok_or_else(|| {
+            vm.create_error(
+                ErrorKind::RangeError,
+                &format!("Unsupported encoding '{label}'"),
+                None,
+            )
+        })?;
         vm.set_str(this, "encoding", &enc.name().to_ascii_lowercase())?;
         Ok(this)
     })?;
@@ -571,9 +684,13 @@ pub fn install_buffer_and_encoding_globals(vm: &JsVm) -> Result<JsValue, JsValue
         if buf.is_undefined() {
             return Ok(vm.string(""));
         }
-        let bytes = vm
-            .extract_bytes(buf)
-            .ok_or_else(|| vm.create_error(ErrorKind::TypeError, "TextDecoder.decode requires ArrayBuffer/TypedArray", None))?;
+        let bytes = vm.extract_bytes(buf).ok_or_else(|| {
+            vm.create_error(
+                ErrorKind::TypeError,
+                "TextDecoder.decode requires ArrayBuffer/TypedArray",
+                None,
+            )
+        })?;
         let label = vm
             .get(this, "encoding")
             .ok()
@@ -651,7 +768,10 @@ fn find_in_buffer(vm: &JsVm, this: JsValue, args: &[JsValue]) -> Result<isize, J
     let Some(&val) = args.first() else {
         return Ok(-1);
     };
-    let offset = args.get(1).and_then(|v| v.as_f64()).map_or(0, |n| n.max(0.0) as usize);
+    let offset = args
+        .get(1)
+        .and_then(|v| v.as_f64())
+        .map_or(0, |n| n.max(0.0) as usize);
     if offset >= hay.len() {
         return Ok(-1);
     }
@@ -683,37 +803,65 @@ fn find_in_buffer(vm: &JsVm, this: JsValue, args: &[JsValue]) -> Result<isize, J
 fn install_endian_helpers(vm: &JsVm, proto: JsValue) -> Result<(), JsValue> {
     vm.set_method(proto, "readUInt8", 0, |vm, this, args| {
         let bytes = vm.extract_bytes(this).unwrap_or_default();
-        let off = args.first().and_then(|v| v.as_f64()).map_or(0, |n| n as usize);
-        let b = *bytes.get(off).ok_or_else(|| vm.create_error(ErrorKind::RangeError, "Offset out of range", None))?;
+        let off = args
+            .first()
+            .and_then(|v| v.as_f64())
+            .map_or(0, |n| n as usize);
+        let b = *bytes
+            .get(off)
+            .ok_or_else(|| vm.create_error(ErrorKind::RangeError, "Offset out of range", None))?;
         Ok(vm.int32(i32::from(b)))
     })?;
     vm.set_method(proto, "readUInt16BE", 0, |vm, this, args| {
         let bytes = vm.extract_bytes(this).unwrap_or_default();
-        let off = args.first().and_then(|v| v.as_f64()).map_or(0, |n| n as usize);
-        let s = bytes.get(off..off + 2).ok_or_else(|| vm.create_error(ErrorKind::RangeError, "Offset out of range", None))?;
+        let off = args
+            .first()
+            .and_then(|v| v.as_f64())
+            .map_or(0, |n| n as usize);
+        let s = bytes
+            .get(off..off + 2)
+            .ok_or_else(|| vm.create_error(ErrorKind::RangeError, "Offset out of range", None))?;
         Ok(vm.int32(i32::from(u16::from_be_bytes([s[0], s[1]]))))
     })?;
     vm.set_method(proto, "readUInt16LE", 0, |vm, this, args| {
         let bytes = vm.extract_bytes(this).unwrap_or_default();
-        let off = args.first().and_then(|v| v.as_f64()).map_or(0, |n| n as usize);
-        let s = bytes.get(off..off + 2).ok_or_else(|| vm.create_error(ErrorKind::RangeError, "Offset out of range", None))?;
+        let off = args
+            .first()
+            .and_then(|v| v.as_f64())
+            .map_or(0, |n| n as usize);
+        let s = bytes
+            .get(off..off + 2)
+            .ok_or_else(|| vm.create_error(ErrorKind::RangeError, "Offset out of range", None))?;
         Ok(vm.int32(i32::from(u16::from_le_bytes([s[0], s[1]]))))
     })?;
     vm.set_method(proto, "readUInt32BE", 0, |vm, this, args| {
         let bytes = vm.extract_bytes(this).unwrap_or_default();
-        let off = args.first().and_then(|v| v.as_f64()).map_or(0, |n| n as usize);
-        let s = bytes.get(off..off + 4).ok_or_else(|| vm.create_error(ErrorKind::RangeError, "Offset out of range", None))?;
+        let off = args
+            .first()
+            .and_then(|v| v.as_f64())
+            .map_or(0, |n| n as usize);
+        let s = bytes
+            .get(off..off + 4)
+            .ok_or_else(|| vm.create_error(ErrorKind::RangeError, "Offset out of range", None))?;
         Ok(vm.number(f64::from(u32::from_be_bytes([s[0], s[1], s[2], s[3]]))))
     })?;
     vm.set_method(proto, "readUInt32LE", 0, |vm, this, args| {
         let bytes = vm.extract_bytes(this).unwrap_or_default();
-        let off = args.first().and_then(|v| v.as_f64()).map_or(0, |n| n as usize);
-        let s = bytes.get(off..off + 4).ok_or_else(|| vm.create_error(ErrorKind::RangeError, "Offset out of range", None))?;
+        let off = args
+            .first()
+            .and_then(|v| v.as_f64())
+            .map_or(0, |n| n as usize);
+        let s = bytes
+            .get(off..off + 4)
+            .ok_or_else(|| vm.create_error(ErrorKind::RangeError, "Offset out of range", None))?;
         Ok(vm.number(f64::from(u32::from_le_bytes([s[0], s[1], s[2], s[3]]))))
     })?;
     vm.set_method(proto, "writeUInt8", 1, |vm, this, args| {
         let val = args.first().and_then(|v| v.as_f64()).unwrap_or(0.0) as u8;
-        let off = args.get(1).and_then(|v| v.as_f64()).map_or(0, |n| n as usize);
+        let off = args
+            .get(1)
+            .and_then(|v| v.as_f64())
+            .map_or(0, |n| n as usize);
         if !vm.write_bytes(this, off, &[val]) {
             return vm.throw_range_error("Offset out of range");
         }
@@ -721,7 +869,10 @@ fn install_endian_helpers(vm: &JsVm, proto: JsValue) -> Result<(), JsValue> {
     })?;
     vm.set_method(proto, "writeUInt32BE", 1, |vm, this, args| {
         let val = args.first().and_then(|v| v.as_f64()).unwrap_or(0.0) as u32;
-        let off = args.get(1).and_then(|v| v.as_f64()).map_or(0, |n| n as usize);
+        let off = args
+            .get(1)
+            .and_then(|v| v.as_f64())
+            .map_or(0, |n| n as usize);
         if !vm.write_bytes(this, off, &val.to_be_bytes()) {
             return vm.throw_range_error("Offset out of range");
         }
@@ -729,7 +880,10 @@ fn install_endian_helpers(vm: &JsVm, proto: JsValue) -> Result<(), JsValue> {
     })?;
     vm.set_method(proto, "writeUInt32LE", 1, |vm, this, args| {
         let val = args.first().and_then(|v| v.as_f64()).unwrap_or(0.0) as u32;
-        let off = args.get(1).and_then(|v| v.as_f64()).map_or(0, |n| n as usize);
+        let off = args
+            .get(1)
+            .and_then(|v| v.as_f64())
+            .map_or(0, |n| n as usize);
         if !vm.write_bytes(this, off, &val.to_le_bytes()) {
             return vm.throw_range_error("Offset out of range");
         }

@@ -1,0 +1,522 @@
+{
+  "wpt_commit": "268d47fe0e5c674060fc32e088cf956d754715b0",
+  "nonapplicable_filtered": 57,
+  "eligible": 114,
+  "passed": 7,
+  "failed": 107,
+  "pass_percentage": 6.140350877192983,
+  "by_area": {
+    "url": {
+      "pass": 0,
+      "fail": 19,
+      "skip": 0
+    },
+    "encoding": {
+      "pass": 0,
+      "fail": 25,
+      "skip": 0
+    },
+    "streams": {
+      "pass": 0,
+      "fail": 25,
+      "skip": 0
+    },
+    "WebCryptoAPI": {
+      "pass": 0,
+      "fail": 25,
+      "skip": 0
+    },
+    "fetch/api/basic": {
+      "pass": 0,
+      "fail": 9,
+      "skip": 14
+    },
+    "html/webappapis/timers": {
+      "pass": 7,
+      "fail": 4,
+      "skip": 0
+    }
+  },
+  "non_pass_sample": [
+    {
+      "area": "url",
+      "test": "url/urlsearchparams-has.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/url-tojson.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/url-setters-lone-surrogates.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/urlsearchparams-size.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/urlsearchparams-sort.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/url-statics-canparse.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/urlsearchparams-get.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/urlsearchparams-stringifier.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/urlsearchparams-append.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/url-origin.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":472,\"passed\":463,\"failed\":9}\n"
+    },
+    {
+      "area": "url",
+      "test": "url/url-searchparams.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/urlsearchparams-constructor.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/urlsearchparams-getall.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/urlsearchparams-delete.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/url-setters-stripping.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/urlsearchparams-set.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/url-statics-parse.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/urlsearchparams-foreach.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "url",
+      "test": "url/urlencoded-parser.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/encodeInto-tail-unmodified.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/textdecoder-labels.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/textencoder-constructor-non-utf.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/streams/encode-utf8.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":26,\"passed\":0,\"failed\":26}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/iso-2022-jp-decoder.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/textdecoder-utf16-surrogates.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/api-basics.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/streams/decode-bad-chunks.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":5,\"passed\":0,\"failed\":5}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/streams/encode-bad-chunks.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":6,\"passed\":0,\"failed\":6}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/api-replacement-encodings.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/textdecoder-ignorebom.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/streams/backpressure.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":4,\"passed\":0,\"failed\":4}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/legacy-mb-schinese/gbk/gbk-decoder.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/replacement-encodings.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":12,\"passed\":0,\"failed\":12}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/textdecoder-eof.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/streams/decode-ignore-bom.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":12,\"passed\":0,\"failed\":12}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/textdecoder-byte-order-marks.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/api-surrogates-utf8.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/textdecoder-arguments.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/streams/readable-writable-properties.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/streams/decode-attributes.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/streams/decode-non-utf8.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":13,\"passed\":0,\"failed\":13}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/streams/decode-incomplete-input.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":2,\"passed\":0,\"failed\":2}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/textencoder-utf16-surrogates.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/legacy-mb-schinese/gb18030/gb18030-decoder.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-byte-streams/bad-buffers-and-views.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-streams/cancel.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":11,\"passed\":10,\"failed\":1}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-byte-streams/tee.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-streams/async-iterator.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/piping/pipe-through.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":43,\"passed\":14,\"failed\":29}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-byte-streams/patched-global.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/writable-streams/start.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-byte-streams/templated.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-byte-streams/construct-byob-request.any.js",
+      "rc": 1,
+      "err": "error: ReferenceError: 'ReadableByteStreamController' is not defined\n    at /var/tmp/enojs-benchmark-pack-20261229/work_tmp/x02_wpt_ded4i59_/wpt_enojs_52.mjs:54"
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-streams/bad-underlying-sources.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/writable-streams/reentrant-strategy.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":7,\"passed\":0,\"failed\":7}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/transform-streams/cancel.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":11,\"passed\":1,\"failed\":10}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/transferable/locked-stream.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-streams/bad-strategies.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/transform-streams/strategies.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/transform-streams/errors.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/piping/error-propagation-forward.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":32,\"passed\":14,\"failed\":18}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/writable-streams/write.any.js",
+      "rc": 1,
+      "err": "error: Unhandled promise rejection: error1: error1\n    at /var/tmp/enojs-benchmark-pack-20261229/work_tmp/x02_wpt_ded4i59_/wpt_enojs_61.mjs:5392:16\n\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-streams/owning-type-video-frame.tentative.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":5,\"passed\":0,\"failed\":5}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/piping/flow-control.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":5,\"passed\":0,\"failed\":5}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-streams/count-queuing-strategy-integration.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/piping/close-propagation-backward.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-byte-streams/enqueue-with-detached-buffer.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/writable-streams/close.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-streams/reentrant-strategies.any.js",
+      "rc": 0,
+      "err": ""
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/generateKey/failures_AES-CBC.https.any.js",
+      "rc": 1,
+      "err": "error: ReferenceError: 'CryptoKey' is not defined\n    at /var/tmp/enojs-benchmark-pack-20261229/work_tmp/x02_wpt_ded4i59_/wpt_enojs_69.mjs:5672:35\n\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/encap_decap/encap_decap_keys.https.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":240,\"passed\":0,\"failed\":240}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/import_export/Hybrid-KEM_importKey.https.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":216,\"passed\":0,\"failed\":216}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/import_export/ML-KEM_importKey.https.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":324,\"passed\":0,\"failed\":324}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/import_export/KMAC_importKey.https.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":144,\"passed\":0,\"failed\":144}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/secure-curves/import_export/okp_importKey_Ed448.https.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":72,\"passed\":0,\"failed\":72}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/wrapKey_unwrapKey/wrapKey_unwrapKey.https.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/encrypt_decrypt/aes_cbc_invalid_length.https.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":21,\"passed\":3,\"failed\":18}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/encrypt_decrypt/aes_gcm.https.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":577,\"passed\":337,\"failed\":240}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/normalize-algorithm-name.https.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":4,\"passed\":0,\"failed\":4}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/import_export/jwk_key_ops_duplicates.https.any.js",
+      "rc": 0,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    }
+  ]
+}

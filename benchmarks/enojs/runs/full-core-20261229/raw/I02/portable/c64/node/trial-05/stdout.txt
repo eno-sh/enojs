@@ -1,0 +1,1 @@
+RESULT {"case":"I02","variant":"c64","elapsed_seconds":0.043670935000000015,"operations":10000,"primary_value":228985.25071652338,"checksum":"0","valid":true}

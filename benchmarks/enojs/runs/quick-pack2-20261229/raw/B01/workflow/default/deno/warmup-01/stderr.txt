@@ -1,0 +1,6 @@
+⚠️  deno bundle is experimental and subject to changes
+Download https://registry.npmjs.org/@esbuild%2flinux-x64
+Download https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.25.5.tgz
+Bundled 200 modules in 29ms
+  ../runs/quick-pack2-20261229/raw/B01/workflow/default/deno/warmup-01/bundle.mjs 20.06KB
+

@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/quick-startup/m01.mjs"
+  ],
+  "case_id": "M01",
+  "elapsed_seconds": 30.013756509011728,
+  "exit_code": 0,
+  "kind": "measurement",
+  "primary_value": 26.85546875,
+  "raw_path": "raw/M01/enojs/trial-05",
+  "reason": null,
+  "runtime": "enojs",
+  "sampled_peak_rss_mib": 26.85546875,
+  "status": "PASS",
+  "steady_rss_sample_count": 298,
+  "trial": 5
+}

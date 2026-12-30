@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+  ],
+  "elapsed_seconds": 0.03138765100447927,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 31.387651004479267,
+  "raw_path": "raw/P02/portable/default/bun/trial-24",
+  "reason": "",
+  "status": "PASS",
+  "trial": 24,
+  "valid_operations": 1
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/node_modules/.bin/tsc",
+    "-p",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/t05_node_8ts5sfrm/tsconfig.json"
+  ],
+  "elapsed_seconds": 1.244278175960062,
+  "failed_operations": 0,
+  "metrics": {
+    "p50_ms": {
+      "unit": "ms",
+      "value": 62.58810999861453
+    }
+  },
+  "primary_value": 65.6763930019224,
+  "raw_path": "raw/T05/workflow/default/node/trial-04",
+  "reason": "",
+  "status": "PASS",
+  "trial": 4,
+  "valid_operations": 20
+}

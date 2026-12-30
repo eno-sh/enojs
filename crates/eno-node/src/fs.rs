@@ -132,6 +132,7 @@ fn io_code(e: &std::io::Error) -> Option<String> {
         K::AlreadyExists => "EEXIST",
         K::IsADirectory => "EISDIR",
         K::NotADirectory => "ENOTDIR",
+        K::InvalidInput => "EINVAL",
         _ => "EIO",
     };
     Some(code.to_string())
@@ -560,6 +561,33 @@ pub fn register_fs_promises(vm: &JsVm) -> Result<JsValue, JsValue> {
                 .map_err(|e| (io_code(&e), format!("{e}: '{path}'")))?;
             let s = p.to_string_lossy().into_owned();
             Ok(Box::new(move |vm: &JsVm| Ok(vm.string(&s))) as _)
+        })
+    })?;
+
+    vm.set_method(p, "readlink", 1, |vm, _, args| {
+        let path = fs_path_arg(vm, args[0])?;
+        let enc = parse_encoding_opt(vm, args.get(1).copied()).unwrap_or_else(|| "utf8".to_string());
+        let host = runtime_host(vm).ok_or_else(|| vm.create_error(ErrorKind::Error, "No host", None))?;
+        spawn_promise(vm, &host, async move {
+            let target = tokio::fs::read_link(&path)
+                .await
+                .map_err(|e| (io_code(&e), format!("{e}: '{path}'")))?;
+            #[cfg(unix)]
+            let bytes = {
+                use std::os::unix::ffi::OsStrExt;
+                target.as_os_str().as_bytes().to_vec()
+            };
+            #[cfg(not(unix))]
+            let bytes = target.to_string_lossy().into_owned().into_bytes();
+            Ok(Box::new(move |vm: &JsVm| {
+                if enc.eq_ignore_ascii_case("buffer") {
+                    make_buffer(vm, &bytes)
+                } else {
+                    let value = encode_bytes(&bytes, &enc)
+                        .map_err(|e| vm.create_error(ErrorKind::TypeError, &e, None))?;
+                    Ok(vm.string(&value))
+                }
+            }) as _)
         })
     })?;
 

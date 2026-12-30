@@ -1,0 +1,11 @@
+{
+  "default": {
+    "read_allowed": false,
+    "write_allowed": false,
+    "env_allowed": false
+  },
+  "explicit_enforcement": {
+    "denied_read_blocked": true,
+    "allowed_read_works": true
+  }
+}

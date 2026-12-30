@@ -1,0 +1,1 @@
+RESULT {"case":"R01","elapsed_seconds":0.011456975,"operations":20,"primary_value":11.456975,"digest":"86cb0ae28a97659d294ce3efcdacd0b28122d719a9d790e0ebe1d3c65892d4c6","valid":true}

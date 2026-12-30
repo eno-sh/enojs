@@ -1,0 +1,85 @@
+⚠️  deno bundle is experimental and subject to changes
+Watcher Bundle started.
+Bundled 2 modules in 5ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 144B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 3ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 3ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 2ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 2ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 3ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 3ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 2ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 2ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 2ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 2ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 3ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 3ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 2ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 3ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 3ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 2ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 2ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 2ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 2ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+
+Watcher Restarting! File change detected: "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_n1c71_yw/src/m000.ts"
+Bundled 2 modules in 2ms
+  ../work_tmp/b04_deno_n1c71_yw/bundle.js 148B
+

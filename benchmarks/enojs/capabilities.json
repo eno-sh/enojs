@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "captured_at_utc": "2026-12-29",
+  "scope_note": "Combines measured execution smoke/benchmark status with source-verified CLI/module inventory; does not claim full compatibility.",
+  "runtimes": {
+    "enojs": {
+      "version": "0.1.0",
+      "edition": "go",
+      "binary_sha256": "c4506a9ee9941e175db978febd5a3180eb6095d722a78136fafa08a47b39fc8a",
+      "http_native_smoke": "PASS (via server.mjs Deno.serve compat layer; eno:http serve queued)",
+      "http_portable_smoke": "PASS (Hono)",
+      "crypto_smoke": "PASS",
+      "source_verified_subcommands": ["run", "test", "eval", "repl", "init", "install", "ci", "add", "remove", "update", "exec", "compile", "config"],
+      "source_verified_builtins": ["node:fs", "node:http", "node:https", "node:http2", "node:net", "node:dgram", "node:tls", "node:dns", "node:crypto", "node:zlib", "node:sqlite", "node:worker_threads", "node:test", "node:assert", "node:vm", "node:wasi", "eno:http", "eno:kv", "WebAssembly", "CompressionStream"],
+      "known_gaps_from_source": [
+        "No built-in WebSocket server API in crates/ (W01 native expected UNSUPPORTED).",
+        "TypeScript uses deno_ast type-stripping only; no built-in static tsc type-checker (T03 native UNSUPPORTED).",
+        "No browser ESM bundle CLI subcommand (eno compile targets standalone native executable; B01 native UNSUPPORTED).",
+        "CLI accepts --allow-read/--allow-net/--allow-env silently for drop-in compat without enforcing sandbox denial (verified in crates/eno-cli/src/main.rs; X05 will measure).",
+        "globalThis.Deno and globalThis.Bun are lazily exposed, causing `if (globalThis.Deno)` in server.mjs to select EnoJS Deno.serve JS wrapper over eno:http serve."
+      ]
+    },
+    "node": {
+      "version": "v26.15.1",
+      "http_native_smoke": "PASS",
+      "http_portable_smoke": "PASS",
+      "crypto_smoke": "PASS"
+    },
+    "bun": {
+      "version": "1.5.0",
+      "http_native_smoke": "PASS",
+      "http_portable_smoke": "PASS",
+      "crypto_smoke": "PASS"
+    },
+    "deno": {
+      "version": "2.9.10",
+      "http_native_smoke": "PASS",
+      "http_portable_smoke": "PASS",
+      "crypto_smoke": "PASS"
+    }
+  },
+  "services": {
+    "postgresql": {
+      "status": "NOT_PROVISIONED",
+      "note": "No postgres/psql binary on buildz; D01, D02, D03, D06, APP02 classified SKIPPED_ENVIRONMENT."
+    },
+    "redis": {
+      "status": "NOT_PROVISIONED",
+      "note": "No redis-server binary on buildz; D05 classified SKIPPED_ENVIRONMENT."
+    },
+    "controlled_dns": {
+      "status": "NOT_PROVISIONED",
+      "note": "N05 classified SKIPPED_ENVIRONMENT."
+    }
+  },
+  "upstream_suites": {
+    "test262": "PENDING_SPARSE_RUN_X01",
+    "wpt": "NOT_DOWNLOADED_NOT_RUN",
+    "node_core_tests": "NOT_DOWNLOADED_NOT_RUN"
+  }
+}

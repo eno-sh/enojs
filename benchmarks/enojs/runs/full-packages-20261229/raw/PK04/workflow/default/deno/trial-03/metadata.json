@@ -1,0 +1,24 @@
+{
+  "trial": 3,
+  "status": "PASS",
+  "primary_value": 0.016967742005363107,
+  "raw_path": "raw/PK04/workflow/default/deno/trial-03",
+  "valid_operations": 3,
+  "failed_operations": 0,
+  "elapsed_seconds": 0.016967742005363107,
+  "metrics": {
+    "node_modules_bytes": {
+      "value": 7497806,
+      "unit": "bytes"
+    }
+  },
+  "reason": "",
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+    "install",
+    "--node-modules-dir=auto",
+    "--frozen-lockfile",
+    "--no-prompt",
+    "--cached-only"
+  ]
+}

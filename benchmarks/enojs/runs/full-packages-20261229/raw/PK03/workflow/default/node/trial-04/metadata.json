@@ -1,0 +1,25 @@
+{
+  "trial": 4,
+  "status": "PASS",
+  "primary_value": 0.33319595600187313,
+  "raw_path": "raw/PK03/workflow/default/node/trial-04",
+  "valid_operations": 3,
+  "failed_operations": 0,
+  "elapsed_seconds": 0.33319595600187313,
+  "metrics": {
+    "node_modules_bytes": {
+      "value": 7497487,
+      "unit": "bytes"
+    }
+  },
+  "reason": "",
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/npm",
+    "ci",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund",
+    "--registry",
+    "http://127.0.0.1:44477"
+  ]
+}

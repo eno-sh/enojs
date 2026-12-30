@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+    "bundle",
+    "--watch",
+    "--no-check",
+    "--platform=deno",
+    "--format=esm",
+    "--output",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_xq3et1ps/bundle.js",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_deno_xq3et1ps/src/entry.ts"
+  ],
+  "elapsed_seconds": 4.15108234102081,
+  "failed_operations": 0,
+  "metrics": {
+    "p50_ms": {
+      "unit": "ms",
+      "value": 208.93444601097144
+    }
+  },
+  "primary_value": 209.87264400173444,
+  "raw_path": "raw/B04/workflow/default/deno/trial-03",
+  "reason": "",
+  "status": "PASS",
+  "trial": 3,
+  "valid_operations": 20
+}

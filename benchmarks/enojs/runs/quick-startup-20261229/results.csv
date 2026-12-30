@@ -1,0 +1,13 @@
+case_id,category,tier,track,variant,runtime,status,primary_metric,unit,direction,median,ci95_low,ci95_high,rank,comparison,valid_trials,gap_to_leader_pct,absolute_gap,p50_ms,p95_ms,p99_ms,server_cpu_seconds_measurement,server_sampled_peak_rss_mib,error_percent,evidence_path,reason
+M01,Memory,quick,portable,default,enojs,PASS,steady RSS,MiB,lower,26.9453125,26.85546875,27.234375,2,clear_difference,5,103.96215257244235,13.734375,,,,,,,raw/M01/enojs,
+M01,Memory,quick,portable,default,node,PASS,steady RSS,MiB,lower,46.62890625,46.40625,46.984375,4,clear_difference,5,252.95683027794206,33.41796875,,,,,,,raw/M01/node,
+M01,Memory,quick,portable,default,bun,PASS,steady RSS,MiB,lower,13.2109375,13.19140625,13.3125,1,leader,5,0.0,0.0,,,,,,,raw/M01/bun,
+M01,Memory,quick,portable,default,deno,PASS,steady RSS,MiB,lower,31.1796875,30.76171875,31.56640625,3,clear_difference,5,136.01419278533413,17.96875,,,,,,,raw/M01/deno,
+P01,Startup,quick,portable,default,enojs,PASS,milliseconds,milliseconds,lower,10.940350002783816,10.720020000007935,11.16876800369937,2,clear_difference,30,238.16893218799495,7.705176998570096,,,,,,,raw/P01/enojs,
+P01,Startup,quick,portable,default,node,PASS,milliseconds,milliseconds,lower,21.073299503768794,20.361060996947344,21.715121998568065,4,clear_difference,30,551.3809146009015,17.838126499555074,,,,,,,raw/P01/node,
+P01,Startup,quick,portable,default,bun,PASS,milliseconds,milliseconds,lower,3.2351730042137206,3.1354780003312044,3.387766504602041,1,leader,30,0.0,0.0,,,,,,,raw/P01/bun,
+P01,Startup,quick,portable,default,deno,PASS,milliseconds,milliseconds,lower,12.485483501222916,12.280965995159931,13.132193002093118,3,clear_difference,30,285.92939187366267,9.250310497009195,,,,,,,raw/P01/deno,
+T01,TypeScript,quick,portable,default,enojs,PASS,milliseconds,milliseconds,lower,20.113570004468784,18.637045010109432,22.965288007981144,3,clear_difference,5,195.37973549414272,13.304175998200662,,,,,,,raw/T01/enojs,
+T01,TypeScript,quick,portable,default,node,PASS,milliseconds,milliseconds,lower,67.73293799778912,62.03709400142543,72.80563599488232,4,clear_difference,5,894.6984700171589,60.923543991521,,,,,,,raw/T01/node,
+T01,TypeScript,quick,portable,default,bun,PASS,milliseconds,milliseconds,lower,6.809394006268121,5.939367998507805,7.586970008560456,1,leader,5,0.0,0.0,,,,,,,raw/T01/bun,
+T01,TypeScript,quick,portable,default,deno,PASS,milliseconds,milliseconds,lower,19.13293900724966,16.793950999272056,23.01075600553304,2,clear_difference,5,180.97858619485936,12.32354500098154,,,,,,,raw/T01/deno,

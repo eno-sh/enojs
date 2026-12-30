@@ -1,0 +1,2826 @@
+{
+  "capabilities_path": "../../capabilities.json",
+  "environment_path": "../../environment.json",
+  "lock_sha256": "1a1186056977e3d465ba9d62e73ea585012dbb2967b717ec3c86a02f4d450ffd",
+  "manifest_sha256": "8f948aa9724bf0d32ade8ba44f9b0aac80bb2c9ddddd593df2e941bc84ed7bb3",
+  "measurement_config": {
+    "M01": "30 seconds after READY; steady RSS median over final 10 seconds",
+    "T01": "erasable type-only TS; Deno run uses --no-check",
+    "runtime_order": "seeded randomized within each case/trial block",
+    "seed": 20261229,
+    "trials": {
+      "M01": 5,
+      "P01": 30,
+      "T01": 5
+    },
+    "warmups_per_runtime_case": 5
+  },
+  "records": [
+    {
+      "case_id": "M01",
+      "category": "Memory",
+      "direction": "lower",
+      "evidence_path": "raw/M01/enojs",
+      "primary_metric": "steady RSS",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "elapsed_seconds": 30.014114885998424,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 26.9453125
+            }
+          },
+          "primary_value": 26.9453125,
+          "raw_path": "raw/M01/enojs/trial-01",
+          "reason": null,
+          "status": "PASS",
+          "trial": 1
+        },
+        {
+          "elapsed_seconds": 30.013649007989443,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 26.9453125
+            }
+          },
+          "primary_value": 26.9453125,
+          "raw_path": "raw/M01/enojs/trial-02",
+          "reason": null,
+          "status": "PASS",
+          "trial": 2
+        },
+        {
+          "elapsed_seconds": 30.014345332005178,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 27.234375
+            }
+          },
+          "primary_value": 27.234375,
+          "raw_path": "raw/M01/enojs/trial-03",
+          "reason": null,
+          "status": "PASS",
+          "trial": 3
+        },
+        {
+          "elapsed_seconds": 30.012771681998856,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 27.0390625
+            }
+          },
+          "primary_value": 27.0390625,
+          "raw_path": "raw/M01/enojs/trial-04",
+          "reason": null,
+          "status": "PASS",
+          "trial": 4
+        },
+        {
+          "elapsed_seconds": 30.013756509011728,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 26.85546875
+            }
+          },
+          "primary_value": 26.85546875,
+          "raw_path": "raw/M01/enojs/trial-05",
+          "reason": null,
+          "status": "PASS",
+          "trial": 5
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 13.734375,
+        "ci95_high": 27.234375,
+        "ci95_low": 26.85546875,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 103.96215257244235,
+        "median": 26.9453125,
+        "metrics": {
+          "iqr": {
+            "unit": "MiB",
+            "value": 0.09375
+          },
+          "mad": {
+            "unit": "MiB",
+            "value": 0.08984375
+          },
+          "max": {
+            "unit": "MiB",
+            "value": 27.234375
+          },
+          "min": {
+            "unit": "MiB",
+            "value": 26.85546875
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.49028703972165844
+          }
+        },
+        "rank": 2,
+        "valid_trials": 5
+      },
+      "tier": "quick",
+      "track": "portable",
+      "unit": "MiB",
+      "variant": "default"
+    },
+    {
+      "case_id": "M01",
+      "category": "Memory",
+      "direction": "lower",
+      "evidence_path": "raw/M01/node",
+      "primary_metric": "steady RSS",
+      "runtime": "node",
+      "samples": [
+        {
+          "elapsed_seconds": 30.022319562995108,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 46.6328125
+            }
+          },
+          "primary_value": 46.62890625,
+          "raw_path": "raw/M01/node/trial-01",
+          "reason": null,
+          "status": "PASS",
+          "trial": 1
+        },
+        {
+          "elapsed_seconds": 30.022401747002732,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 46.41015625
+            }
+          },
+          "primary_value": 46.40625,
+          "raw_path": "raw/M01/node/trial-02",
+          "reason": null,
+          "status": "PASS",
+          "trial": 2
+        },
+        {
+          "elapsed_seconds": 30.029325772004086,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 46.98828125
+            }
+          },
+          "primary_value": 46.984375,
+          "raw_path": "raw/M01/node/trial-03",
+          "reason": null,
+          "status": "PASS",
+          "trial": 3
+        },
+        {
+          "elapsed_seconds": 30.021830329002114,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 46.43359375
+            }
+          },
+          "primary_value": 46.4296875,
+          "raw_path": "raw/M01/node/trial-04",
+          "reason": null,
+          "status": "PASS",
+          "trial": 4
+        },
+        {
+          "elapsed_seconds": 30.02794258799986,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 46.70703125
+            }
+          },
+          "primary_value": 46.703125,
+          "raw_path": "raw/M01/node/trial-05",
+          "reason": null,
+          "status": "PASS",
+          "trial": 5
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 33.41796875,
+        "ci95_high": 46.984375,
+        "ci95_low": 46.40625,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 252.95683027794206,
+        "median": 46.62890625,
+        "metrics": {
+          "iqr": {
+            "unit": "MiB",
+            "value": 0.2734375
+          },
+          "mad": {
+            "unit": "MiB",
+            "value": 0.19921875
+          },
+          "max": {
+            "unit": "MiB",
+            "value": 46.984375
+          },
+          "min": {
+            "unit": "MiB",
+            "value": 46.40625
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.28332076736198375
+          }
+        },
+        "rank": 4,
+        "valid_trials": 5
+      },
+      "tier": "quick",
+      "track": "portable",
+      "unit": "MiB",
+      "variant": "default"
+    },
+    {
+      "case_id": "M01",
+      "category": "Memory",
+      "direction": "lower",
+      "evidence_path": "raw/M01/bun",
+      "primary_metric": "steady RSS",
+      "runtime": "bun",
+      "samples": [
+        {
+          "elapsed_seconds": 30.006124901992735,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 13.19921875
+            }
+          },
+          "primary_value": 13.19140625,
+          "raw_path": "raw/M01/bun/trial-01",
+          "reason": null,
+          "status": "PASS",
+          "trial": 1
+        },
+        {
+          "elapsed_seconds": 30.00615801200911,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 13.2578125
+            }
+          },
+          "primary_value": 13.2421875,
+          "raw_path": "raw/M01/bun/trial-02",
+          "reason": null,
+          "status": "PASS",
+          "trial": 2
+        },
+        {
+          "elapsed_seconds": 30.006359683990013,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 13.24609375
+            }
+          },
+          "primary_value": 13.2109375,
+          "raw_path": "raw/M01/bun/trial-03",
+          "reason": null,
+          "status": "PASS",
+          "trial": 3
+        },
+        {
+          "elapsed_seconds": 30.005941926996456,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 13.33203125
+            }
+          },
+          "primary_value": 13.3125,
+          "raw_path": "raw/M01/bun/trial-04",
+          "reason": null,
+          "status": "PASS",
+          "trial": 4
+        },
+        {
+          "elapsed_seconds": 30.006910019001225,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 13.21484375
+            }
+          },
+          "primary_value": 13.19140625,
+          "raw_path": "raw/M01/bun/trial-05",
+          "reason": null,
+          "status": "PASS",
+          "trial": 5
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 13.3125,
+        "ci95_low": 13.19140625,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 13.2109375,
+        "metrics": {
+          "iqr": {
+            "unit": "MiB",
+            "value": 0.05078125
+          },
+          "mad": {
+            "unit": "MiB",
+            "value": 0.01953125
+          },
+          "max": {
+            "unit": "MiB",
+            "value": 13.3125
+          },
+          "min": {
+            "unit": "MiB",
+            "value": 13.19140625
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 5
+      },
+      "tier": "quick",
+      "track": "portable",
+      "unit": "MiB",
+      "variant": "default"
+    },
+    {
+      "case_id": "M01",
+      "category": "Memory",
+      "direction": "lower",
+      "evidence_path": "raw/M01/deno",
+      "primary_metric": "steady RSS",
+      "runtime": "deno",
+      "samples": [
+        {
+          "elapsed_seconds": 30.0195465029974,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 31.34375
+            }
+          },
+          "primary_value": 31.34375,
+          "raw_path": "raw/M01/deno/trial-01",
+          "reason": null,
+          "status": "PASS",
+          "trial": 1
+        },
+        {
+          "elapsed_seconds": 30.021612782991724,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 30.76171875
+            }
+          },
+          "primary_value": 30.76171875,
+          "raw_path": "raw/M01/deno/trial-02",
+          "reason": null,
+          "status": "PASS",
+          "trial": 2
+        },
+        {
+          "elapsed_seconds": 30.020455417004996,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 31.1796875
+            }
+          },
+          "primary_value": 31.1796875,
+          "raw_path": "raw/M01/deno/trial-03",
+          "reason": null,
+          "status": "PASS",
+          "trial": 3
+        },
+        {
+          "elapsed_seconds": 30.02120326900331,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 31.56640625
+            }
+          },
+          "primary_value": 31.56640625,
+          "raw_path": "raw/M01/deno/trial-04",
+          "reason": null,
+          "status": "PASS",
+          "trial": 4
+        },
+        {
+          "elapsed_seconds": 30.02266091501224,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 30.8984375
+            }
+          },
+          "primary_value": 30.8984375,
+          "raw_path": "raw/M01/deno/trial-05",
+          "reason": null,
+          "status": "PASS",
+          "trial": 5
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 17.96875,
+        "ci95_high": 31.56640625,
+        "ci95_low": 30.76171875,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 136.01419278533413,
+        "median": 31.1796875,
+        "metrics": {
+          "iqr": {
+            "unit": "MiB",
+            "value": 0.4453125
+          },
+          "mad": {
+            "unit": "MiB",
+            "value": 0.28125
+          },
+          "max": {
+            "unit": "MiB",
+            "value": 31.56640625
+          },
+          "min": {
+            "unit": "MiB",
+            "value": 30.76171875
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.42370333249812075
+          }
+        },
+        "rank": 3,
+        "valid_trials": 5
+      },
+      "tier": "quick",
+      "track": "portable",
+      "unit": "MiB",
+      "variant": "default"
+    },
+    {
+      "case_id": "P01",
+      "category": "Startup",
+      "direction": "lower",
+      "evidence_path": "raw/P01/enojs",
+      "primary_metric": "milliseconds",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "elapsed_seconds": 0.01188659000035841,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.88659000035841,
+          "raw_path": "raw/P01/enojs/trial-01",
+          "reason": null,
+          "status": "PASS",
+          "trial": 1
+        },
+        {
+          "elapsed_seconds": 0.011284716994850896,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.284716994850896,
+          "raw_path": "raw/P01/enojs/trial-02",
+          "reason": null,
+          "status": "PASS",
+          "trial": 2
+        },
+        {
+          "elapsed_seconds": 0.01137983899388928,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.37983899388928,
+          "raw_path": "raw/P01/enojs/trial-03",
+          "reason": null,
+          "status": "PASS",
+          "trial": 3
+        },
+        {
+          "elapsed_seconds": 0.012022814000374638,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.022814000374638,
+          "raw_path": "raw/P01/enojs/trial-04",
+          "reason": null,
+          "status": "PASS",
+          "trial": 4
+        },
+        {
+          "elapsed_seconds": 0.011119449001853354,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.119449001853354,
+          "raw_path": "raw/P01/enojs/trial-05",
+          "reason": null,
+          "status": "PASS",
+          "trial": 5
+        },
+        {
+          "elapsed_seconds": 0.010950185009278357,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.950185009278357,
+          "raw_path": "raw/P01/enojs/trial-06",
+          "reason": null,
+          "status": "PASS",
+          "trial": 6
+        },
+        {
+          "elapsed_seconds": 0.011259057995630428,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.259057995630428,
+          "raw_path": "raw/P01/enojs/trial-07",
+          "reason": null,
+          "status": "PASS",
+          "trial": 7
+        },
+        {
+          "elapsed_seconds": 0.010328511998523027,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.328511998523027,
+          "raw_path": "raw/P01/enojs/trial-08",
+          "reason": null,
+          "status": "PASS",
+          "trial": 8
+        },
+        {
+          "elapsed_seconds": 0.011251046002143994,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.251046002143994,
+          "raw_path": "raw/P01/enojs/trial-09",
+          "reason": null,
+          "status": "PASS",
+          "trial": 9
+        },
+        {
+          "elapsed_seconds": 0.012990134011488408,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.990134011488408,
+          "raw_path": "raw/P01/enojs/trial-10",
+          "reason": null,
+          "status": "PASS",
+          "trial": 10
+        },
+        {
+          "elapsed_seconds": 0.010508512001251802,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.508512001251802,
+          "raw_path": "raw/P01/enojs/trial-11",
+          "reason": null,
+          "status": "PASS",
+          "trial": 11
+        },
+        {
+          "elapsed_seconds": 0.011307210006634705,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.307210006634705,
+          "raw_path": "raw/P01/enojs/trial-12",
+          "reason": null,
+          "status": "PASS",
+          "trial": 12
+        },
+        {
+          "elapsed_seconds": 0.011014091011020355,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.014091011020355,
+          "raw_path": "raw/P01/enojs/trial-13",
+          "reason": null,
+          "status": "PASS",
+          "trial": 13
+        },
+        {
+          "elapsed_seconds": 0.010930514996289276,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.930514996289276,
+          "raw_path": "raw/P01/enojs/trial-14",
+          "reason": null,
+          "status": "PASS",
+          "trial": 14
+        },
+        {
+          "elapsed_seconds": 0.011218087005545385,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.218087005545385,
+          "raw_path": "raw/P01/enojs/trial-15",
+          "reason": null,
+          "status": "PASS",
+          "trial": 15
+        },
+        {
+          "elapsed_seconds": 0.011057034993427806,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.057034993427806,
+          "raw_path": "raw/P01/enojs/trial-16",
+          "reason": null,
+          "status": "PASS",
+          "trial": 16
+        },
+        {
+          "elapsed_seconds": 0.010922253000899218,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.922253000899218,
+          "raw_path": "raw/P01/enojs/trial-17",
+          "reason": null,
+          "status": "PASS",
+          "trial": 17
+        },
+        {
+          "elapsed_seconds": 0.010883955997996964,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.883955997996964,
+          "raw_path": "raw/P01/enojs/trial-18",
+          "reason": null,
+          "status": "PASS",
+          "trial": 18
+        },
+        {
+          "elapsed_seconds": 0.010893429993302561,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.893429993302561,
+          "raw_path": "raw/P01/enojs/trial-19",
+          "reason": null,
+          "status": "PASS",
+          "trial": 19
+        },
+        {
+          "elapsed_seconds": 0.010464666003827006,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.464666003827006,
+          "raw_path": "raw/P01/enojs/trial-20",
+          "reason": null,
+          "status": "PASS",
+          "trial": 20
+        },
+        {
+          "elapsed_seconds": 0.010720020000007935,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.720020000007935,
+          "raw_path": "raw/P01/enojs/trial-21",
+          "reason": null,
+          "status": "PASS",
+          "trial": 21
+        },
+        {
+          "elapsed_seconds": 0.011030916008166969,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.030916008166969,
+          "raw_path": "raw/P01/enojs/trial-22",
+          "reason": null,
+          "status": "PASS",
+          "trial": 22
+        },
+        {
+          "elapsed_seconds": 0.011371657004929148,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.371657004929148,
+          "raw_path": "raw/P01/enojs/trial-23",
+          "reason": null,
+          "status": "PASS",
+          "trial": 23
+        },
+        {
+          "elapsed_seconds": 0.010328192001907155,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.328192001907155,
+          "raw_path": "raw/P01/enojs/trial-24",
+          "reason": null,
+          "status": "PASS",
+          "trial": 24
+        },
+        {
+          "elapsed_seconds": 0.010398728001746349,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.398728001746349,
+          "raw_path": "raw/P01/enojs/trial-25",
+          "reason": null,
+          "status": "PASS",
+          "trial": 25
+        },
+        {
+          "elapsed_seconds": 0.009589634006260894,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 9.589634006260894,
+          "raw_path": "raw/P01/enojs/trial-26",
+          "reason": null,
+          "status": "PASS",
+          "trial": 26
+        },
+        {
+          "elapsed_seconds": 0.010473329995875247,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.473329995875247,
+          "raw_path": "raw/P01/enojs/trial-27",
+          "reason": null,
+          "status": "PASS",
+          "trial": 27
+        },
+        {
+          "elapsed_seconds": 0.010343766000005417,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.343766000005417,
+          "raw_path": "raw/P01/enojs/trial-28",
+          "reason": null,
+          "status": "PASS",
+          "trial": 28
+        },
+        {
+          "elapsed_seconds": 0.010159089011722244,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.159089011722244,
+          "raw_path": "raw/P01/enojs/trial-29",
+          "reason": null,
+          "status": "PASS",
+          "trial": 29
+        },
+        {
+          "elapsed_seconds": 0.010857785993721336,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 10.857785993721336,
+          "raw_path": "raw/P01/enojs/trial-30",
+          "reason": null,
+          "status": "PASS",
+          "trial": 30
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 7.705176998570096,
+        "ci95_high": 11.16876800369937,
+        "ci95_low": 10.720020000007935,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 238.16893218799495,
+        "median": 10.940350002783816,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 0.7857279997551814
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 0.3556134979589842
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 12.990134011488408
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 9.589634006260894
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.29571019239699986
+          }
+        },
+        "rank": 2,
+        "valid_trials": 30
+      },
+      "tier": "quick",
+      "track": "portable",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "P01",
+      "category": "Startup",
+      "direction": "lower",
+      "evidence_path": "raw/P01/node",
+      "primary_metric": "milliseconds",
+      "runtime": "node",
+      "samples": [
+        {
+          "elapsed_seconds": 0.022341390998917632,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 22.341390998917632,
+          "raw_path": "raw/P01/node/trial-01",
+          "reason": null,
+          "status": "PASS",
+          "trial": 1
+        },
+        {
+          "elapsed_seconds": 0.023423735008691438,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 23.423735008691438,
+          "raw_path": "raw/P01/node/trial-02",
+          "reason": null,
+          "status": "PASS",
+          "trial": 2
+        },
+        {
+          "elapsed_seconds": 0.021599908999633044,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 21.599908999633044,
+          "raw_path": "raw/P01/node/trial-03",
+          "reason": null,
+          "status": "PASS",
+          "trial": 3
+        },
+        {
+          "elapsed_seconds": 0.021436044000438415,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 21.436044000438415,
+          "raw_path": "raw/P01/node/trial-04",
+          "reason": null,
+          "status": "PASS",
+          "trial": 4
+        },
+        {
+          "elapsed_seconds": 0.02308473600714933,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 23.08473600714933,
+          "raw_path": "raw/P01/node/trial-05",
+          "reason": null,
+          "status": "PASS",
+          "trial": 5
+        },
+        {
+          "elapsed_seconds": 0.0205628039984731,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 20.5628039984731,
+          "raw_path": "raw/P01/node/trial-06",
+          "reason": null,
+          "status": "PASS",
+          "trial": 6
+        },
+        {
+          "elapsed_seconds": 0.022992558995611034,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 22.992558995611034,
+          "raw_path": "raw/P01/node/trial-07",
+          "reason": null,
+          "status": "PASS",
+          "trial": 7
+        },
+        {
+          "elapsed_seconds": 0.0209972349985037,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 20.9972349985037,
+          "raw_path": "raw/P01/node/trial-08",
+          "reason": null,
+          "status": "PASS",
+          "trial": 8
+        },
+        {
+          "elapsed_seconds": 0.02885243800119497,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 28.85243800119497,
+          "raw_path": "raw/P01/node/trial-09",
+          "reason": null,
+          "status": "PASS",
+          "trial": 9
+        },
+        {
+          "elapsed_seconds": 0.020311806991230696,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 20.311806991230696,
+          "raw_path": "raw/P01/node/trial-10",
+          "reason": null,
+          "status": "PASS",
+          "trial": 10
+        },
+        {
+          "elapsed_seconds": 0.020179309009108692,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 20.179309009108692,
+          "raw_path": "raw/P01/node/trial-11",
+          "reason": null,
+          "status": "PASS",
+          "trial": 11
+        },
+        {
+          "elapsed_seconds": 0.020545798004604876,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 20.545798004604876,
+          "raw_path": "raw/P01/node/trial-12",
+          "reason": null,
+          "status": "PASS",
+          "trial": 12
+        },
+        {
+          "elapsed_seconds": 0.021267660995363258,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 21.267660995363258,
+          "raw_path": "raw/P01/node/trial-13",
+          "reason": null,
+          "status": "PASS",
+          "trial": 13
+        },
+        {
+          "elapsed_seconds": 0.021445146994665265,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 21.445146994665265,
+          "raw_path": "raw/P01/node/trial-14",
+          "reason": null,
+          "status": "PASS",
+          "trial": 14
+        },
+        {
+          "elapsed_seconds": 0.02112367500376422,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 21.12367500376422,
+          "raw_path": "raw/P01/node/trial-15",
+          "reason": null,
+          "status": "PASS",
+          "trial": 15
+        },
+        {
+          "elapsed_seconds": 0.020024757002829574,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 20.024757002829574,
+          "raw_path": "raw/P01/node/trial-16",
+          "reason": null,
+          "status": "PASS",
+          "trial": 16
+        },
+        {
+          "elapsed_seconds": 0.024157305000699125,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 24.157305000699125,
+          "raw_path": "raw/P01/node/trial-17",
+          "reason": null,
+          "status": "PASS",
+          "trial": 17
+        },
+        {
+          "elapsed_seconds": 0.020410315002663992,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 20.410315002663992,
+          "raw_path": "raw/P01/node/trial-18",
+          "reason": null,
+          "status": "PASS",
+          "trial": 18
+        },
+        {
+          "elapsed_seconds": 0.0193808909971267,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 19.3808909971267,
+          "raw_path": "raw/P01/node/trial-19",
+          "reason": null,
+          "status": "PASS",
+          "trial": 19
+        },
+        {
+          "elapsed_seconds": 0.026373259010142647,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 26.373259010142647,
+          "raw_path": "raw/P01/node/trial-20",
+          "reason": null,
+          "status": "PASS",
+          "trial": 20
+        },
+        {
+          "elapsed_seconds": 0.02413913799682632,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 24.13913799682632,
+          "raw_path": "raw/P01/node/trial-21",
+          "reason": null,
+          "status": "PASS",
+          "trial": 21
+        },
+        {
+          "elapsed_seconds": 0.022173350007506087,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 22.173350007506087,
+          "raw_path": "raw/P01/node/trial-22",
+          "reason": null,
+          "status": "PASS",
+          "trial": 22
+        },
+        {
+          "elapsed_seconds": 0.019885397996404208,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 19.88539799640421,
+          "raw_path": "raw/P01/node/trial-23",
+          "reason": null,
+          "status": "PASS",
+          "trial": 23
+        },
+        {
+          "elapsed_seconds": 0.021715121998568065,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 21.715121998568065,
+          "raw_path": "raw/P01/node/trial-24",
+          "reason": null,
+          "status": "PASS",
+          "trial": 24
+        },
+        {
+          "elapsed_seconds": 0.019737805996555835,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 19.737805996555835,
+          "raw_path": "raw/P01/node/trial-25",
+          "reason": null,
+          "status": "PASS",
+          "trial": 25
+        },
+        {
+          "elapsed_seconds": 0.02102292400377337,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 21.02292400377337,
+          "raw_path": "raw/P01/node/trial-26",
+          "reason": null,
+          "status": "PASS",
+          "trial": 26
+        },
+        {
+          "elapsed_seconds": 0.019904285989468917,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 19.904285989468917,
+          "raw_path": "raw/P01/node/trial-27",
+          "reason": null,
+          "status": "PASS",
+          "trial": 27
+        },
+        {
+          "elapsed_seconds": 0.018506128995795734,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 18.506128995795734,
+          "raw_path": "raw/P01/node/trial-28",
+          "reason": null,
+          "status": "PASS",
+          "trial": 28
+        },
+        {
+          "elapsed_seconds": 0.018744176006293856,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 18.744176006293856,
+          "raw_path": "raw/P01/node/trial-29",
+          "reason": null,
+          "status": "PASS",
+          "trial": 29
+        },
+        {
+          "elapsed_seconds": 0.020183404994895682,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 20.18340499489568,
+          "raw_path": "raw/P01/node/trial-30",
+          "reason": null,
+          "status": "PASS",
+          "trial": 30
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 17.838126499555074,
+        "ci95_high": 21.715121998568065,
+        "ci95_low": 20.361060996947344,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 551.3809146009015,
+        "median": 21.073299503768794,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 2.1620819898089394
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 1.0742965023382567
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 28.85243800119497
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 18.506128995795734
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.153520003055769
+          }
+        },
+        "rank": 4,
+        "valid_trials": 30
+      },
+      "tier": "quick",
+      "track": "portable",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "P01",
+      "category": "Startup",
+      "direction": "lower",
+      "evidence_path": "raw/P01/bun",
+      "primary_metric": "milliseconds",
+      "runtime": "bun",
+      "samples": [
+        {
+          "elapsed_seconds": 0.0033444870059611276,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.3444870059611276,
+          "raw_path": "raw/P01/bun/trial-01",
+          "reason": null,
+          "status": "PASS",
+          "trial": 1
+        },
+        {
+          "elapsed_seconds": 0.0032707360078347847,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.2707360078347847,
+          "raw_path": "raw/P01/bun/trial-02",
+          "reason": null,
+          "status": "PASS",
+          "trial": 2
+        },
+        {
+          "elapsed_seconds": 0.0035265599872218445,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.5265599872218445,
+          "raw_path": "raw/P01/bun/trial-03",
+          "reason": null,
+          "status": "PASS",
+          "trial": 3
+        },
+        {
+          "elapsed_seconds": 0.0034719980030786246,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.4719980030786246,
+          "raw_path": "raw/P01/bun/trial-04",
+          "reason": null,
+          "status": "PASS",
+          "trial": 4
+        },
+        {
+          "elapsed_seconds": 0.003334541994263418,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.334541994263418,
+          "raw_path": "raw/P01/bun/trial-05",
+          "reason": null,
+          "status": "PASS",
+          "trial": 5
+        },
+        {
+          "elapsed_seconds": 0.0031996100005926564,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.1996100005926564,
+          "raw_path": "raw/P01/bun/trial-06",
+          "reason": null,
+          "status": "PASS",
+          "trial": 6
+        },
+        {
+          "elapsed_seconds": 0.0025779470015550032,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 2.5779470015550032,
+          "raw_path": "raw/P01/bun/trial-07",
+          "reason": null,
+          "status": "PASS",
+          "trial": 7
+        },
+        {
+          "elapsed_seconds": 0.0036071409995201975,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.6071409995201975,
+          "raw_path": "raw/P01/bun/trial-08",
+          "reason": null,
+          "status": "PASS",
+          "trial": 8
+        },
+        {
+          "elapsed_seconds": 0.003642202995251864,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.642202995251864,
+          "raw_path": "raw/P01/bun/trial-09",
+          "reason": null,
+          "status": "PASS",
+          "trial": 9
+        },
+        {
+          "elapsed_seconds": 0.00340457700076513,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.40457700076513,
+          "raw_path": "raw/P01/bun/trial-10",
+          "reason": null,
+          "status": "PASS",
+          "trial": 10
+        },
+        {
+          "elapsed_seconds": 0.003197325990186073,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.197325990186073,
+          "raw_path": "raw/P01/bun/trial-11",
+          "reason": null,
+          "status": "PASS",
+          "trial": 11
+        },
+        {
+          "elapsed_seconds": 0.003616964997490868,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.616964997490868,
+          "raw_path": "raw/P01/bun/trial-12",
+          "reason": null,
+          "status": "PASS",
+          "trial": 12
+        },
+        {
+          "elapsed_seconds": 0.0034009009978035465,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.4009009978035465,
+          "raw_path": "raw/P01/bun/trial-13",
+          "reason": null,
+          "status": "PASS",
+          "trial": 13
+        },
+        {
+          "elapsed_seconds": 0.0034716180089162663,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.4716180089162663,
+          "raw_path": "raw/P01/bun/trial-14",
+          "reason": null,
+          "status": "PASS",
+          "trial": 14
+        },
+        {
+          "elapsed_seconds": 0.003170836003846489,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.170836003846489,
+          "raw_path": "raw/P01/bun/trial-15",
+          "reason": null,
+          "status": "PASS",
+          "trial": 15
+        },
+        {
+          "elapsed_seconds": 0.0036891030031256378,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.6891030031256378,
+          "raw_path": "raw/P01/bun/trial-16",
+          "reason": null,
+          "status": "PASS",
+          "trial": 16
+        },
+        {
+          "elapsed_seconds": 0.0033746320114005357,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.3746320114005357,
+          "raw_path": "raw/P01/bun/trial-17",
+          "reason": null,
+          "status": "PASS",
+          "trial": 17
+        },
+        {
+          "elapsed_seconds": 0.0030968049977673218,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.0968049977673218,
+          "raw_path": "raw/P01/bun/trial-18",
+          "reason": null,
+          "status": "PASS",
+          "trial": 18
+        },
+        {
+          "elapsed_seconds": 0.0031979370105545968,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.197937010554597,
+          "raw_path": "raw/P01/bun/trial-19",
+          "reason": null,
+          "status": "PASS",
+          "trial": 19
+        },
+        {
+          "elapsed_seconds": 0.00332084100227803,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.32084100227803,
+          "raw_path": "raw/P01/bun/trial-20",
+          "reason": null,
+          "status": "PASS",
+          "trial": 20
+        },
+        {
+          "elapsed_seconds": 0.004063554995809682,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 4.063554995809682,
+          "raw_path": "raw/P01/bun/trial-21",
+          "reason": null,
+          "status": "PASS",
+          "trial": 21
+        },
+        {
+          "elapsed_seconds": 0.0031737910030642524,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.1737910030642524,
+          "raw_path": "raw/P01/bun/trial-22",
+          "reason": null,
+          "status": "PASS",
+          "trial": 22
+        },
+        {
+          "elapsed_seconds": 0.0030286430119303986,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.0286430119303986,
+          "raw_path": "raw/P01/bun/trial-23",
+          "reason": null,
+          "status": "PASS",
+          "trial": 23
+        },
+        {
+          "elapsed_seconds": 0.0030823440029053017,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.0823440029053017,
+          "raw_path": "raw/P01/bun/trial-24",
+          "reason": null,
+          "status": "PASS",
+          "trial": 24
+        },
+        {
+          "elapsed_seconds": 0.0027751330053433776,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 2.7751330053433776,
+          "raw_path": "raw/P01/bun/trial-25",
+          "reason": null,
+          "status": "PASS",
+          "trial": 25
+        },
+        {
+          "elapsed_seconds": 0.00310011999681592,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.10011999681592,
+          "raw_path": "raw/P01/bun/trial-26",
+          "reason": null,
+          "status": "PASS",
+          "trial": 26
+        },
+        {
+          "elapsed_seconds": 0.003016474991454743,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.016474991454743,
+          "raw_path": "raw/P01/bun/trial-27",
+          "reason": null,
+          "status": "PASS",
+          "trial": 27
+        },
+        {
+          "elapsed_seconds": 0.003063455005758442,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.063455005758442,
+          "raw_path": "raw/P01/bun/trial-28",
+          "reason": null,
+          "status": "PASS",
+          "trial": 28
+        },
+        {
+          "elapsed_seconds": 0.0030095939873717725,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.0095939873717725,
+          "raw_path": "raw/P01/bun/trial-29",
+          "reason": null,
+          "status": "PASS",
+          "trial": 29
+        },
+        {
+          "elapsed_seconds": 0.0030306859989650548,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 3.0306859989650548,
+          "raw_path": "raw/P01/bun/trial-30",
+          "reason": null,
+          "status": "PASS",
+          "trial": 30
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 3.387766504602041,
+        "ci95_low": 3.1354780003312044,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 3.2351730042137206,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 0.3892740060109645
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 0.17056099750334397
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 4.063554995809682
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 2.5779470015550032
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 30
+      },
+      "tier": "quick",
+      "track": "portable",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "P01",
+      "category": "Startup",
+      "direction": "lower",
+      "evidence_path": "raw/P01/deno",
+      "primary_metric": "milliseconds",
+      "runtime": "deno",
+      "samples": [
+        {
+          "elapsed_seconds": 0.01331225800095126,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 13.31225800095126,
+          "raw_path": "raw/P01/deno/trial-01",
+          "reason": null,
+          "status": "PASS",
+          "trial": 1
+        },
+        {
+          "elapsed_seconds": 0.012545397999929264,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.545397999929264,
+          "raw_path": "raw/P01/deno/trial-02",
+          "reason": null,
+          "status": "PASS",
+          "trial": 2
+        },
+        {
+          "elapsed_seconds": 0.012295762993744574,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.295762993744574,
+          "raw_path": "raw/P01/deno/trial-03",
+          "reason": null,
+          "status": "PASS",
+          "trial": 3
+        },
+        {
+          "elapsed_seconds": 0.01423954899655655,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 14.23954899655655,
+          "raw_path": "raw/P01/deno/trial-04",
+          "reason": null,
+          "status": "PASS",
+          "trial": 4
+        },
+        {
+          "elapsed_seconds": 0.013788623007712886,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 13.788623007712886,
+          "raw_path": "raw/P01/deno/trial-05",
+          "reason": null,
+          "status": "PASS",
+          "trial": 5
+        },
+        {
+          "elapsed_seconds": 0.014401142005226575,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 14.401142005226575,
+          "raw_path": "raw/P01/deno/trial-06",
+          "reason": null,
+          "status": "PASS",
+          "trial": 6
+        },
+        {
+          "elapsed_seconds": 0.011783465000917204,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.783465000917204,
+          "raw_path": "raw/P01/deno/trial-07",
+          "reason": null,
+          "status": "PASS",
+          "trial": 7
+        },
+        {
+          "elapsed_seconds": 0.014531356995576061,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 14.531356995576061,
+          "raw_path": "raw/P01/deno/trial-08",
+          "reason": null,
+          "status": "PASS",
+          "trial": 8
+        },
+        {
+          "elapsed_seconds": 0.016194872005144134,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 16.194872005144134,
+          "raw_path": "raw/P01/deno/trial-09",
+          "reason": null,
+          "status": "PASS",
+          "trial": 9
+        },
+        {
+          "elapsed_seconds": 0.012511798006016761,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.511798006016761,
+          "raw_path": "raw/P01/deno/trial-10",
+          "reason": null,
+          "status": "PASS",
+          "trial": 10
+        },
+        {
+          "elapsed_seconds": 0.013774902006844059,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 13.774902006844059,
+          "raw_path": "raw/P01/deno/trial-11",
+          "reason": null,
+          "status": "PASS",
+          "trial": 11
+        },
+        {
+          "elapsed_seconds": 0.01245916899642907,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.45916899642907,
+          "raw_path": "raw/P01/deno/trial-12",
+          "reason": null,
+          "status": "PASS",
+          "trial": 12
+        },
+        {
+          "elapsed_seconds": 0.013558186998125166,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 13.558186998125166,
+          "raw_path": "raw/P01/deno/trial-13",
+          "reason": null,
+          "status": "PASS",
+          "trial": 13
+        },
+        {
+          "elapsed_seconds": 0.014623846000176854,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 14.623846000176854,
+          "raw_path": "raw/P01/deno/trial-14",
+          "reason": null,
+          "status": "PASS",
+          "trial": 14
+        },
+        {
+          "elapsed_seconds": 0.012149874004535377,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.149874004535377,
+          "raw_path": "raw/P01/deno/trial-15",
+          "reason": null,
+          "status": "PASS",
+          "trial": 15
+        },
+        {
+          "elapsed_seconds": 0.012952128003234975,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.952128003234975,
+          "raw_path": "raw/P01/deno/trial-16",
+          "reason": null,
+          "status": "PASS",
+          "trial": 16
+        },
+        {
+          "elapsed_seconds": 0.012367880990495905,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.367880990495905,
+          "raw_path": "raw/P01/deno/trial-17",
+          "reason": null,
+          "status": "PASS",
+          "trial": 17
+        },
+        {
+          "elapsed_seconds": 0.01185362999967765,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.85362999967765,
+          "raw_path": "raw/P01/deno/trial-18",
+          "reason": null,
+          "status": "PASS",
+          "trial": 18
+        },
+        {
+          "elapsed_seconds": 0.012219879004987888,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.219879004987888,
+          "raw_path": "raw/P01/deno/trial-19",
+          "reason": null,
+          "status": "PASS",
+          "trial": 19
+        },
+        {
+          "elapsed_seconds": 0.012266168996575288,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.266168996575288,
+          "raw_path": "raw/P01/deno/trial-20",
+          "reason": null,
+          "status": "PASS",
+          "trial": 20
+        },
+        {
+          "elapsed_seconds": 0.014018768008099869,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 14.018768008099869,
+          "raw_path": "raw/P01/deno/trial-21",
+          "reason": null,
+          "status": "PASS",
+          "trial": 21
+        },
+        {
+          "elapsed_seconds": 0.01240661900374107,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.40661900374107,
+          "raw_path": "raw/P01/deno/trial-22",
+          "reason": null,
+          "status": "PASS",
+          "trial": 22
+        },
+        {
+          "elapsed_seconds": 0.01285302899486851,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.85302899486851,
+          "raw_path": "raw/P01/deno/trial-23",
+          "reason": null,
+          "status": "PASS",
+          "trial": 23
+        },
+        {
+          "elapsed_seconds": 0.01244875299744308,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.44875299744308,
+          "raw_path": "raw/P01/deno/trial-24",
+          "reason": null,
+          "status": "PASS",
+          "trial": 24
+        },
+        {
+          "elapsed_seconds": 0.0116348119918257,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.6348119918257,
+          "raw_path": "raw/P01/deno/trial-25",
+          "reason": null,
+          "status": "PASS",
+          "trial": 25
+        },
+        {
+          "elapsed_seconds": 0.011631786997895688,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.631786997895688,
+          "raw_path": "raw/P01/deno/trial-26",
+          "reason": null,
+          "status": "PASS",
+          "trial": 26
+        },
+        {
+          "elapsed_seconds": 0.011638237003353424,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.638237003353424,
+          "raw_path": "raw/P01/deno/trial-27",
+          "reason": null,
+          "status": "PASS",
+          "trial": 27
+        },
+        {
+          "elapsed_seconds": 0.01150940399384126,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.50940399384126,
+          "raw_path": "raw/P01/deno/trial-28",
+          "reason": null,
+          "status": "PASS",
+          "trial": 28
+        },
+        {
+          "elapsed_seconds": 0.01136162198963575,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 11.36162198963575,
+          "raw_path": "raw/P01/deno/trial-29",
+          "reason": null,
+          "status": "PASS",
+          "trial": 29
+        },
+        {
+          "elapsed_seconds": 0.01258197300194297,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 12.58197300194297,
+          "raw_path": "raw/P01/deno/trial-30",
+          "reason": null,
+          "status": "PASS",
+          "trial": 30
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 9.250310497009195,
+        "ci95_high": 13.132193002093118,
+        "ci95_low": 12.280965995159931,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 285.92939187366267,
+        "median": 12.485483501222916,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 1.6250280023086816
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 0.7643965000170283
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 16.194872005144134
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 11.36162198963575
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.25911475545955787
+          }
+        },
+        "rank": 3,
+        "valid_trials": 30
+      },
+      "tier": "quick",
+      "track": "portable",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "T01",
+      "category": "TypeScript",
+      "direction": "lower",
+      "evidence_path": "raw/T01/enojs",
+      "primary_metric": "milliseconds",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "elapsed_seconds": 0.020113570004468784,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 20.113570004468784,
+          "raw_path": "raw/T01/enojs/trial-01",
+          "reason": null,
+          "status": "PASS",
+          "trial": 1
+        },
+        {
+          "elapsed_seconds": 0.019292898999992758,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 19.292898999992758,
+          "raw_path": "raw/T01/enojs/trial-02",
+          "reason": null,
+          "status": "PASS",
+          "trial": 2
+        },
+        {
+          "elapsed_seconds": 0.018637045010109432,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 18.637045010109432,
+          "raw_path": "raw/T01/enojs/trial-03",
+          "reason": null,
+          "status": "PASS",
+          "trial": 3
+        },
+        {
+          "elapsed_seconds": 0.022965288007981144,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 22.965288007981144,
+          "raw_path": "raw/T01/enojs/trial-04",
+          "reason": null,
+          "status": "PASS",
+          "trial": 4
+        },
+        {
+          "elapsed_seconds": 0.020363435003673658,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 20.363435003673658,
+          "raw_path": "raw/T01/enojs/trial-05",
+          "reason": null,
+          "status": "PASS",
+          "trial": 5
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 13.304175998200662,
+        "ci95_high": 22.965288007981144,
+        "ci95_low": 18.637045010109432,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 195.37973549414272,
+        "median": 20.113570004468784,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 1.0705360036808997
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 0.8206710044760257
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 22.965288007981144
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 18.637045010109432
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.3385472596239865
+          }
+        },
+        "rank": 3,
+        "valid_trials": 5
+      },
+      "tier": "quick",
+      "track": "portable",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "T01",
+      "category": "TypeScript",
+      "direction": "lower",
+      "evidence_path": "raw/T01/node",
+      "primary_metric": "milliseconds",
+      "runtime": "node",
+      "samples": [
+        {
+          "elapsed_seconds": 0.07069416000740603,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 70.69416000740603,
+          "raw_path": "raw/T01/node/trial-01",
+          "reason": null,
+          "status": "PASS",
+          "trial": 1
+        },
+        {
+          "elapsed_seconds": 0.06203709400142543,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 62.03709400142543,
+          "raw_path": "raw/T01/node/trial-02",
+          "reason": null,
+          "status": "PASS",
+          "trial": 2
+        },
+        {
+          "elapsed_seconds": 0.06608425399463158,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 66.08425399463158,
+          "raw_path": "raw/T01/node/trial-03",
+          "reason": null,
+          "status": "PASS",
+          "trial": 3
+        },
+        {
+          "elapsed_seconds": 0.07280563599488232,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 72.80563599488232,
+          "raw_path": "raw/T01/node/trial-04",
+          "reason": null,
+          "status": "PASS",
+          "trial": 4
+        },
+        {
+          "elapsed_seconds": 0.06773293799778912,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 67.73293799778912,
+          "raw_path": "raw/T01/node/trial-05",
+          "reason": null,
+          "status": "PASS",
+          "trial": 5
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 60.923543991521,
+        "ci95_high": 72.80563599488232,
+        "ci95_low": 62.03709400142543,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 894.6984700171589,
+        "median": 67.73293799778912,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 4.609906012774445
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 2.961222009616904
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 72.80563599488232
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 62.03709400142543
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.10053297860031389
+          }
+        },
+        "rank": 4,
+        "valid_trials": 5
+      },
+      "tier": "quick",
+      "track": "portable",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "T01",
+      "category": "TypeScript",
+      "direction": "lower",
+      "evidence_path": "raw/T01/bun",
+      "primary_metric": "milliseconds",
+      "runtime": "bun",
+      "samples": [
+        {
+          "elapsed_seconds": 0.007126099008019082,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 7.126099008019082,
+          "raw_path": "raw/T01/bun/trial-01",
+          "reason": null,
+          "status": "PASS",
+          "trial": 1
+        },
+        {
+          "elapsed_seconds": 0.005939367998507805,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 5.939367998507805,
+          "raw_path": "raw/T01/bun/trial-02",
+          "reason": null,
+          "status": "PASS",
+          "trial": 2
+        },
+        {
+          "elapsed_seconds": 0.006809394006268121,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 6.809394006268121,
+          "raw_path": "raw/T01/bun/trial-03",
+          "reason": null,
+          "status": "PASS",
+          "trial": 3
+        },
+        {
+          "elapsed_seconds": 0.006107370994868688,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 6.107370994868688,
+          "raw_path": "raw/T01/bun/trial-04",
+          "reason": null,
+          "status": "PASS",
+          "trial": 4
+        },
+        {
+          "elapsed_seconds": 0.007586970008560456,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 7.586970008560456,
+          "raw_path": "raw/T01/bun/trial-05",
+          "reason": null,
+          "status": "PASS",
+          "trial": 5
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 7.586970008560456,
+        "ci95_low": 5.939367998507805,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 6.809394006268121,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 1.018728013150394
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 0.702023011399433
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 7.586970008560456
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 5.939367998507805
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 5
+      },
+      "tier": "quick",
+      "track": "portable",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "T01",
+      "category": "TypeScript",
+      "direction": "lower",
+      "evidence_path": "raw/T01/deno",
+      "primary_metric": "milliseconds",
+      "runtime": "deno",
+      "samples": [
+        {
+          "elapsed_seconds": 0.01913293900724966,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 19.13293900724966,
+          "raw_path": "raw/T01/deno/trial-01",
+          "reason": null,
+          "status": "PASS",
+          "trial": 1
+        },
+        {
+          "elapsed_seconds": 0.018769884001812898,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 18.769884001812898,
+          "raw_path": "raw/T01/deno/trial-02",
+          "reason": null,
+          "status": "PASS",
+          "trial": 2
+        },
+        {
+          "elapsed_seconds": 0.016793950999272056,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 16.793950999272056,
+          "raw_path": "raw/T01/deno/trial-03",
+          "reason": null,
+          "status": "PASS",
+          "trial": 3
+        },
+        {
+          "elapsed_seconds": 0.02301075600553304,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 23.01075600553304,
+          "raw_path": "raw/T01/deno/trial-04",
+          "reason": null,
+          "status": "PASS",
+          "trial": 4
+        },
+        {
+          "elapsed_seconds": 0.022338116003083996,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": null
+            }
+          },
+          "primary_value": 22.338116003083996,
+          "raw_path": "raw/T01/deno/trial-05",
+          "reason": null,
+          "status": "PASS",
+          "trial": 5
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 12.32354500098154,
+        "ci95_high": 23.01075600553304,
+        "ci95_low": 16.793950999272056,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 180.97858619485936,
+        "median": 19.13293900724966,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 3.568232001271099
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 2.338988007977605
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 23.01075600553304
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 16.793950999272056
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.3558990076583621
+          }
+        },
+        "rank": 2,
+        "valid_trials": 5
+      },
+      "tier": "quick",
+      "track": "portable",
+      "unit": "milliseconds",
+      "variant": "default"
+    }
+  ],
+  "run_id": "quick-startup-20261229",
+  "schema_version": "1.0"
+}

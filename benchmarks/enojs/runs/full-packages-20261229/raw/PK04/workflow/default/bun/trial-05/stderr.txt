@@ -1,0 +1,5 @@
+error: --offline: "hono" is not in the cache
+
+error: --offline: "lodash-es" is not in the cache
+
+error: --offline: "zod" is not in the cache

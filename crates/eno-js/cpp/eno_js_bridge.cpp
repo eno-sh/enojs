@@ -161,6 +161,23 @@ void eno_shim_to_utf8(
     uint64_t* out_err_bits,
     uint8_t** out_ptr,
     size_t* out_len);
+void eno_shim_to_utf8_cb(
+    void* vm_ptr,
+    uint64_t val_bits,
+    void* ctx,
+    void (*visit_fn)(void* ctx, uint8_t const* ptr, size_t len),
+    bool* out_is_err,
+    uint64_t* out_err_bits);
+void eno_shim_object_for_each_own_prop(
+    void* vm_ptr,
+    void* realm_ptr,
+    uint64_t obj_bits,
+    uint64_t const* priv_syms_ptr,
+    size_t priv_syms_len,
+    void* ctx,
+    bool (*visit_fn)(void* ctx, uint8_t const* key_ptr, size_t key_len, uint64_t val_bits),
+    bool* out_is_err,
+    uint64_t* out_err_bits);
 void eno_shim_value_describe(uint64_t val_bits, uint8_t** out_ptr, size_t* out_len);
 int32_t eno_shim_value_kind(uint64_t val_bits);
 bool eno_shim_to_bool(uint64_t val_bits);
@@ -1202,6 +1219,16 @@ EnoResult eno_js_to_utf8(EnoVm* vm, EnoJsValue v, EnoString* out)
     return EnoResult { true, err_bits };
 }
 
+EnoResult eno_js_to_utf8_cb(EnoVm* vm, EnoJsValue v, void* ctx, EnoUtf8VisitFn visit_fn)
+{
+    if (!vm || !visit_fn)
+        return err_res(JS::js_undefined());
+    bool is_err = false;
+    uint64_t err_bits = 0;
+    eno_shim_to_utf8_cb(JS::EmbeddingABI::vm_to_abi(*vm->vm), v, ctx, visit_fn, &is_err, &err_bits);
+    return EnoResult { !is_err, err_bits };
+}
+
 bool eno_js_string_to_utf8(EnoJsValue v, EnoString* out)
 {
     uint8_t* ptr = nullptr;
@@ -1384,6 +1411,17 @@ EnoResult eno_js_object_set(EnoVm* vm, EnoJsValue obj, char const* key, size_t l
     return ok_res(JS::js_undefined());
 }
 
+EnoResult eno_js_object_set_direct(EnoVm* vm, EnoJsValue obj, char const* key, size_t len, EnoJsValue val_raw)
+{
+    if (!vm)
+        return err_res(JS::js_undefined());
+    auto target = decode_val(obj);
+    if (!target.is_object())
+        return err_msg_res(vm, ENO_ERR_TYPE, "Expected object");
+    target.as_object().define_direct_property(key_from_raw(key, len), decode_val(val_raw), JS::default_attributes);
+    return ok_res(JS::js_undefined());
+}
+
 EnoResult eno_js_object_set_index(EnoVm* vm, EnoJsValue obj, uint32_t idx, EnoJsValue val_raw)
 {
     if (!vm)
@@ -1442,6 +1480,28 @@ EnoResult eno_js_object_keys(EnoVm* vm, EnoJsValue obj)
         syms,
         syms_len,
         false,
+        &is_err,
+        &out_bits);
+    return EnoResult { !is_err, out_bits };
+}
+
+EnoResult eno_js_object_for_each_own_prop(EnoVm* vm, EnoJsValue obj, void* ctx, EnoOwnPropVisitFn visit_fn)
+{
+    if (!vm || !visit_fn)
+        return err_res(JS::js_undefined());
+    uint64_t syms[5];
+    size_t syms_len = 0;
+    collect_private_syms(vm, syms, &syms_len);
+    bool is_err = false;
+    uint64_t out_bits = 0;
+    eno_shim_object_for_each_own_prop(
+        JS::EmbeddingABI::vm_to_abi(*vm->vm),
+        JS::EmbeddingABI::realm_to_abi(*vm->realm),
+        obj,
+        syms,
+        syms_len,
+        ctx,
+        visit_fn,
         &is_err,
         &out_bits);
     return EnoResult { !is_err, out_bits };

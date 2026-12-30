@@ -1,0 +1,23 @@
+rc=1
+running 1 test from ../scratch/pack2/q01_deno/control_fail.test.mjs
+intentional_failure_control ... FAILED (1ms)
+
+ ERRORS 
+
+intentional_failure_control => ../scratch/pack2/q01_deno/control_fail.test.mjs:2:6
+error: AssertionError: Expected values to be strictly equal:
+
+1 !== 2
+
+Deno.test("intentional_failure_control", () => { assert.strictEqual(1, 2); });
+                                                        ^
+    at file:///var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_deno/control_fail.test.mjs:2:57
+
+ FAILURES 
+
+intentional_failure_control => ../scratch/pack2/q01_deno/control_fail.test.mjs:2:6
+
+FAILED | 0 passed | 1 failed (5ms)
+
+
+error: Test failed

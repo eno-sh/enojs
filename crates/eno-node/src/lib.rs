@@ -6,6 +6,8 @@ mod crypto_zlib;
 mod deno_api;
 mod dgram;
 mod events;
+#[cfg(unix)]
+mod fork_ipc;
 mod fs;
 mod http2;
 mod indexeddb;

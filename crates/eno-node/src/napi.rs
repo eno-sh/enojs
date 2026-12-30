@@ -633,7 +633,7 @@ fn ensure_shared_state(vm: &JsVm) -> *mut NapiSharedState {
         m.borrow_mut().insert(key, shared_ptr);
     });
 
-    vm.set_finalize_hook(move |fin_id| {
+    vm.add_finalize_hook(move |fin_id| {
         NAPI_SHARED.with(|m| {
             if let Some(&sp) = m.borrow().get(&key) {
                 unsafe { (*sp).run_finalizer_id(fin_id) };

@@ -1,0 +1,7 @@
+{
+  "primary_value": null,
+  "raw_path": "raw/D01/portable/default/deno/trial-01",
+  "reason": "PostgreSQL service not provisioned on buildz (which psql='', which postgres=''); system DB installation disallowed by spec.",
+  "status": "SKIPPED_ENVIRONMENT",
+  "trial": 1
+}

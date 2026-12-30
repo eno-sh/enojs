@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 6.140350877192983,
+  "raw_path": "raw/X02/conformance/default/enojs/trial-01",
+  "valid_operations": 7,
+  "failed_operations": 107,
+  "reason": "WPT commit 268d47fe0e5c selected applicable tests: eligible=114, pass=7, fail=107, browser_nonapplicable_filtered=57."
+}

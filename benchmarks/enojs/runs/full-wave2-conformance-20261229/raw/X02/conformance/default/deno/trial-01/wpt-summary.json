@@ -1,0 +1,239 @@
+{
+  "wpt_commit": "268d47fe0e5c674060fc32e088cf956d754715b0",
+  "nonapplicable_filtered": 57,
+  "eligible": 114,
+  "passed": 81,
+  "failed": 33,
+  "pass_percentage": 71.05263157894737,
+  "by_area": {
+    "url": {
+      "pass": 17,
+      "fail": 2,
+      "skip": 0
+    },
+    "encoding": {
+      "pass": 24,
+      "fail": 1,
+      "skip": 0
+    },
+    "streams": {
+      "pass": 22,
+      "fail": 3,
+      "skip": 0
+    },
+    "WebCryptoAPI": {
+      "pass": 11,
+      "fail": 14,
+      "skip": 0
+    },
+    "fetch/api/basic": {
+      "pass": 2,
+      "fail": 7,
+      "skip": 14
+    },
+    "html/webappapis/timers": {
+      "pass": 5,
+      "fail": 6,
+      "skip": 0
+    }
+  },
+  "non_pass_sample": [
+    {
+      "area": "url",
+      "test": "url/url-origin.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":472,\"passed\":461,\"failed\":11}\n"
+    },
+    {
+      "area": "url",
+      "test": "url/urlsearchparams-delete.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":8,\"passed\":6,\"failed\":2}\n"
+    },
+    {
+      "area": "encoding",
+      "test": "encoding/replacement-encodings.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":12,\"passed\":0,\"failed\":12}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-byte-streams/patched-global.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/transform-streams/cancel.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":11,\"passed\":10,\"failed\":1}\n"
+    },
+    {
+      "area": "streams",
+      "test": "streams/readable-streams/owning-type-video-frame.tentative.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":5,\"passed\":0,\"failed\":5}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/generateKey/failures_AES-CBC.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":686,\"passed\":618,\"failed\":68}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/encap_decap/encap_decap_keys.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":240,\"passed\":120,\"failed\":120}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/import_export/Hybrid-KEM_importKey.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":216,\"passed\":0,\"failed\":216}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/import_export/ML-KEM_importKey.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":324,\"passed\":252,\"failed\":72}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/import_export/KMAC_importKey.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":144,\"passed\":120,\"failed\":24}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/secure-curves/import_export/okp_importKey_Ed448.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":72,\"passed\":0,\"failed\":72}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/encrypt_decrypt/aes_gcm.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":577,\"passed\":433,\"failed\":144}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/import_export/jwk_key_ops_duplicates.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/generateKey/failures_AES-CTR.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":686,\"passed\":618,\"failed\":68}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/import_export/okp_importKey_X25519.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":54,\"passed\":46,\"failed\":8}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/generateKey/failures_RSA-PSS.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":116,\"passed\":100,\"failed\":16}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/generateKey/failures_HMAC.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":436,\"passed\":416,\"failed\":20}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/encrypt_decrypt/aes_gcm_256_iv.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":577,\"passed\":199,\"failed\":378}\n"
+    },
+    {
+      "area": "WebCryptoAPI",
+      "test": "WebCryptoAPI/modern-algos/import_export/AES-OCB_importKey.https.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":72,\"passed\":60,\"failed\":12}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/response-url.sub.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":4,\"passed\":0,\"failed\":4}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/request-headers-case.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":2,\"passed\":0,\"failed\":2}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/stream-safe-creation.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":63,\"passed\":61,\"failed\":2}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/split-byte-order-mark.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":5,\"passed\":0,\"failed\":5}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/request-headers-nonascii.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/header-value-null-byte.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    },
+    {
+      "area": "fetch/api/basic",
+      "test": "fetch/api/basic/header-value-combining.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":6,\"passed\":0,\"failed\":6}\n"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/type-long-setinterval.any.js",
+      "rc": 1,
+      "err": "(node:361750) TimeoutOverflowWarning: 4294967296 does not fit into a 32-bit signed integer.\nTimeout duration was set to 1.\nerror: Uncaught Error: assert_unreach"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/negative-setinterval.any.js",
+      "rc": 1,
+      "err": "(node:361758) TimeoutNegativeWarning: -100 is a negative number.\nTimeout duration was set to 1.\nerror: Uncaught Error: assert_unreached: Reached unreachable cod"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/evil-spec-example.any.js",
+      "rc": 1,
+      "err": "error: Uncaught (in promise) TypeError: The \"callback\" argument must be of type function. Received an instance of Object\nsetTimeout({ toString: function () {\n^\n"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/type-long-settimeout.any.js",
+      "rc": 1,
+      "err": "(node:361799) TimeoutOverflowWarning: 4294967296 does not fit into a 32-bit signed integer.\nTimeout duration was set to 1.\nerror: Uncaught Error: assert_unreach"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/clearinterval-from-callback.any.js",
+      "outcome": "TIMEOUT"
+    },
+    {
+      "area": "html/webappapis/timers",
+      "test": "html/webappapis/timers/zero-settimeout.any.js",
+      "rc": 1,
+      "err": "WPT_RESULT {\"status\":0,\"total\":1,\"passed\":0,\"failed\":1}\n"
+    }
+  ]
+}

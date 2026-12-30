@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/C07_nat_enojs_bytnnrob/cpu_nat.mjs"
+  ],
+  "elapsed_seconds": 0.037772067000000006,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 1694.3737815566194,
+  "raw_path": "raw/C07/native/streaming/enojs/trial-06",
+  "reason": "",
+  "status": "PASS",
+  "trial": 6,
+  "valid_operations": 67108864
+}

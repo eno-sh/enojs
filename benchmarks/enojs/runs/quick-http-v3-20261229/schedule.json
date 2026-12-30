@@ -1,0 +1,607 @@
+{
+  "measurement_seconds": 20,
+  "seed": 20261229,
+  "tasks": [
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "bun",
+        "enojs",
+        "deno",
+        "node"
+      ],
+      "track": "native",
+      "trial": 1,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "node",
+        "bun",
+        "enojs",
+        "deno"
+      ],
+      "track": "native",
+      "trial": 2,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "deno",
+        "node",
+        "bun",
+        "enojs"
+      ],
+      "track": "native",
+      "trial": 3,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "deno",
+        "enojs",
+        "bun",
+        "node"
+      ],
+      "track": "native",
+      "trial": 4,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "deno",
+        "node",
+        "bun",
+        "enojs"
+      ],
+      "track": "native",
+      "trial": 5,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "node",
+        "enojs",
+        "bun",
+        "deno"
+      ],
+      "track": "native",
+      "trial": 1,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "enojs",
+        "bun",
+        "node",
+        "deno"
+      ],
+      "track": "native",
+      "trial": 2,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "node",
+        "deno",
+        "bun",
+        "enojs"
+      ],
+      "track": "native",
+      "trial": 3,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "enojs",
+        "node",
+        "deno",
+        "bun"
+      ],
+      "track": "native",
+      "trial": 4,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "enojs",
+        "node",
+        "bun",
+        "deno"
+      ],
+      "track": "native",
+      "trial": 5,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "deno",
+        "node",
+        "bun",
+        "enojs"
+      ],
+      "track": "portable",
+      "trial": 1,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "bun",
+        "node",
+        "deno",
+        "enojs"
+      ],
+      "track": "portable",
+      "trial": 2,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "deno",
+        "node",
+        "bun",
+        "enojs"
+      ],
+      "track": "portable",
+      "trial": 3,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "enojs",
+        "node",
+        "deno",
+        "bun"
+      ],
+      "track": "portable",
+      "trial": 4,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "deno",
+        "node",
+        "enojs",
+        "bun"
+      ],
+      "track": "portable",
+      "trial": 5,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "bun",
+        "node",
+        "enojs",
+        "deno"
+      ],
+      "track": "portable",
+      "trial": 1,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "deno",
+        "node",
+        "bun",
+        "enojs"
+      ],
+      "track": "portable",
+      "trial": 2,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "deno",
+        "enojs",
+        "bun",
+        "node"
+      ],
+      "track": "portable",
+      "trial": 3,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "node",
+        "bun",
+        "deno",
+        "enojs"
+      ],
+      "track": "portable",
+      "trial": 4,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S01",
+      "runtime_order": [
+        "node",
+        "enojs",
+        "bun",
+        "deno"
+      ],
+      "track": "portable",
+      "trial": 5,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "deno",
+        "enojs",
+        "node",
+        "bun"
+      ],
+      "track": "native",
+      "trial": 1,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "bun",
+        "deno",
+        "node",
+        "enojs"
+      ],
+      "track": "native",
+      "trial": 2,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "enojs",
+        "deno",
+        "node",
+        "bun"
+      ],
+      "track": "native",
+      "trial": 3,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "deno",
+        "enojs",
+        "node",
+        "bun"
+      ],
+      "track": "native",
+      "trial": 4,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "deno",
+        "enojs",
+        "bun",
+        "node"
+      ],
+      "track": "native",
+      "trial": 5,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "deno",
+        "bun",
+        "enojs",
+        "node"
+      ],
+      "track": "native",
+      "trial": 1,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "bun",
+        "deno",
+        "node",
+        "enojs"
+      ],
+      "track": "native",
+      "trial": 2,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "enojs",
+        "deno",
+        "bun",
+        "node"
+      ],
+      "track": "native",
+      "trial": 3,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "deno",
+        "bun",
+        "enojs",
+        "node"
+      ],
+      "track": "native",
+      "trial": 4,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "deno",
+        "node",
+        "bun",
+        "enojs"
+      ],
+      "track": "native",
+      "trial": 5,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "node",
+        "deno",
+        "enojs",
+        "bun"
+      ],
+      "track": "portable",
+      "trial": 1,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "deno",
+        "node",
+        "bun",
+        "enojs"
+      ],
+      "track": "portable",
+      "trial": 2,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "bun",
+        "node",
+        "enojs",
+        "deno"
+      ],
+      "track": "portable",
+      "trial": 3,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "node",
+        "bun",
+        "enojs",
+        "deno"
+      ],
+      "track": "portable",
+      "trial": 4,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "enojs",
+        "node",
+        "deno",
+        "bun"
+      ],
+      "track": "portable",
+      "trial": 5,
+      "variant": "c16"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "bun",
+        "enojs",
+        "node",
+        "deno"
+      ],
+      "track": "portable",
+      "trial": 1,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "enojs",
+        "deno",
+        "bun",
+        "node"
+      ],
+      "track": "portable",
+      "trial": 2,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "node",
+        "enojs",
+        "bun",
+        "deno"
+      ],
+      "track": "portable",
+      "trial": 3,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "node",
+        "deno",
+        "bun",
+        "enojs"
+      ],
+      "track": "portable",
+      "trial": 4,
+      "variant": "c64"
+    },
+    {
+      "case_id": "S02",
+      "runtime_order": [
+        "bun",
+        "deno",
+        "node",
+        "enojs"
+      ],
+      "track": "portable",
+      "trial": 5,
+      "variant": "c64"
+    },
+    {
+      "case_id": "APP01",
+      "runtime_order": [
+        "enojs",
+        "bun",
+        "deno",
+        "node"
+      ],
+      "track": "portable",
+      "trial": 1,
+      "variant": "c16"
+    },
+    {
+      "case_id": "APP01",
+      "runtime_order": [
+        "enojs",
+        "bun",
+        "node",
+        "deno"
+      ],
+      "track": "portable",
+      "trial": 2,
+      "variant": "c16"
+    },
+    {
+      "case_id": "APP01",
+      "runtime_order": [
+        "node",
+        "bun",
+        "deno",
+        "enojs"
+      ],
+      "track": "portable",
+      "trial": 3,
+      "variant": "c16"
+    },
+    {
+      "case_id": "APP01",
+      "runtime_order": [
+        "bun",
+        "deno",
+        "enojs",
+        "node"
+      ],
+      "track": "portable",
+      "trial": 4,
+      "variant": "c16"
+    },
+    {
+      "case_id": "APP01",
+      "runtime_order": [
+        "deno",
+        "enojs",
+        "node",
+        "bun"
+      ],
+      "track": "portable",
+      "trial": 5,
+      "variant": "c16"
+    },
+    {
+      "case_id": "APP01",
+      "runtime_order": [
+        "bun",
+        "enojs",
+        "node",
+        "deno"
+      ],
+      "track": "portable",
+      "trial": 1,
+      "variant": "c64"
+    },
+    {
+      "case_id": "APP01",
+      "runtime_order": [
+        "enojs",
+        "deno",
+        "bun",
+        "node"
+      ],
+      "track": "portable",
+      "trial": 2,
+      "variant": "c64"
+    },
+    {
+      "case_id": "APP01",
+      "runtime_order": [
+        "node",
+        "deno",
+        "bun",
+        "enojs"
+      ],
+      "track": "portable",
+      "trial": 3,
+      "variant": "c64"
+    },
+    {
+      "case_id": "APP01",
+      "runtime_order": [
+        "enojs",
+        "deno",
+        "node",
+        "bun"
+      ],
+      "track": "portable",
+      "trial": 4,
+      "variant": "c64"
+    },
+    {
+      "case_id": "APP01",
+      "runtime_order": [
+        "node",
+        "deno",
+        "bun",
+        "enojs"
+      ],
+      "track": "portable",
+      "trial": 5,
+      "variant": "c64"
+    }
+  ],
+  "warmup_seconds": 10
+}

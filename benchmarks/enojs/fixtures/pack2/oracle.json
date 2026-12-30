@@ -1,0 +1,8 @@
+{
+  "b01_expected": 90010,
+  "p03_expected": 232557,
+  "q01_expected_assertions": 1000,
+  "r02_expected_sum": 84650,
+  "seed": 20261229,
+  "tree_sha256": "8441f83c49ceaea77d055cab0cf7c7686f3c97bfa64a5af84de22c64f88f8749"
+}

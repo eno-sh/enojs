@@ -1,0 +1,1 @@
+RESULT {"valid":true,"detachedOk":true,"elapsed_seconds":0.435166669,"operations":1000,"primary_value":4595.940228133602}

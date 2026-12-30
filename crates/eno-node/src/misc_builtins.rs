@@ -413,14 +413,10 @@ pub fn register_v8(vm: &JsVm) -> Result<JsValue, JsValue> {
     vm.set_method(obj, "setFlagsFromString", 1, |vm, _, _| Ok(vm.undefined()))?;
     vm.set_method(obj, "serialize", 1, |vm, _, args| {
         let val = args.first().copied().unwrap_or_else(JsValue::undefined);
-        let json = vm
-            .json_stringify(val, JsValue::undefined(), JsValue::undefined())
-            .ok()
-            .and_then(|v| v.as_string())
-            .unwrap_or_else(|| "null".to_string());
-        let mut bytes = Vec::with_capacity(2 + json.len());
-        bytes.extend_from_slice(&[0xff, 0x0f]);
-        bytes.extend_from_slice(json.as_bytes());
+        let payload = crate::web_codec::encode_js_value(vm, val)?;
+        // Eno's structured-clone format is not V8's binary wire format.
+        let mut bytes = b"ENOv8\0\x01".to_vec();
+        bytes.extend_from_slice(&payload);
         crate::stream_net_http::make_buffer(vm, &bytes)
     })?;
 
@@ -429,6 +425,10 @@ pub fn register_v8(vm: &JsVm) -> Result<JsValue, JsValue> {
             return Ok(vm.undefined());
         };
         let bytes = vm.extract_bytes(buf).unwrap_or_default();
+        if let Some(payload) = bytes.strip_prefix(b"ENOv8\0\x01") {
+            return crate::web_codec::decode_js_value(vm, payload);
+        }
+        // Preserve compatibility with Eno's older JSON-based serialization.
         let slice = if bytes.starts_with(&[0xff, 0x0f]) {
             &bytes[2..]
         } else {

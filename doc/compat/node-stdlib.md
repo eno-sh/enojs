@@ -24,3 +24,5 @@ All modules below work with or without the `node:` prefix.
 | `node:readline` (+ `/promises`) & `node:tty` | `createInterface`, `isatty`, `ReadStream`, `WriteStream`. |
 | `node:perf_hooks`, `node:diagnostics_channel`, `node:async_hooks` | `performance`, `PerformanceObserver`, `channel`, `AsyncLocalStorage`, `AsyncResource`. |
 | `node:module`, `node:console`, `node:sys`, `node:punycode`, `node:constants`, `node:v8`, `node:domain`, `node:inspector`, `node:trace_events`, `node:repl` | `createRequire`, `builtinModules`, `isBuiltin`, compatibility exports. |
+
+Eno's `node:v8` `serialize` and `deserialize` use an Eno-specific structured format, not V8's binary wire format. Files serialized by Eno are not interchangeable with files serialized by Node.js.

@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_wave2.mjs"
+  ],
+  "elapsed_seconds": 10.034065312,
+  "failed_operations": 46408,
+  "metrics": {
+    "client_cpu_percent_of_4_cores": {
+      "unit": "percent",
+      "value": 3.5910569524505007
+    },
+    "p50_ms": {
+      "unit": "ms",
+      "value": 43.870214
+    },
+    "p95_ms": {
+      "unit": "ms",
+      "value": 47.516413
+    },
+    "p99_ms": {
+      "unit": "ms",
+      "value": 55.32725
+    },
+    "server_sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 242.15234375
+    }
+  },
+  "primary_value": null,
+  "raw_path": "raw/S10/native/c16/enojs/trial-03",
+  "reason": "validation failed; validation failed; validation failed; validation failed; validation failed; validation failed; validation failed; validation failed; validation failed; validation failed; validation failed; validation ",
+  "status": "FAILED_CORRECTNESS",
+  "trial": 3,
+  "valid_operations": 0
+}

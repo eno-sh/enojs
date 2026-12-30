@@ -1,0 +1,1 @@
+RESULT {"valid":true,"operations":33554432,"elapsed_seconds":0.19138906899999994,"primary_value":167.19868155061673,"compressed_bytes":2963648}

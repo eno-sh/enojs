@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "test",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_bun_df_g2sum/int_00.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_bun_df_g2sum/int_01.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_bun_df_g2sum/int_02.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_bun_df_g2sum/int_03.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_bun_df_g2sum/int_04.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_bun_df_g2sum/int_05.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_bun_df_g2sum/int_06.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_bun_df_g2sum/int_07.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_bun_df_g2sum/int_08.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_bun_df_g2sum/int_09.test.mjs"
+  ],
+  "elapsed_seconds": 0.024747852003201842,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 0.024747852003201842,
+  "raw_path": "raw/Q02/workflow/default/bun/trial-02",
+  "reason": "",
+  "status": "PASS",
+  "trial": 2,
+  "valid_operations": 100
+}

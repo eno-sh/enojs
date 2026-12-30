@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/full_core_workload.mjs"
+  ],
+  "elapsed_seconds": 0.013528472000000022,
+  "failed_operations": 0,
+  "metrics": {
+    "process_wall_seconds": {
+      "unit": "seconds",
+      "value": 0.13881546900665853
+    },
+    "sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 85.68359375
+    }
+  },
+  "primary_value": 295.6727115966972,
+  "raw_path": "raw/C05/portable/default/enojs/trial-05",
+  "reason": "",
+  "status": "PASS",
+  "trial": 5,
+  "valid_operations": 4194304
+}

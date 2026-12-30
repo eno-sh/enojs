@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "build",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_bun_vnhyvg90/src/entry.ts",
+    "--outfile=/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b04_bun_vnhyvg90/bundle.js",
+    "--watch"
+  ],
+  "elapsed_seconds": 0.3687102250405587,
+  "failed_operations": 0,
+  "metrics": {
+    "p50_ms": {
+      "unit": "ms",
+      "value": 20.95047499460634
+    }
+  },
+  "primary_value": 26.083605000167154,
+  "raw_path": "raw/B04/workflow/default/bun/trial-03",
+  "reason": "",
+  "status": "PASS",
+  "trial": 3,
+  "valid_operations": 20
+}

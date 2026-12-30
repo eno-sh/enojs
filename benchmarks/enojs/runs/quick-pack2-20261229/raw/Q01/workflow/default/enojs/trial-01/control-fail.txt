@@ -1,0 +1,18 @@
+rc=0
+
+# tests 1
+# pass 0
+# fail 1
+# skipped 0
+
+✖ intentional_failure_control (0.04ms)
+Error: Expected strictly equal:
++ actual - expected
++ 1
+- 2
+    at strictEqual
+    at /var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/control_fail.test.mjs:3:63
+    at executeSingleTest (<node:test>:168:15)
+    at run (<node:test>:245:32)
+    at <node:test>:219:23
+

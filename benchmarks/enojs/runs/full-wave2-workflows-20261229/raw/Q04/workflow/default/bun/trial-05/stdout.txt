@@ -1,0 +1,186 @@
+bun test v1.5.0 (9749a871a)
+
+sample.test.mjs:
+(pass) step_0 [0.05ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_1 [0.06ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_2 [0.05ms]
+bun test v1.5.0 (9749a871a)
+
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_3 [0.05ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_4 [0.05ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_5 [0.05ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_6 [0.08ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_7 [0.05ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_8 [0.05ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_9 [0.05ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_10 [0.06ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_11 [0.06ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_12 [0.05ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_13 [0.05ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_14 [0.05ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_15 [0.07ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_16 [0.05ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_17 [0.05ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_18 [0.06ms]
+
+bun test v1.5.0 (9749a871a)
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_19 [0.06ms]
+bun test v1.5.0 (9749a871a)
+
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.00ms]
+
+sample.test.mjs:
+(pass) step_20 [0.05ms]
+
+ 1 pass

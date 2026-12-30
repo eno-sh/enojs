@@ -1,0 +1,13 @@
+Download http://127.0.0.1:40445/lodash-es
+Download http://127.0.0.1:40445/lodash-es (full packument)
+Download http://127.0.0.1:40445/lodash-es/-/lodash-es-4.18.1.tgz
+Initialize lodash-es@4.18.1
+Installed 1 package in 15ms
+Reused 0 packages from cache
+Downloaded 0 packages from JSR
+Downloaded 1 package from npm
++
+
+Dependencies:
++ npm:lodash-es 4.18.1
+

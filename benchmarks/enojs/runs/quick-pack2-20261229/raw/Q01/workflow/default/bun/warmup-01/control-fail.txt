@@ -1,0 +1,20 @@
+rc=1
+bun test v1.5.0 (9749a871a)
+
+
+../scratch/pack2/q01_bun/control_fail.test.mjs:
+1 | import { test, expect } from "bun:test";
+2 | test("intentional_failure_control", () => { expect(1).toBe(2); });
+                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 2
+Received: 1
+
+      at <anonymous> (/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/control_fail.test.mjs:2:55)
+(fail) intentional_failure_control [0.78ms]
+
+ 0 pass
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [4.00ms]

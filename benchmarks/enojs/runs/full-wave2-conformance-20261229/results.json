@@ -1,0 +1,290 @@
+{
+  "capabilities_path": "../../capabilities.json",
+  "environment_path": "../../environment.json",
+  "lock_sha256": "2366c579b3f411f32e73a574058111021495741c9c5088941e0d4ce88907a9d8",
+  "manifest_sha256": "8f948aa9724bf0d32ade8ba44f9b0aac80bb2c9ddddd593df2e941bc84ed7bb3",
+  "measurement_config": {
+    "cases": [
+      "X02",
+      "X03"
+    ],
+    "runner": "run_wave2_conformance.py",
+    "seed": 20261229
+  },
+  "records": [
+    {
+      "case_id": "X02",
+      "category": "Compatibility",
+      "direction": "higher",
+      "evidence_path": "raw/X02/conformance/default/enojs",
+      "primary_metric": "pass percentage",
+      "reason": "WPT commit 268d47fe0e5c selected applicable tests: eligible=114, pass=7, fail=107, browser_nonapplicable_filtered=57.",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "failed_operations": 107,
+          "primary_value": 6.140350877192983,
+          "raw_path": "raw/X02/conformance/default/enojs/trial-01",
+          "reason": "WPT commit 268d47fe0e5c selected applicable tests: eligible=114, pass=7, fail=107, browser_nonapplicable_filtered=57.",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 7
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "ci95_high": 6.140350877192983,
+        "ci95_low": 6.140350877192983,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": 6.140350877192983,
+        "rank": null,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "conformance",
+      "unit": "percent",
+      "variant": "default"
+    },
+    {
+      "case_id": "X02",
+      "category": "Compatibility",
+      "direction": "higher",
+      "evidence_path": "raw/X02/conformance/default/node",
+      "primary_metric": "pass percentage",
+      "reason": "WPT commit 268d47fe0e5c selected applicable tests: eligible=114, pass=97, fail=17, browser_nonapplicable_filtered=57.",
+      "runtime": "node",
+      "samples": [
+        {
+          "failed_operations": 17,
+          "primary_value": 85.08771929824562,
+          "raw_path": "raw/X02/conformance/default/node/trial-01",
+          "reason": "WPT commit 268d47fe0e5c selected applicable tests: eligible=114, pass=97, fail=17, browser_nonapplicable_filtered=57.",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 97
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "ci95_high": 85.08771929824562,
+        "ci95_low": 85.08771929824562,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": 85.08771929824562,
+        "rank": null,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "conformance",
+      "unit": "percent",
+      "variant": "default"
+    },
+    {
+      "case_id": "X02",
+      "category": "Compatibility",
+      "direction": "higher",
+      "evidence_path": "raw/X02/conformance/default/bun",
+      "primary_metric": "pass percentage",
+      "reason": "WPT commit 268d47fe0e5c selected applicable tests: eligible=114, pass=89, fail=25, browser_nonapplicable_filtered=57.",
+      "runtime": "bun",
+      "samples": [
+        {
+          "failed_operations": 25,
+          "primary_value": 78.0701754385965,
+          "raw_path": "raw/X02/conformance/default/bun/trial-01",
+          "reason": "WPT commit 268d47fe0e5c selected applicable tests: eligible=114, pass=89, fail=25, browser_nonapplicable_filtered=57.",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 89
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "ci95_high": 78.0701754385965,
+        "ci95_low": 78.0701754385965,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": 78.0701754385965,
+        "rank": null,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "conformance",
+      "unit": "percent",
+      "variant": "default"
+    },
+    {
+      "case_id": "X02",
+      "category": "Compatibility",
+      "direction": "higher",
+      "evidence_path": "raw/X02/conformance/default/deno",
+      "primary_metric": "pass percentage",
+      "reason": "WPT commit 268d47fe0e5c selected applicable tests: eligible=114, pass=81, fail=33, browser_nonapplicable_filtered=57.",
+      "runtime": "deno",
+      "samples": [
+        {
+          "failed_operations": 33,
+          "primary_value": 71.05263157894737,
+          "raw_path": "raw/X02/conformance/default/deno/trial-01",
+          "reason": "WPT commit 268d47fe0e5c selected applicable tests: eligible=114, pass=81, fail=33, browser_nonapplicable_filtered=57.",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 81
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "ci95_high": 71.05263157894737,
+        "ci95_low": 71.05263157894737,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": 71.05263157894737,
+        "rank": null,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "conformance",
+      "unit": "percent",
+      "variant": "default"
+    },
+    {
+      "case_id": "X03",
+      "category": "Compatibility",
+      "direction": "higher",
+      "evidence_path": "raw/X03/conformance/default/enojs",
+      "primary_metric": "pass percentage",
+      "reason": "Node core commit ff3476cae8c6 selected parallel tests (no --expose-internals): eligible=125, pass=0, fail=125, excluded_internal=133.",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "failed_operations": 125,
+          "primary_value": 0.0,
+          "raw_path": "raw/X03/conformance/default/enojs/trial-01",
+          "reason": "Node core commit ff3476cae8c6 selected parallel tests (no --expose-internals): eligible=125, pass=0, fail=125, excluded_internal=133.",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 0
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": 0.0,
+        "rank": null,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "conformance",
+      "unit": "percent",
+      "variant": "default"
+    },
+    {
+      "case_id": "X03",
+      "category": "Compatibility",
+      "direction": "higher",
+      "evidence_path": "raw/X03/conformance/default/node",
+      "primary_metric": "pass percentage",
+      "reason": "Node core commit ff3476cae8c6 selected parallel tests (no --expose-internals): eligible=125, pass=111, fail=14, excluded_internal=133.",
+      "runtime": "node",
+      "samples": [
+        {
+          "failed_operations": 14,
+          "primary_value": 88.8,
+          "raw_path": "raw/X03/conformance/default/node/trial-01",
+          "reason": "Node core commit ff3476cae8c6 selected parallel tests (no --expose-internals): eligible=125, pass=111, fail=14, excluded_internal=133.",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 111
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "ci95_high": 88.8,
+        "ci95_low": 88.8,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": 88.8,
+        "rank": null,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "conformance",
+      "unit": "percent",
+      "variant": "default"
+    },
+    {
+      "case_id": "X03",
+      "category": "Compatibility",
+      "direction": "higher",
+      "evidence_path": "raw/X03/conformance/default/bun",
+      "primary_metric": "pass percentage",
+      "reason": "Node core commit ff3476cae8c6 selected parallel tests (no --expose-internals): eligible=125, pass=0, fail=125, excluded_internal=133.",
+      "runtime": "bun",
+      "samples": [
+        {
+          "failed_operations": 125,
+          "primary_value": 0.0,
+          "raw_path": "raw/X03/conformance/default/bun/trial-01",
+          "reason": "Node core commit ff3476cae8c6 selected parallel tests (no --expose-internals): eligible=125, pass=0, fail=125, excluded_internal=133.",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 0
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": 0.0,
+        "rank": null,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "conformance",
+      "unit": "percent",
+      "variant": "default"
+    },
+    {
+      "case_id": "X03",
+      "category": "Compatibility",
+      "direction": "higher",
+      "evidence_path": "raw/X03/conformance/default/deno",
+      "primary_metric": "pass percentage",
+      "reason": "Node core commit ff3476cae8c6 selected parallel tests (no --expose-internals): eligible=125, pass=0, fail=125, excluded_internal=133.",
+      "runtime": "deno",
+      "samples": [
+        {
+          "failed_operations": 125,
+          "primary_value": 0.0,
+          "raw_path": "raw/X03/conformance/default/deno/trial-01",
+          "reason": "Node core commit ff3476cae8c6 selected parallel tests (no --expose-internals): eligible=125, pass=0, fail=125, excluded_internal=133.",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 0
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": 0.0,
+        "rank": null,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "conformance",
+      "unit": "percent",
+      "variant": "default"
+    }
+  ],
+  "run_id": "full-wave2-conformance-20261229",
+  "schema_version": "1.0"
+}

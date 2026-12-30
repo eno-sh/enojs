@@ -30,7 +30,10 @@ impl WireHttpResponse {
         Self {
             status,
             reason: default_reason(status).to_string(),
-            headers: vec![("content-type".to_string(), "text/plain; charset=utf-8".to_string())],
+            headers: vec![(
+                "content-type".to_string(),
+                "text/plain; charset=utf-8".to_string(),
+            )],
             body: body.into(),
         }
     }
@@ -74,12 +77,19 @@ pub async fn read_http_request<S: AsyncRead + Unpin>(
 }
 
 pub fn wants_keep_alive(req: &WireHttpRequest) -> bool {
-    let conn = header_value(&req.headers, "connection").map(|s| s.to_ascii_lowercase());
-    if req.minor_version >= 1 {
-        !conn.as_deref().is_some_and(|c| c.contains("close"))
-    } else {
-        conn.as_deref().is_some_and(|c| c.contains("keep-alive"))
+    let conn = header_value(&req.headers, "connection");
+    match conn {
+        Some(value) if header_has_token(value, "close") => false,
+        Some(_) if req.minor_version >= 1 => true,
+        Some(value) => header_has_token(value, "keep-alive"),
+        None => req.minor_version >= 1,
     }
+}
+
+fn header_has_token(value: &str, token: &str) -> bool {
+    value
+        .split(',')
+        .any(|part| part.trim().eq_ignore_ascii_case(token))
 }
 
 pub async fn read_http_request_buffered<S: AsyncRead + Unpin>(
@@ -117,7 +127,10 @@ pub async fn read_http_request_buffered<S: AsyncRead + Unpin>(
         match req.parse(&buf[..header_end]) {
             Ok(httparse::Status::Complete(_)) => {}
             Ok(httparse::Status::Partial) => {
-                return Err(io::Error::new(io::ErrorKind::InvalidData, "Incomplete request"));
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "Incomplete request",
+                ));
             }
             Err(e) => return Err(io::Error::new(io::ErrorKind::InvalidData, e)),
         }
@@ -125,10 +138,12 @@ pub async fn read_http_request_buffered<S: AsyncRead + Unpin>(
             .headers
             .iter()
             .map(|h| {
-                (
-                    h.name.to_ascii_lowercase(),
-                    String::from_utf8_lossy(h.value).trim().to_string(),
-                )
+                let val_bytes = h.value.trim_ascii();
+                let val = match std::str::from_utf8(val_bytes) {
+                    Ok(s) => s.to_owned(),
+                    Err(_) => String::from_utf8_lossy(val_bytes).into_owned(),
+                };
+                (h.name.to_ascii_lowercase(), val)
             })
             .collect::<Vec<_>>();
         (
@@ -181,14 +196,44 @@ pub async fn write_http_response_with_keepalive<S: AsyncWrite + Unpin>(
     resp: &WireHttpResponse,
     keep_alive: bool,
 ) -> io::Result<()> {
+    let mut out = Vec::with_capacity(128 + resp.body.len());
+    write_http_response_with_keepalive_buffered(stream, resp, keep_alive, &mut out).await
+}
+
+fn push_decimal(out: &mut Vec<u8>, mut n: usize) {
+    let mut buf = [0u8; 20];
+    let mut pos = buf.len();
+    loop {
+        pos -= 1;
+        buf[pos] = b'0' + (n % 10) as u8;
+        n /= 10;
+        if n == 0 {
+            break;
+        }
+    }
+    out.extend_from_slice(&buf[pos..]);
+}
+
+/// Writes a response using a caller-owned buffer that can be reused for the
+/// next keep-alive response on the same connection.
+pub async fn write_http_response_with_keepalive_buffered<S: AsyncWrite + Unpin>(
+    stream: &mut S,
+    resp: &WireHttpResponse,
+    keep_alive: bool,
+    out: &mut Vec<u8>,
+) -> io::Result<()> {
     let reason = if resp.reason.is_empty() {
         default_reason(resp.status)
     } else {
         resp.reason.as_str()
     };
-    let mut out = Vec::with_capacity(128 + resp.body.len());
-    use std::io::Write as _;
-    let _ = write!(out, "HTTP/1.1 {} {}\r\n", resp.status, reason);
+    out.clear();
+    out.reserve(128 + resp.body.len());
+    out.extend_from_slice(b"HTTP/1.1 ");
+    push_decimal(out, usize::from(resp.status));
+    out.push(b' ');
+    out.extend_from_slice(reason.as_bytes());
+    out.extend_from_slice(b"\r\n");
     let mut has_len = false;
     let mut has_conn = false;
     for (k, v) in &resp.headers {
@@ -201,10 +246,15 @@ pub async fn write_http_response_with_keepalive<S: AsyncWrite + Unpin>(
         if k.eq_ignore_ascii_case("transfer-encoding") {
             continue;
         }
-        let _ = write!(out, "{k}: {v}\r\n");
+        out.extend_from_slice(k.as_bytes());
+        out.extend_from_slice(b": ");
+        out.extend_from_slice(v.as_bytes());
+        out.extend_from_slice(b"\r\n");
     }
     if !has_len {
-        let _ = write!(out, "content-length: {}\r\n", resp.body.len());
+        out.extend_from_slice(b"content-length: ");
+        push_decimal(out, resp.body.len());
+        out.extend_from_slice(b"\r\n");
     }
     if !has_conn {
         out.extend_from_slice(if keep_alive {
@@ -215,7 +265,7 @@ pub async fn write_http_response_with_keepalive<S: AsyncWrite + Unpin>(
     }
     out.extend_from_slice(b"\r\n");
     out.extend_from_slice(&resp.body);
-    stream.write_all(&out).await?;
+    stream.write_all(out).await?;
     stream.flush().await
 }
 
@@ -227,12 +277,15 @@ pub async fn send_http_request(
 ) -> Result<WireHttpResponse, String> {
     let mut current_url = url_str.to_string();
     for _redirect in 0..8 {
-        let parsed = Url::parse(&current_url).map_err(|e| format!("Invalid URL '{current_url}': {e}"))?;
+        let parsed =
+            Url::parse(&current_url).map_err(|e| format!("Invalid URL '{current_url}': {e}"))?;
         let scheme = parsed.scheme();
         if scheme != "http" && scheme != "https" {
             return Err(format!("Unsupported URL scheme '{scheme}'"));
         }
-        let host = parsed.host_str().ok_or_else(|| "URL has no host".to_string())?;
+        let host = parsed
+            .host_str()
+            .ok_or_else(|| "URL has no host".to_string())?;
         let port = parsed
             .port_or_known_default()
             .ok_or_else(|| "URL has no port".to_string())?;
@@ -288,8 +341,8 @@ pub async fn send_http_request(
             let ssl = config
                 .into_ssl(host)
                 .map_err(|e| format!("TLS SNI error: {e}"))?;
-            let mut tls_stream = SslStream::new(ssl, tcp)
-                .map_err(|e| format!("TLS stream error: {e}"))?;
+            let mut tls_stream =
+                SslStream::new(ssl, tcp).map_err(|e| format!("TLS stream error: {e}"))?;
             Pin::new(&mut tls_stream)
                 .connect()
                 .await
@@ -350,7 +403,10 @@ async fn exchange_client<S: AsyncRead + AsyncWrite + Unpin>(
         match resp.parse(&raw[..header_end]) {
             Ok(httparse::Status::Complete(_)) => {}
             Ok(httparse::Status::Partial) => {
-                return Err(io::Error::new(io::ErrorKind::InvalidData, "Incomplete response"));
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "Incomplete response",
+                ));
             }
             Err(e) => return Err(io::Error::new(io::ErrorKind::InvalidData, e)),
         }
@@ -447,9 +503,7 @@ async fn read_chunked_body<S: AsyncRead + Unpin>(
 }
 
 fn find_header_end(buf: &[u8]) -> Option<usize> {
-    buf.windows(4)
-        .position(|w| w == b"\r\n\r\n")
-        .map(|i| i + 4)
+    buf.windows(4).position(|w| w == b"\r\n\r\n").map(|i| i + 4)
 }
 
 fn find_crlf(buf: &[u8]) -> Option<usize> {
@@ -465,4 +519,32 @@ pub fn header_value<'a>(headers: &'a [(String, String)], name: &str) -> Option<&
 
 fn content_length(headers: &[(String, String)]) -> Option<usize> {
     header_value(headers, "content-length").and_then(|v| v.trim().parse::<usize>().ok())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{wants_keep_alive, WireHttpRequest};
+
+    fn request(minor_version: u8, connection: Option<&str>) -> WireHttpRequest {
+        WireHttpRequest {
+            method: "GET".into(),
+            path: "/".into(),
+            minor_version,
+            headers: connection
+                .map(|value| vec![("Connection".into(), value.into())])
+                .unwrap_or_default(),
+            body: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn keep_alive_uses_http_version_defaults_and_connection_tokens() {
+        assert!(wants_keep_alive(&request(1, None)));
+        assert!(!wants_keep_alive(&request(1, Some("keep-alive, CLOSE"))));
+        assert!(wants_keep_alive(&request(1, Some("upgrade, keep-alive"))));
+        assert!(!wants_keep_alive(&request(0, None)));
+        assert!(wants_keep_alive(&request(0, Some("keep-alive"))));
+        assert!(!wants_keep_alive(&request(0, Some("xkeep-alive"))));
+        assert!(!wants_keep_alive(&request(0, Some("keep-alive, close"))));
+    }
 }

@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_wave2.mjs"
+  ],
+  "elapsed_seconds": 0.0,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/W02/native/default/enojs/trial-01",
+  "reason": "UNSUPPORTED_NATIVE_WS_SERVER",
+  "status": "UNSUPPORTED",
+  "trial": 1,
+  "valid_operations": 0
+}

@@ -1,0 +1,1 @@
+RESULT {"case":"M03","variant":"default","elapsed_seconds":0.06857975800000002,"operations":20,"primary_value":10.307131000000005,"checksum":"1160","valid":true,"metrics":{"p99_batch_ms":10.307131000000005,"live_mib":128}}

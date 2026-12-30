@@ -1,0 +1,1 @@
+RESULT {"case":"M02","variant":"default","elapsed_seconds":0.25183793,"operations":10000000,"primary_value":220.5390625,"checksum":"149310","valid":true,"metrics":{"process_rss_mib":220.5390625,"retained_count":100000}}

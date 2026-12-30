@@ -1,0 +1,1 @@
+{"case":"APP03","elapsed_seconds":0.259979522,"failed_operations":0,"go_version":"go1.27.5","operations":5000,"p50_ms":5.775943,"p95_ms":10.456604,"p99_ms":10.70624,"primary_value":10.70624,"valid":true,"valid_operations":5000}

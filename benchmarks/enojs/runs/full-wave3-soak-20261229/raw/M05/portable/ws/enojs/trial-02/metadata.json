@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_ws.mjs"
+  ],
+  "elapsed_seconds": 60.0,
+  "failed_operations": 1,
+  "metrics": {
+    "baseline_rss_mib": {
+      "unit": "MiB",
+      "value": 31.4375
+    },
+    "steady_1000conn_rss_mib": {
+      "unit": "MiB",
+      "value": 31.4375
+    }
+  },
+  "primary_value": null,
+  "raw_path": "raw/M05/portable/ws/enojs/trial-02",
+  "reason": "M05 failed: ",
+  "status": "FAILED_RUNTIME",
+  "trial": 2,
+  "valid_operations": 0
+}

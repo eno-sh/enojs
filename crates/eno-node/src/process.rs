@@ -154,6 +154,31 @@ pub fn register_process(vm: &JsVm) -> Result<JsValue, JsValue> {
         Ok(m)
     })?;
 
+    vm.set_method(proc_obj, "cpuUsage", 0, |vm, _, args| {
+        let (user, system) = read_cpu_usage();
+        let (previous_user, previous_system) = args
+            .first()
+            .filter(|value| value.is_object_like())
+            .map(|previous| {
+                let user = vm
+                    .get(*previous, "user")
+                    .ok()
+                    .and_then(|value| value.as_f64())
+                    .unwrap_or(0.0);
+                let system = vm
+                    .get(*previous, "system")
+                    .ok()
+                    .and_then(|value| value.as_f64())
+                    .unwrap_or(0.0);
+                (user, system)
+            })
+            .unwrap_or((0.0, 0.0));
+        let usage = vm.create_object();
+        vm.set(usage, "user", vm.number(user - previous_user))?;
+        vm.set(usage, "system", vm.number(system - previous_system))?;
+        Ok(usage)
+    })?;
+
     vm.set_method(proc_obj, "dlopen", 2, |vm, _, args| {
         let Some(&module_obj) = args.first() else {
             return vm.throw_type_error("process.dlopen requires (module, filename)");
@@ -193,6 +218,8 @@ pub fn register_process(vm: &JsVm) -> Result<JsValue, JsValue> {
     vm.set(proc_obj, "stdin", stdin_obj)?;
 
     vm.set(g, "process", proc_obj)?;
+    #[cfg(unix)]
+    crate::fork_ipc::install_process_channel(vm, proc_obj)?;
     Ok(proc_obj)
 }
 
@@ -245,4 +272,19 @@ fn read_rss() -> u64 {
         return pages.saturating_mul(page_size.max(4096));
     }
     0
+}
+
+fn read_cpu_usage() -> (f64, f64) {
+    #[cfg(unix)]
+    {
+        let mut usage = std::mem::MaybeUninit::<libc::rusage>::zeroed();
+        if unsafe { libc::getrusage(libc::RUSAGE_SELF, usage.as_mut_ptr()) } == 0 {
+            let usage = unsafe { usage.assume_init() };
+            let micros = |time: libc::timeval| {
+                time.tv_sec as f64 * 1_000_000.0 + time.tv_usec as f64
+            };
+            return (micros(usage.ru_utime), micros(usage.ru_stime));
+        }
+    }
+    (0.0, 0.0)
 }

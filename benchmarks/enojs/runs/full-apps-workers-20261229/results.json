@@ -1,0 +1,4624 @@
+{
+  "capabilities_path": "../../capabilities.json",
+  "environment_path": "../../environment.json",
+  "lock_sha256": "710107f6e3070359949e0c3f1547a293b8c1bc791db2c20ce483eca696d062a5",
+  "manifest_sha256": "8f948aa9724bf0d32ade8ba44f9b0aac80bb2c9ddddd593df2e941bc84ed7bb3",
+  "measurement_config": {
+    "cases": [
+      "A04",
+      "A05",
+      "A06",
+      "T03",
+      "APP06",
+      "APP04"
+    ],
+    "runner": "run_workers_and_apps.py",
+    "seed": 20261229
+  },
+  "records": [
+    {
+      "case_id": "A04",
+      "category": "Async",
+      "direction": "lower",
+      "evidence_path": "raw/A04/native/default/enojs",
+      "primary_metric": "milliseconds",
+      "reason": "Web Worker unavailable",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a04_native.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A04/native/default/enojs/trial-01",
+          "reason": "Web Worker unavailable",
+          "status": "UNSUPPORTED",
+          "trial": 1,
+          "valid_operations": 0
+        }
+      ],
+      "status": "UNSUPPORTED",
+      "summary": {
+        "absolute_gap": null,
+        "ci95_high": null,
+        "ci95_low": null,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": null,
+        "metrics": {},
+        "rank": null,
+        "valid_trials": 0
+      },
+      "tier": "full",
+      "track": "native",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "A04",
+      "category": "Async",
+      "direction": "lower",
+      "evidence_path": "raw/A04/native/default/node",
+      "primary_metric": "milliseconds",
+      "reason": "Web Worker unavailable",
+      "runtime": "node",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a04_native.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A04/native/default/node/trial-01",
+          "reason": "Web Worker unavailable",
+          "status": "UNSUPPORTED",
+          "trial": 1,
+          "valid_operations": 0
+        }
+      ],
+      "status": "UNSUPPORTED",
+      "summary": {
+        "absolute_gap": null,
+        "ci95_high": null,
+        "ci95_low": null,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": null,
+        "metrics": {},
+        "rank": null,
+        "valid_trials": 0
+      },
+      "tier": "full",
+      "track": "native",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "A04",
+      "category": "Async",
+      "direction": "lower",
+      "evidence_path": "raw/A04/native/default/bun",
+      "primary_metric": "milliseconds",
+      "reason": "",
+      "runtime": "bun",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a04_native.mjs"
+          ],
+          "elapsed_seconds": 0.059424457,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1.7420329999999997,
+          "raw_path": "raw/A04/native/default/bun/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 30
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 1.7420329999999997,
+        "ci95_low": 1.7420329999999997,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 1.7420329999999997,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 0.0
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 0.0
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 1.7420329999999997
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 1.7420329999999997
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "native",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "A04",
+      "category": "Async",
+      "direction": "lower",
+      "evidence_path": "raw/A04/native/default/deno",
+      "primary_metric": "milliseconds",
+      "reason": "",
+      "runtime": "deno",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a04_native.mjs"
+          ],
+          "elapsed_seconds": 0.284337592,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 9.504307,
+          "raw_path": "raw/A04/native/default/deno/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 30
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 7.7622740000000015,
+        "ci95_high": 9.504307,
+        "ci95_low": 9.504307,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 445.58708130098586,
+        "median": 9.504307,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 0.0
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 0.0
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 9.504307
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 9.504307
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.18328879738417536
+          }
+        },
+        "rank": 2,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "native",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "A04",
+      "category": "Async",
+      "direction": "lower",
+      "evidence_path": "raw/A04/portable/default/enojs",
+      "primary_metric": "milliseconds",
+      "reason": "",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a04_portable.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 1,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A04/portable/default/enojs/trial-01",
+          "reason": "",
+          "status": "FAILED_RUNTIME",
+          "trial": 1,
+          "valid_operations": 0
+        }
+      ],
+      "status": "FAILED_RUNTIME",
+      "summary": {
+        "absolute_gap": null,
+        "ci95_high": null,
+        "ci95_low": null,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": null,
+        "metrics": {},
+        "rank": null,
+        "valid_trials": 0
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "A04",
+      "category": "Async",
+      "direction": "lower",
+      "evidence_path": "raw/A04/portable/default/node",
+      "primary_metric": "milliseconds",
+      "reason": "",
+      "runtime": "node",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a04_portable.mjs"
+          ],
+          "elapsed_seconds": 0.454781973,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 14.391267,
+          "raw_path": "raw/A04/portable/default/node/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 30
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 1.1272310000000019,
+        "ci95_high": 14.391267,
+        "ci95_low": 14.391267,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 8.498401240768663,
+        "median": 14.391267,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 0.0
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 0.0
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 14.391267
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 14.391267
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.9216725671200456
+          }
+        },
+        "rank": 2,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "A04",
+      "category": "Async",
+      "direction": "lower",
+      "evidence_path": "raw/A04/portable/default/bun",
+      "primary_metric": "milliseconds",
+      "reason": "",
+      "runtime": "bun",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a04_portable.mjs"
+          ],
+          "elapsed_seconds": 0.40238917399999996,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 13.264035999999997,
+          "raw_path": "raw/A04/portable/default/bun/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 30
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 13.264035999999997,
+        "ci95_low": 13.264035999999997,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 13.264035999999997,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 0.0
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 0.0
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 13.264035999999997
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 13.264035999999997
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "A04",
+      "category": "Async",
+      "direction": "lower",
+      "evidence_path": "raw/A04/portable/default/deno",
+      "primary_metric": "milliseconds",
+      "reason": "",
+      "runtime": "deno",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a04_portable.mjs"
+          ],
+          "elapsed_seconds": 0.958101267,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 31.586259000000002,
+          "raw_path": "raw/A04/portable/default/deno/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 30
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 18.322223000000005,
+        "ci95_high": 31.586259000000002,
+        "ci95_low": 31.586259000000002,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 138.13459945374098,
+        "median": 31.586259000000002,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 0.0
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 0.0
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 31.586259000000002
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 31.586259000000002
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.41993057804028
+          }
+        },
+        "rank": 3,
+        "valid_trials": 1
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "A05",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A05/portable/w1/enojs",
+      "primary_metric": "tasks/s",
+      "reason": "",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.163936731,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 390.39451140452474,
+          "raw_path": "raw/A05/portable/w1/enojs/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.16558182800000001,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 386.515843997084,
+          "raw_path": "raw/A05/portable/w1/enojs/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.165188889,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 387.435259038518,
+          "raw_path": "raw/A05/portable/w1/enojs/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.16265495799999996,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 393.4709447959159,
+          "raw_path": "raw/A05/portable/w1/enojs/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.16761184399999998,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 381.83459159365856,
+          "raw_path": "raw/A05/portable/w1/enojs/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 64
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 1430.2480388433646,
+        "ci95_high": 393.4709447959159,
+        "ci95_low": 381.83459159365856,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 78.68521653414597,
+        "median": 387.435259038518,
+        "metrics": {
+          "iqr": {
+            "unit": "tasks/s",
+            "value": 3.87866740744073
+          },
+          "mad": {
+            "unit": "tasks/s",
+            "value": 2.9592523660067513
+          },
+          "max": {
+            "unit": "tasks/s",
+            "value": 393.4709447959159
+          },
+          "min": {
+            "unit": "tasks/s",
+            "value": 381.83459159365856
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.21314783465854042
+          }
+        },
+        "rank": 4,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "tasks/s",
+      "variant": "w1"
+    },
+    {
+      "case_id": "A05",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A05/portable/w1/node",
+      "primary_metric": "tasks/s",
+      "reason": "",
+      "runtime": "node",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.034664486,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1846.2699836368552,
+          "raw_path": "raw/A05/portable/w1/node/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.040732898999999996,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1571.2115162733692,
+          "raw_path": "raw/A05/portable/w1/node/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.03520965399999999,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1817.6832978818825,
+          "raw_path": "raw/A05/portable/w1/node/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.039305427,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1628.2738767855137,
+          "raw_path": "raw/A05/portable/w1/node/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.033606729,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1904.3805185562687,
+          "raw_path": "raw/A05/portable/w1/node/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 64
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 1904.3805185562687,
+        "ci95_low": 1571.2115162733692,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 1817.6832978818825,
+        "metrics": {
+          "iqr": {
+            "unit": "tasks/s",
+            "value": 217.99610685134144
+          },
+          "mad": {
+            "unit": "tasks/s",
+            "value": 86.69722067438624
+          },
+          "max": {
+            "unit": "tasks/s",
+            "value": 1904.3805185562687
+          },
+          "min": {
+            "unit": "tasks/s",
+            "value": 1571.2115162733692
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "tasks/s",
+      "variant": "w1"
+    },
+    {
+      "case_id": "A05",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A05/portable/w1/bun",
+      "primary_metric": "tasks/s",
+      "reason": "",
+      "runtime": "bun",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.039545898,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1618.3726565015668,
+          "raw_path": "raw/A05/portable/w1/bun/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.035494170000000005,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1803.1130182787763,
+          "raw_path": "raw/A05/portable/w1/bun/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.035393349,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1808.249340857798,
+          "raw_path": "raw/A05/portable/w1/bun/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.040318266,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1587.3698536539246,
+          "raw_path": "raw/A05/portable/w1/bun/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.039977466,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1600.9018680673755,
+          "raw_path": "raw/A05/portable/w1/bun/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 64
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 199.3106413803157,
+        "ci95_high": 1808.249340857798,
+        "ci95_low": 1587.3698536539246,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 10.965091752373432,
+        "median": 1618.3726565015668,
+        "metrics": {
+          "iqr": {
+            "unit": "tasks/s",
+            "value": 202.21115021140076
+          },
+          "mad": {
+            "unit": "tasks/s",
+            "value": 31.002802847642215
+          },
+          "max": {
+            "unit": "tasks/s",
+            "value": 1808.249340857798
+          },
+          "min": {
+            "unit": "tasks/s",
+            "value": 1587.3698536539246
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.8903490824762657
+          }
+        },
+        "rank": 2,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "tasks/s",
+      "variant": "w1"
+    },
+    {
+      "case_id": "A05",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A05/portable/w1/deno",
+      "primary_metric": "tasks/s",
+      "reason": "",
+      "runtime": "deno",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.058845516,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1087.5934880068007,
+          "raw_path": "raw/A05/portable/w1/deno/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.051371005,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1245.8389708357856,
+          "raw_path": "raw/A05/portable/w1/deno/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.049920068,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1282.0495356697031,
+          "raw_path": "raw/A05/portable/w1/deno/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.049343123999999995,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1297.0398874623343,
+          "raw_path": "raw/A05/portable/w1/deno/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.047594991,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1344.6793171995766,
+          "raw_path": "raw/A05/portable/w1/deno/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 64
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 535.6337622121794,
+        "ci95_high": 1344.6793171995766,
+        "ci95_low": 1087.5934880068007,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 29.46793662220173,
+        "median": 1282.0495356697031,
+        "metrics": {
+          "iqr": {
+            "unit": "tasks/s",
+            "value": 51.20091662654863
+          },
+          "mad": {
+            "unit": "tasks/s",
+            "value": 36.21056483391749
+          },
+          "max": {
+            "unit": "tasks/s",
+            "value": 1344.6793171995766
+          },
+          "min": {
+            "unit": "tasks/s",
+            "value": 1087.5934880068007
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.7053206337779827
+          }
+        },
+        "rank": 3,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "tasks/s",
+      "variant": "w1"
+    },
+    {
+      "case_id": "A05",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A05/portable/w2/enojs",
+      "primary_metric": "tasks/s",
+      "reason": "",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.08834925099999998,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 724.3977654094658,
+          "raw_path": "raw/A05/portable/w2/enojs/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.09319513,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 686.7311628837258,
+          "raw_path": "raw/A05/portable/w2/enojs/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.09198488500000002,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 695.7664838087256,
+          "raw_path": "raw/A05/portable/w2/enojs/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.09103655300000002,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 703.0143155793694,
+          "raw_path": "raw/A05/portable/w2/enojs/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.08628482499999998,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 741.7294987849835,
+          "raw_path": "raw/A05/portable/w2/enojs/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 64
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 1984.9935656597386,
+        "ci95_high": 741.7294987849835,
+        "ci95_low": 686.7311628837258,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 73.84627029979926,
+        "median": 703.0143155793694,
+        "metrics": {
+          "iqr": {
+            "unit": "tasks/s",
+            "value": 28.63128160074018
+          },
+          "mad": {
+            "unit": "tasks/s",
+            "value": 16.283152695643594
+          },
+          "max": {
+            "unit": "tasks/s",
+            "value": 741.7294987849835
+          },
+          "min": {
+            "unit": "tasks/s",
+            "value": 686.7311628837258
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.26153729700200745
+          }
+        },
+        "rank": 4,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "tasks/s",
+      "variant": "w2"
+    },
+    {
+      "case_id": "A05",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A05/portable/w2/node",
+      "primary_metric": "tasks/s",
+      "reason": "",
+      "runtime": "node",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.025419909999999993,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2517.7115103869373,
+          "raw_path": "raw/A05/portable/w2/node/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.029372488000000006,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2178.909733489379,
+          "raw_path": "raw/A05/portable/w2/node/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.024838527000000006,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2576.6423266564875,
+          "raw_path": "raw/A05/portable/w2/node/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.027361201,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2339.078609889968,
+          "raw_path": "raw/A05/portable/w2/node/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.024997366,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2560.2697500208624,
+          "raw_path": "raw/A05/portable/w2/node/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 64
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 170.29637085217064,
+        "ci95_high": 2576.6423266564875,
+        "ci95_low": 2178.909733489379,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 6.335411887768277,
+        "median": 2517.7115103869373,
+        "metrics": {
+          "iqr": {
+            "unit": "tasks/s",
+            "value": 221.19114013089438
+          },
+          "mad": {
+            "unit": "tasks/s",
+            "value": 58.93081626955018
+          },
+          "max": {
+            "unit": "tasks/s",
+            "value": 2576.6423266564875
+          },
+          "min": {
+            "unit": "tasks/s",
+            "value": 2178.909733489379
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.9366458811223173
+          }
+        },
+        "rank": 2,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "tasks/s",
+      "variant": "w2"
+    },
+    {
+      "case_id": "A05",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A05/portable/w2/bun",
+      "primary_metric": "tasks/s",
+      "reason": "",
+      "runtime": "bun",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.023536943999999997,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2719.129552247735,
+          "raw_path": "raw/A05/portable/w2/bun/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.023809453999999997,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2688.007881239108,
+          "raw_path": "raw/A05/portable/w2/bun/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.029462974000000003,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2172.217916629869,
+          "raw_path": "raw/A05/portable/w2/bun/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.022289974999999997,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2871.2459300649734,
+          "raw_path": "raw/A05/portable/w2/bun/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.027699838999999997,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2310.4827432390493,
+          "raw_path": "raw/A05/portable/w2/bun/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 64
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 2871.2459300649734,
+        "ci95_low": 2172.217916629869,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 2688.007881239108,
+        "metrics": {
+          "iqr": {
+            "unit": "tasks/s",
+            "value": 408.6468090086855
+          },
+          "mad": {
+            "unit": "tasks/s",
+            "value": 183.23804882586546
+          },
+          "max": {
+            "unit": "tasks/s",
+            "value": 2871.2459300649734
+          },
+          "min": {
+            "unit": "tasks/s",
+            "value": 2172.217916629869
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "tasks/s",
+      "variant": "w2"
+    },
+    {
+      "case_id": "A05",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A05/portable/w2/deno",
+      "primary_metric": "tasks/s",
+      "reason": "",
+      "runtime": "deno",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.056508051000000004,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1132.581974911858,
+          "raw_path": "raw/A05/portable/w2/deno/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.05785314799999999,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1106.249222600644,
+          "raw_path": "raw/A05/portable/w2/deno/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.056031094999999996,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1142.2229031933073,
+          "raw_path": "raw/A05/portable/w2/deno/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.050458186,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1268.3769487868628,
+          "raw_path": "raw/A05/portable/w2/deno/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.05185955800000001,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1234.102303764332,
+          "raw_path": "raw/A05/portable/w2/deno/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 64
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 1545.7849780458007,
+        "ci95_high": 1268.3769487868628,
+        "ci95_low": 1106.249222600644,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 57.50671301355078,
+        "median": 1142.2229031933073,
+        "metrics": {
+          "iqr": {
+            "unit": "tasks/s",
+            "value": 101.520328852474
+          },
+          "mad": {
+            "unit": "tasks/s",
+            "value": 35.973680592663186
+          },
+          "max": {
+            "unit": "tasks/s",
+            "value": 1268.3769487868628
+          },
+          "min": {
+            "unit": "tasks/s",
+            "value": 1106.249222600644
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.4249328698644922
+          }
+        },
+        "rank": 3,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "tasks/s",
+      "variant": "w2"
+    },
+    {
+      "case_id": "A05",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A05/portable/w4/enojs",
+      "primary_metric": "tasks/s",
+      "reason": "",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.05636250199999998,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1135.5067239562932,
+          "raw_path": "raw/A05/portable/w4/enojs/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.06433865700000001,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 994.7363371293247,
+          "raw_path": "raw/A05/portable/w4/enojs/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.056262051999999986,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1137.5340522595943,
+          "raw_path": "raw/A05/portable/w4/enojs/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.05328585799999999,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1201.0691467143122,
+          "raw_path": "raw/A05/portable/w4/enojs/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.056095372,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 1140.9140846770747,
+          "raw_path": "raw/A05/portable/w4/enojs/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 64
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 1198.3024461930236,
+        "ci95_high": 1201.0691467143122,
+        "ci95_low": 994.7363371293247,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 51.300784407934486,
+        "median": 1137.5340522595943,
+        "metrics": {
+          "iqr": {
+            "unit": "tasks/s",
+            "value": 5.407360720781526
+          },
+          "mad": {
+            "unit": "tasks/s",
+            "value": 3.380032417480379
+          },
+          "max": {
+            "unit": "tasks/s",
+            "value": 1201.0691467143122
+          },
+          "min": {
+            "unit": "tasks/s",
+            "value": 994.7363371293247
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.4869921559206551
+          }
+        },
+        "rank": 3,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "tasks/s",
+      "variant": "w4"
+    },
+    {
+      "case_id": "A05",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A05/portable/w4/node",
+      "primary_metric": "tasks/s",
+      "reason": "",
+      "runtime": "node",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.028424115,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2251.609240956139,
+          "raw_path": "raw/A05/portable/w4/node/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.023436995000000002,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2730.7255046988744,
+          "raw_path": "raw/A05/portable/w4/node/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.025838898,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2476.8858176536787,
+          "raw_path": "raw/A05/portable/w4/node/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.02817120599999999,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2271.823222619579,
+          "raw_path": "raw/A05/portable/w4/node/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.031360370000000005,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2040.7922483057434,
+          "raw_path": "raw/A05/portable/w4/node/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 64
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 64.01327583303873,
+        "ci95_high": 2730.7255046988744,
+        "ci95_low": 2040.7922483057434,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 2.7404861545508226,
+        "median": 2271.823222619579,
+        "metrics": {
+          "iqr": {
+            "unit": "tasks/s",
+            "value": 225.2765766975399
+          },
+          "mad": {
+            "unit": "tasks/s",
+            "value": 205.06259503409956
+          },
+          "max": {
+            "unit": "tasks/s",
+            "value": 2730.7255046988744
+          },
+          "min": {
+            "unit": "tasks/s",
+            "value": 2040.7922483057434
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.9725951384544917
+          }
+        },
+        "rank": 2,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "tasks/s",
+      "variant": "w4"
+    },
+    {
+      "case_id": "A05",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A05/portable/w4/bun",
+      "primary_metric": "tasks/s",
+      "reason": "",
+      "runtime": "bun",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.025457856,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2513.958755992649,
+          "raw_path": "raw/A05/portable/w4/bun/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.027399178,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2335.836498452618,
+          "raw_path": "raw/A05/portable/w4/bun/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.028204105,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2269.173228506985,
+          "raw_path": "raw/A05/portable/w4/bun/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.025440058999999998,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2515.7174360326762,
+          "raw_path": "raw/A05/portable/w4/bun/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.028758877999999995,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 2225.399753077989,
+          "raw_path": "raw/A05/portable/w4/bun/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 64
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 2515.7174360326762,
+        "ci95_low": 2225.399753077989,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 2335.836498452618,
+        "metrics": {
+          "iqr": {
+            "unit": "tasks/s",
+            "value": 244.7855274856638
+          },
+          "mad": {
+            "unit": "tasks/s",
+            "value": 110.43674537462903
+          },
+          "max": {
+            "unit": "tasks/s",
+            "value": 2515.7174360326762
+          },
+          "min": {
+            "unit": "tasks/s",
+            "value": 2225.399753077989
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "tasks/s",
+      "variant": "w4"
+    },
+    {
+      "case_id": "A05",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A05/portable/w4/deno",
+      "primary_metric": "tasks/s",
+      "reason": "",
+      "runtime": "deno",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.090729411,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 705.3941968167302,
+          "raw_path": "raw/A05/portable/w4/deno/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.087157314,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 734.3044096104201,
+          "raw_path": "raw/A05/portable/w4/deno/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.088684405,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 721.6601385553639,
+          "raw_path": "raw/A05/portable/w4/deno/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.09449908600000001,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 677.255227632572,
+          "raw_path": "raw/A05/portable/w4/deno/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 64
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=WORKERS",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a05.mjs"
+          ],
+          "elapsed_seconds": 0.092292897,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 693.4444803482547,
+          "raw_path": "raw/A05/portable/w4/deno/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 64
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 1630.4423016358878,
+        "ci95_high": 734.3044096104201,
+        "ci95_low": 677.255227632572,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 69.80121693945527,
+        "median": 705.3941968167302,
+        "metrics": {
+          "iqr": {
+            "unit": "tasks/s",
+            "value": 28.215658207109186
+          },
+          "mad": {
+            "unit": "tasks/s",
+            "value": 16.265941738633728
+          },
+          "max": {
+            "unit": "tasks/s",
+            "value": 734.3044096104201
+          },
+          "min": {
+            "unit": "tasks/s",
+            "value": 677.255227632572
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.30198783060544726
+          }
+        },
+        "rank": 4,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "tasks/s",
+      "variant": "w4"
+    },
+    {
+      "case_id": "A06",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A06/portable/transfer/enojs",
+      "primary_metric": "MiB/s",
+      "reason": "",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 1,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A06/portable/transfer/enojs/trial-01",
+          "reason": "",
+          "status": "FAILED_RUNTIME",
+          "trial": 1,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 1,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A06/portable/transfer/enojs/trial-02",
+          "reason": "",
+          "status": "FAILED_RUNTIME",
+          "trial": 2,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 1,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A06/portable/transfer/enojs/trial-03",
+          "reason": "",
+          "status": "FAILED_RUNTIME",
+          "trial": 3,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 1,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A06/portable/transfer/enojs/trial-04",
+          "reason": "",
+          "status": "FAILED_RUNTIME",
+          "trial": 4,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 1,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A06/portable/transfer/enojs/trial-05",
+          "reason": "",
+          "status": "FAILED_RUNTIME",
+          "trial": 5,
+          "valid_operations": 0
+        }
+      ],
+      "status": "FAILED_RUNTIME",
+      "summary": {
+        "absolute_gap": null,
+        "ci95_high": null,
+        "ci95_low": null,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": null,
+        "metrics": {},
+        "rank": null,
+        "valid_trials": 0
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "MiB/s",
+      "variant": "transfer"
+    },
+    {
+      "case_id": "A06",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A06/portable/transfer/node",
+      "primary_metric": "MiB/s",
+      "reason": "",
+      "runtime": "node",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.08070715799999999,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 24780.949417150834,
+          "raw_path": "raw/A06/portable/transfer/node/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.024694269999999997,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 80990.44839146896,
+          "raw_path": "raw/A06/portable/transfer/node/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.08977057399999999,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 22279.01539317327,
+          "raw_path": "raw/A06/portable/transfer/node/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.063353098,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 31569.095484486017,
+          "raw_path": "raw/A06/portable/transfer/node/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.05662372500000001,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 35320.8836048847,
+          "raw_path": "raw/A06/portable/transfer/node/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 1000
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 80990.44839146896,
+        "ci95_low": 22279.01539317327,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 31569.095484486017,
+        "metrics": {
+          "iqr": {
+            "unit": "MiB/s",
+            "value": 10539.934187733867
+          },
+          "mad": {
+            "unit": "MiB/s",
+            "value": 6788.146067335183
+          },
+          "max": {
+            "unit": "MiB/s",
+            "value": 80990.44839146896
+          },
+          "min": {
+            "unit": "MiB/s",
+            "value": 22279.01539317327
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "MiB/s",
+      "variant": "transfer"
+    },
+    {
+      "case_id": "A06",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A06/portable/transfer/bun",
+      "primary_metric": "MiB/s",
+      "reason": "",
+      "runtime": "bun",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.124918204,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 16010.476743645786,
+          "raw_path": "raw/A06/portable/transfer/bun/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.098167248,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 20373.39378200762,
+          "raw_path": "raw/A06/portable/transfer/bun/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.088167129,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 22684.19106626462,
+          "raw_path": "raw/A06/portable/transfer/bun/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.139569591,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 14329.76901107348,
+          "raw_path": "raw/A06/portable/transfer/bun/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.133478794,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 14983.653508286865,
+          "raw_path": "raw/A06/portable/transfer/bun/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 1000
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 15558.618740840231,
+        "ci95_high": 22684.19106626462,
+        "ci95_low": 14329.76901107348,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 49.28433489165439,
+        "median": 16010.476743645786,
+        "metrics": {
+          "iqr": {
+            "unit": "MiB/s",
+            "value": 5389.740273720756
+          },
+          "mad": {
+            "unit": "MiB/s",
+            "value": 1680.7077325723058
+          },
+          "max": {
+            "unit": "MiB/s",
+            "value": 22684.19106626462
+          },
+          "min": {
+            "unit": "MiB/s",
+            "value": 14329.76901107348
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.5071566510834562
+          }
+        },
+        "rank": 3,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "MiB/s",
+      "variant": "transfer"
+    },
+    {
+      "case_id": "A06",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A06/portable/transfer/deno",
+      "primary_metric": "MiB/s",
+      "reason": "",
+      "runtime": "deno",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=MODE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.10058831,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 19883.02616874665,
+          "raw_path": "raw/A06/portable/transfer/deno/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=MODE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.051431836,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 38886.42046533202,
+          "raw_path": "raw/A06/portable/transfer/deno/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=MODE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.081797244,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 24450.70154197371,
+          "raw_path": "raw/A06/portable/transfer/deno/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=MODE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.060238255,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 33201.492971534455,
+          "raw_path": "raw/A06/portable/transfer/deno/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=MODE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.100817333,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 19837.858634883745,
+          "raw_path": "raw/A06/portable/transfer/deno/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 1000
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 7118.393942512306,
+        "ci95_high": 38886.42046533202,
+        "ci95_low": 19837.858634883745,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 22.548615452129425,
+        "median": 24450.70154197371,
+        "metrics": {
+          "iqr": {
+            "unit": "MiB/s",
+            "value": 13318.466802787807
+          },
+          "mad": {
+            "unit": "MiB/s",
+            "value": 4612.842907089966
+          },
+          "max": {
+            "unit": "MiB/s",
+            "value": 38886.42046533202
+          },
+          "min": {
+            "unit": "MiB/s",
+            "value": 19837.858634883745
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.7745138454787057
+          }
+        },
+        "rank": 2,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "MiB/s",
+      "variant": "transfer"
+    },
+    {
+      "case_id": "A06",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A06/portable/clone/enojs",
+      "primary_metric": "MiB/s",
+      "reason": "",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 1,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A06/portable/clone/enojs/trial-01",
+          "reason": "",
+          "status": "FAILED_RUNTIME",
+          "trial": 1,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 1,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A06/portable/clone/enojs/trial-02",
+          "reason": "",
+          "status": "FAILED_RUNTIME",
+          "trial": 2,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 1,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A06/portable/clone/enojs/trial-03",
+          "reason": "",
+          "status": "FAILED_RUNTIME",
+          "trial": 3,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 1,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A06/portable/clone/enojs/trial-04",
+          "reason": "",
+          "status": "FAILED_RUNTIME",
+          "trial": 4,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 1,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/A06/portable/clone/enojs/trial-05",
+          "reason": "",
+          "status": "FAILED_RUNTIME",
+          "trial": 5,
+          "valid_operations": 0
+        }
+      ],
+      "status": "FAILED_RUNTIME",
+      "summary": {
+        "absolute_gap": null,
+        "ci95_high": null,
+        "ci95_low": null,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": null,
+        "metrics": {},
+        "rank": null,
+        "valid_trials": 0
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "MiB/s",
+      "variant": "clone"
+    },
+    {
+      "case_id": "A06",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A06/portable/clone/node",
+      "primary_metric": "MiB/s",
+      "reason": "",
+      "runtime": "node",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.40586703999999996,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 4927.722142699738,
+          "raw_path": "raw/A06/portable/clone/node/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.407217426,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 4911.381174537457,
+          "raw_path": "raw/A06/portable/clone/node/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.38335823799999996,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 5217.052359260896,
+          "raw_path": "raw/A06/portable/clone/node/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.27893784,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 7170.056239053117,
+          "raw_path": "raw/A06/portable/clone/node/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.309929346,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 6453.083665075072,
+          "raw_path": "raw/A06/portable/clone/node/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 1000
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 7170.056239053117,
+        "ci95_low": 4911.381174537457,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 5217.052359260896,
+        "metrics": {
+          "iqr": {
+            "unit": "MiB/s",
+            "value": 1525.361522375334
+          },
+          "mad": {
+            "unit": "MiB/s",
+            "value": 305.6711847234392
+          },
+          "max": {
+            "unit": "MiB/s",
+            "value": 7170.056239053117
+          },
+          "min": {
+            "unit": "MiB/s",
+            "value": 4911.381174537457
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "MiB/s",
+      "variant": "clone"
+    },
+    {
+      "case_id": "A06",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A06/portable/clone/bun",
+      "primary_metric": "MiB/s",
+      "reason": "",
+      "runtime": "bun",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.498317273,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 4013.5072741096815,
+          "raw_path": "raw/A06/portable/clone/bun/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.5570885179999999,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 3590.093738029618,
+          "raw_path": "raw/A06/portable/clone/bun/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.535977473,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 3731.500111013061,
+          "raw_path": "raw/A06/portable/clone/bun/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.5065729470000001,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 3948.0987128197344,
+          "raw_path": "raw/A06/portable/clone/bun/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.562079925,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 3558.212828896175,
+          "raw_path": "raw/A06/portable/clone/bun/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 1000
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 1485.552248247835,
+        "ci95_high": 4013.5072741096815,
+        "ci95_low": 3558.212828896175,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 28.474934617261425,
+        "median": 3731.500111013061,
+        "metrics": {
+          "iqr": {
+            "unit": "MiB/s",
+            "value": 358.0049747901162
+          },
+          "mad": {
+            "unit": "MiB/s",
+            "value": 173.28728211688622
+          },
+          "max": {
+            "unit": "MiB/s",
+            "value": 4013.5072741096815
+          },
+          "min": {
+            "unit": "MiB/s",
+            "value": 3558.212828896175
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.7152506538273857
+          }
+        },
+        "rank": 3,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "MiB/s",
+      "variant": "clone"
+    },
+    {
+      "case_id": "A06",
+      "category": "Async",
+      "direction": "higher",
+      "evidence_path": "raw/A06/portable/clone/deno",
+      "primary_metric": "MiB/s",
+      "reason": "",
+      "runtime": "deno",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=MODE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.596040365,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 3355.4774432097397,
+          "raw_path": "raw/A06/portable/clone/deno/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=MODE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.48131534,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 4155.279987544133,
+          "raw_path": "raw/A06/portable/clone/deno/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=MODE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.48861603099999995,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 4093.193577596721,
+          "raw_path": "raw/A06/portable/clone/deno/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=MODE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.435166669,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 4595.940228133602,
+          "raw_path": "raw/A06/portable/clone/deno/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 1000
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=MODE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a06.mjs"
+          ],
+          "elapsed_seconds": 0.5345186740000001,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 3741.684055737966,
+          "raw_path": "raw/A06/portable/clone/deno/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 1000
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 1123.8587816641752,
+        "ci95_high": 4595.940228133602,
+        "ci95_low": 3355.4774432097397,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 21.542026114980246,
+        "median": 4093.193577596721,
+        "metrics": {
+          "iqr": {
+            "unit": "MiB/s",
+            "value": 413.5959318061673
+          },
+          "mad": {
+            "unit": "MiB/s",
+            "value": 351.50952185875485
+          },
+          "max": {
+            "unit": "MiB/s",
+            "value": 4595.940228133602
+          },
+          "min": {
+            "unit": "MiB/s",
+            "value": 3355.4774432097397
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.7845797388501975
+          }
+        },
+        "rank": 2,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "MiB/s",
+      "variant": "clone"
+    },
+    {
+      "case_id": "T03",
+      "category": "TypeScript",
+      "direction": "lower",
+      "evidence_path": "raw/T03/workflow/default/enojs",
+      "primary_metric": "milliseconds",
+      "reason": "enojs strips TypeScript types at load time without built-in static type checking (workflow requires external tsc).",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "--help"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/T03/workflow/default/enojs/trial-01",
+          "reason": "enojs strips TypeScript types at load time without built-in static type checking (workflow requires external tsc).",
+          "status": "UNSUPPORTED",
+          "trial": 1,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "--help"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/T03/workflow/default/enojs/trial-02",
+          "reason": "enojs strips TypeScript types at load time without built-in static type checking (workflow requires external tsc).",
+          "status": "UNSUPPORTED",
+          "trial": 2,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "--help"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/T03/workflow/default/enojs/trial-03",
+          "reason": "enojs strips TypeScript types at load time without built-in static type checking (workflow requires external tsc).",
+          "status": "UNSUPPORTED",
+          "trial": 3,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "--help"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/T03/workflow/default/enojs/trial-04",
+          "reason": "enojs strips TypeScript types at load time without built-in static type checking (workflow requires external tsc).",
+          "status": "UNSUPPORTED",
+          "trial": 4,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "--help"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/T03/workflow/default/enojs/trial-05",
+          "reason": "enojs strips TypeScript types at load time without built-in static type checking (workflow requires external tsc).",
+          "status": "UNSUPPORTED",
+          "trial": 5,
+          "valid_operations": 0
+        }
+      ],
+      "status": "UNSUPPORTED",
+      "summary": {
+        "absolute_gap": null,
+        "ci95_high": null,
+        "ci95_low": null,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": null,
+        "metrics": {},
+        "rank": null,
+        "valid_trials": 0
+      },
+      "tier": "full",
+      "track": "workflow",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "T03",
+      "category": "TypeScript",
+      "direction": "lower",
+      "evidence_path": "raw/T03/workflow/default/node",
+      "primary_metric": "milliseconds",
+      "reason": "",
+      "runtime": "node",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/node_modules/.bin/tsc",
+            "--noEmit",
+            "--allowImportingTsExtensions",
+            "--target",
+            "es2024",
+            "--module",
+            "nodenext",
+            "--moduleResolution",
+            "nodenext",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/entry.ts"
+          ],
+          "elapsed_seconds": 0.2200945770018734,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 220.0945770018734,
+          "raw_path": "raw/T03/workflow/default/node/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 10
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/node_modules/.bin/tsc",
+            "--noEmit",
+            "--allowImportingTsExtensions",
+            "--target",
+            "es2024",
+            "--module",
+            "nodenext",
+            "--moduleResolution",
+            "nodenext",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/entry.ts"
+          ],
+          "elapsed_seconds": 0.146857491999981,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 146.857491999981,
+          "raw_path": "raw/T03/workflow/default/node/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 10
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/node_modules/.bin/tsc",
+            "--noEmit",
+            "--allowImportingTsExtensions",
+            "--target",
+            "es2024",
+            "--module",
+            "nodenext",
+            "--moduleResolution",
+            "nodenext",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/entry.ts"
+          ],
+          "elapsed_seconds": 0.1667425799969351,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 166.7425799969351,
+          "raw_path": "raw/T03/workflow/default/node/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 10
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/node_modules/.bin/tsc",
+            "--noEmit",
+            "--allowImportingTsExtensions",
+            "--target",
+            "es2024",
+            "--module",
+            "nodenext",
+            "--moduleResolution",
+            "nodenext",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/entry.ts"
+          ],
+          "elapsed_seconds": 0.1636079269956099,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 163.6079269956099,
+          "raw_path": "raw/T03/workflow/default/node/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 10
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/node_modules/.bin/tsc",
+            "--noEmit",
+            "--allowImportingTsExtensions",
+            "--target",
+            "es2024",
+            "--module",
+            "nodenext",
+            "--moduleResolution",
+            "nodenext",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/entry.ts"
+          ],
+          "elapsed_seconds": 0.14468064700486138,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 144.68064700486138,
+          "raw_path": "raw/T03/workflow/default/node/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 10
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 220.0945770018734,
+        "ci95_low": 144.68064700486138,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 163.6079269956099,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 19.8850879969541
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 16.750434995628893
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 220.0945770018734
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 144.68064700486138
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "workflow",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "T03",
+      "category": "TypeScript",
+      "direction": "lower",
+      "evidence_path": "raw/T03/workflow/default/bun",
+      "primary_metric": "milliseconds",
+      "reason": "bun strips TypeScript types at load time without built-in static type checking (workflow requires external tsc).",
+      "runtime": "bun",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "--help"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/T03/workflow/default/bun/trial-01",
+          "reason": "bun strips TypeScript types at load time without built-in static type checking (workflow requires external tsc).",
+          "status": "UNSUPPORTED",
+          "trial": 1,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "--help"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/T03/workflow/default/bun/trial-02",
+          "reason": "bun strips TypeScript types at load time without built-in static type checking (workflow requires external tsc).",
+          "status": "UNSUPPORTED",
+          "trial": 2,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "--help"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/T03/workflow/default/bun/trial-03",
+          "reason": "bun strips TypeScript types at load time without built-in static type checking (workflow requires external tsc).",
+          "status": "UNSUPPORTED",
+          "trial": 3,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "--help"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/T03/workflow/default/bun/trial-04",
+          "reason": "bun strips TypeScript types at load time without built-in static type checking (workflow requires external tsc).",
+          "status": "UNSUPPORTED",
+          "trial": 4,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "--help"
+          ],
+          "elapsed_seconds": 0.0,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": null,
+          "raw_path": "raw/T03/workflow/default/bun/trial-05",
+          "reason": "bun strips TypeScript types at load time without built-in static type checking (workflow requires external tsc).",
+          "status": "UNSUPPORTED",
+          "trial": 5,
+          "valid_operations": 0
+        }
+      ],
+      "status": "UNSUPPORTED",
+      "summary": {
+        "absolute_gap": null,
+        "ci95_high": null,
+        "ci95_low": null,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": null,
+        "metrics": {},
+        "rank": null,
+        "valid_trials": 0
+      },
+      "tier": "full",
+      "track": "workflow",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "T03",
+      "category": "TypeScript",
+      "direction": "lower",
+      "evidence_path": "raw/T03/workflow/default/deno",
+      "primary_metric": "milliseconds",
+      "reason": "",
+      "runtime": "deno",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "check",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/entry.ts"
+          ],
+          "elapsed_seconds": 0.44445755500055384,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 444.45755500055384,
+          "raw_path": "raw/T03/workflow/default/deno/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 10
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "check",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/entry.ts"
+          ],
+          "elapsed_seconds": 0.4059507359925192,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 405.9507359925192,
+          "raw_path": "raw/T03/workflow/default/deno/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 10
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "check",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/entry.ts"
+          ],
+          "elapsed_seconds": 0.41797627399500925,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 417.97627399500925,
+          "raw_path": "raw/T03/workflow/default/deno/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 10
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "check",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/entry.ts"
+          ],
+          "elapsed_seconds": 0.38376893299573567,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 383.76893299573567,
+          "raw_path": "raw/T03/workflow/default/deno/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 10
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "check",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/t03_graph/entry.ts"
+          ],
+          "elapsed_seconds": 0.3981762240000535,
+          "failed_operations": 0,
+          "metrics": {},
+          "primary_value": 398.1762240000535,
+          "raw_path": "raw/T03/workflow/default/deno/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 10
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 242.3428089969093,
+        "ci95_high": 444.45755500055384,
+        "ci95_low": 383.76893299573567,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 148.1241242078766,
+        "median": 405.9507359925192,
+        "metrics": {
+          "iqr": {
+            "unit": "milliseconds",
+            "value": 19.80004999495577
+          },
+          "mad": {
+            "unit": "milliseconds",
+            "value": 12.025538002490066
+          },
+          "max": {
+            "unit": "milliseconds",
+            "value": 444.45755500055384
+          },
+          "min": {
+            "unit": "milliseconds",
+            "value": 383.76893299573567
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.40302409255546917
+          }
+        },
+        "rank": 2,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "workflow",
+      "unit": "milliseconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "APP06",
+      "category": "Applications",
+      "direction": "higher",
+      "evidence_path": "raw/APP06/portable/default/enojs",
+      "primary_metric": "valid requests/s",
+      "reason": "",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.00094993,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 8.161813
+            }
+          },
+          "primary_value": 5671.361260379792,
+          "raw_path": "raw/APP06/portable/default/enojs/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 56719
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.00689715,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 9.970405
+            }
+          },
+          "primary_value": 4559.755068532907,
+          "raw_path": "raw/APP06/portable/default/enojs/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 45629
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.001848888,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 8.85994
+            }
+          },
+          "primary_value": 5141.749348133123,
+          "raw_path": "raw/APP06/portable/default/enojs/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 51427
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.001817321,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 8.682734
+            }
+          },
+          "primary_value": 5212.1527845289465,
+          "raw_path": "raw/APP06/portable/default/enojs/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 52131
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.001347426,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 7.803756
+            }
+          },
+          "primary_value": 5691.133161920816,
+          "raw_path": "raw/APP06/portable/default/enojs/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 56919
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 18886.0247637425,
+        "ci95_high": 5691.133161920816,
+        "ci95_low": 4559.755068532907,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 78.3711744421818,
+        "median": 5212.1527845289465,
+        "metrics": {
+          "iqr": {
+            "unit": "requests/s",
+            "value": 529.6119122466689
+          },
+          "mad": {
+            "unit": "requests/s",
+            "value": 459.2084758508454
+          },
+          "max": {
+            "unit": "requests/s",
+            "value": 5691.133161920816
+          },
+          "min": {
+            "unit": "requests/s",
+            "value": 4559.755068532907
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.21628825557818218
+          }
+        },
+        "rank": 4,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "requests/s",
+      "variant": "default"
+    },
+    {
+      "case_id": "APP06",
+      "category": "Applications",
+      "direction": "higher",
+      "evidence_path": "raw/APP06/portable/default/node",
+      "primary_metric": "valid requests/s",
+      "reason": "",
+      "runtime": "node",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.001039434,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 8.174211
+            }
+          },
+          "primary_value": 6981.674301035458,
+          "raw_path": "raw/APP06/portable/default/node/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 69824
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.004829639,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 9.86691
+            }
+          },
+          "primary_value": 5959.221910944924,
+          "raw_path": "raw/APP06/portable/default/node/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 59621
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.001520546,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 9.017847
+            }
+          },
+          "primary_value": 6614.394250927933,
+          "raw_path": "raw/APP06/portable/default/node/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 66154
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.006446745,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 8.907842
+            }
+          },
+          "primary_value": 6606.640867102321,
+          "raw_path": "raw/APP06/portable/default/node/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 66109
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.001684592,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 8.252859
+            }
+          },
+          "primary_value": 7231.981706147368,
+          "raw_path": "raw/APP06/portable/default/node/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 72332
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 17483.783297343514,
+        "ci95_high": 7231.981706147368,
+        "ci95_low": 5959.221910944924,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 72.55230509577527,
+        "median": 6614.394250927933,
+        "metrics": {
+          "iqr": {
+            "unit": "requests/s",
+            "value": 375.0334339331366
+          },
+          "mad": {
+            "unit": "requests/s",
+            "value": 367.2800501075244
+          },
+          "max": {
+            "unit": "requests/s",
+            "value": 7231.981706147368
+          },
+          "min": {
+            "unit": "requests/s",
+            "value": 5959.221910944924
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.27447694904224745
+          }
+        },
+        "rank": 3,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "requests/s",
+      "variant": "default"
+    },
+    {
+      "case_id": "APP06",
+      "category": "Applications",
+      "direction": "higher",
+      "evidence_path": "raw/APP06/portable/default/bun",
+      "primary_metric": "valid requests/s",
+      "reason": "",
+      "runtime": "bun",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.000382789,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 1.76645
+            }
+          },
+          "primary_value": 24098.177548271447,
+          "raw_path": "raw/APP06/portable/default/bun/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 240991
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.000269729,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 1.596755
+            }
+          },
+          "primary_value": 28787.823508915277,
+          "raw_path": "raw/APP06/portable/default/bun/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 287886
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.000318843,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 2.517716
+            }
+          },
+          "primary_value": 22305.98878916165,
+          "raw_path": "raw/APP06/portable/default/bun/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 223067
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.000462188,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 1.767341
+            }
+          },
+          "primary_value": 25046.142397353764,
+          "raw_path": "raw/APP06/portable/default/bun/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 250473
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.00041698,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 1.728453
+            }
+          },
+          "primary_value": 22338.468530539212,
+          "raw_path": "raw/APP06/portable/default/bun/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 223394
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 28787.823508915277,
+        "ci95_low": 22305.98878916165,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 24098.177548271447,
+        "metrics": {
+          "iqr": {
+            "unit": "requests/s",
+            "value": 2707.6738668145517
+          },
+          "mad": {
+            "unit": "requests/s",
+            "value": 1759.7090177322352
+          },
+          "max": {
+            "unit": "requests/s",
+            "value": 28787.823508915277
+          },
+          "min": {
+            "unit": "requests/s",
+            "value": 22305.98878916165
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "requests/s",
+      "variant": "default"
+    },
+    {
+      "case_id": "APP06",
+      "category": "Applications",
+      "direction": "higher",
+      "evidence_path": "raw/APP06/portable/default/deno",
+      "primary_metric": "valid requests/s",
+      "reason": "",
+      "runtime": "deno",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=CASE,TRACK,PORT,PRODUCTS_FILE,DOWNSTREAM_URL",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.000616289,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 4.201402
+            }
+          },
+          "primary_value": 11882.467696586575,
+          "raw_path": "raw/APP06/portable/default/deno/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 118832
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=CASE,TRACK,PORT,PRODUCTS_FILE,DOWNSTREAM_URL",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.003542068,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 4.678578
+            }
+          },
+          "primary_value": 10730.19929044597,
+          "raw_path": "raw/APP06/portable/default/deno/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 107340
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=CASE,TRACK,PORT,PRODUCTS_FILE,DOWNSTREAM_URL",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.000257241,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 4.75994
+            }
+          },
+          "primary_value": 10797.72223831337,
+          "raw_path": "raw/APP06/portable/default/deno/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 107980
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=CASE,TRACK,PORT,PRODUCTS_FILE,DOWNSTREAM_URL",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.000408588,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 4.47344
+            }
+          },
+          "primary_value": 10971.551715562764,
+          "raw_path": "raw/APP06/portable/default/deno/trial-04",
+          "reason": "",
+          "status": "PASS",
+          "trial": 4,
+          "valid_operations": 109720
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=CASE,TRACK,PORT,PRODUCTS_FILE,DOWNSTREAM_URL",
+            "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+          ],
+          "elapsed_seconds": 10.000537501,
+          "failed_operations": 0,
+          "metrics": {
+            "p99_ms": {
+              "unit": "ms",
+              "value": 5.738718
+            }
+          },
+          "primary_value": 10832.417756462348,
+          "raw_path": "raw/APP06/portable/default/deno/trial-05",
+          "reason": "",
+          "status": "PASS",
+          "trial": 5,
+          "valid_operations": 108330
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 13265.7597918091,
+        "ci95_high": 11882.467696586575,
+        "ci95_low": 10730.19929044597,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 55.04880925221936,
+        "median": 10832.417756462348,
+        "metrics": {
+          "iqr": {
+            "unit": "requests/s",
+            "value": 173.82947724939368
+          },
+          "mad": {
+            "unit": "requests/s",
+            "value": 102.21846601637844
+          },
+          "max": {
+            "unit": "requests/s",
+            "value": 11882.467696586575
+          },
+          "min": {
+            "unit": "requests/s",
+            "value": 10730.19929044597
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.44951190747780645
+          }
+        },
+        "rank": 2,
+        "valid_trials": 5
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "requests/s",
+      "variant": "default"
+    },
+    {
+      "case_id": "APP04",
+      "category": "Applications",
+      "direction": "lower",
+      "evidence_path": "raw/APP04/portable/default/enojs",
+      "primary_metric": "seconds",
+      "reason": "APP04 timed out after 240 seconds",
+      "runtime": "enojs",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq/app04.mjs"
+          ],
+          "elapsed_seconds": 240.1245710689982,
+          "failed_operations": 1,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 465.29296875
+            }
+          },
+          "primary_value": null,
+          "raw_path": "raw/APP04/portable/default/enojs/trial-01",
+          "reason": "APP04 timed out after 240 seconds",
+          "status": "FAILED_RUNTIME",
+          "trial": 1,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq/app04.mjs"
+          ],
+          "elapsed_seconds": 240.0644570489967,
+          "failed_operations": 1,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 465.24609375
+            }
+          },
+          "primary_value": null,
+          "raw_path": "raw/APP04/portable/default/enojs/trial-02",
+          "reason": "APP04 timed out after 240 seconds",
+          "status": "FAILED_RUNTIME",
+          "trial": 2,
+          "valid_operations": 0
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq/app04.mjs"
+          ],
+          "elapsed_seconds": 240.11615850000817,
+          "failed_operations": 1,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 465.33203125
+            }
+          },
+          "primary_value": null,
+          "raw_path": "raw/APP04/portable/default/enojs/trial-03",
+          "reason": "APP04 timed out after 240 seconds",
+          "status": "FAILED_RUNTIME",
+          "trial": 3,
+          "valid_operations": 0
+        }
+      ],
+      "status": "FAILED_RUNTIME",
+      "summary": {
+        "absolute_gap": null,
+        "ci95_high": null,
+        "ci95_low": null,
+        "comparison": "not_ranked",
+        "gap_to_leader_pct": null,
+        "median": null,
+        "metrics": {},
+        "rank": null,
+        "valid_trials": 0
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "seconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "APP04",
+      "category": "Applications",
+      "direction": "lower",
+      "evidence_path": "raw/APP04/portable/default/node",
+      "primary_metric": "seconds",
+      "reason": "",
+      "runtime": "node",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq/app04.mjs"
+          ],
+          "elapsed_seconds": 0.63975744,
+          "failed_operations": 0,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 75.8515625
+            }
+          },
+          "primary_value": 0.63975744,
+          "raw_path": "raw/APP04/portable/default/node/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 2128357
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq/app04.mjs"
+          ],
+          "elapsed_seconds": 0.767162924,
+          "failed_operations": 0,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 77.56640625
+            }
+          },
+          "primary_value": 0.767162924,
+          "raw_path": "raw/APP04/portable/default/node/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 2128357
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq/app04.mjs"
+          ],
+          "elapsed_seconds": 0.6989662109999999,
+          "failed_operations": 0,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 76.6875
+            }
+          },
+          "primary_value": 0.6989662109999999,
+          "raw_path": "raw/APP04/portable/default/node/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 2128357
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.025663293999999892,
+        "ci95_high": 0.767162924,
+        "ci95_low": 0.63975744,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 3.811552475421682,
+        "median": 0.6989662109999999,
+        "metrics": {
+          "iqr": {
+            "unit": "seconds",
+            "value": 0.12740548399999996
+          },
+          "mad": {
+            "unit": "seconds",
+            "value": 0.05920877099999988
+          },
+          "max": {
+            "unit": "seconds",
+            "value": 0.767162924
+          },
+          "min": {
+            "unit": "seconds",
+            "value": 0.63975744
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.9632839276117742
+          }
+        },
+        "rank": 2,
+        "valid_trials": 3
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "seconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "APP04",
+      "category": "Applications",
+      "direction": "lower",
+      "evidence_path": "raw/APP04/portable/default/bun",
+      "primary_metric": "seconds",
+      "reason": "",
+      "runtime": "bun",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq/app04.mjs"
+          ],
+          "elapsed_seconds": 0.673302917,
+          "failed_operations": 0,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 62.02734375
+            }
+          },
+          "primary_value": 0.673302917,
+          "raw_path": "raw/APP04/portable/default/bun/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 2128357
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq/app04.mjs"
+          ],
+          "elapsed_seconds": 0.714400493,
+          "failed_operations": 0,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 62.6015625
+            }
+          },
+          "primary_value": 0.714400493,
+          "raw_path": "raw/APP04/portable/default/bun/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 2128357
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq/app04.mjs"
+          ],
+          "elapsed_seconds": 0.540574648,
+          "failed_operations": 0,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 61.14453125
+            }
+          },
+          "primary_value": 0.540574648,
+          "raw_path": "raw/APP04/portable/default/bun/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 2128357
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.0,
+        "ci95_high": 0.714400493,
+        "ci95_low": 0.540574648,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "median": 0.673302917,
+        "metrics": {
+          "iqr": {
+            "unit": "seconds",
+            "value": 0.17382584499999998
+          },
+          "mad": {
+            "unit": "seconds",
+            "value": 0.04109757599999997
+          },
+          "max": {
+            "unit": "seconds",
+            "value": 0.714400493
+          },
+          "min": {
+            "unit": "seconds",
+            "value": 0.540574648
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 1.0
+          }
+        },
+        "rank": 1,
+        "valid_trials": 3
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "seconds",
+      "variant": "default"
+    },
+    {
+      "case_id": "APP04",
+      "category": "Applications",
+      "direction": "lower",
+      "evidence_path": "raw/APP04/portable/default/deno",
+      "primary_metric": "seconds",
+      "reason": "",
+      "runtime": "deno",
+      "samples": [
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=IN_FILE,OUT_FILE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq/app04.mjs"
+          ],
+          "elapsed_seconds": 0.8576946400000001,
+          "failed_operations": 0,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 64.046875
+            }
+          },
+          "primary_value": 0.8576946400000001,
+          "raw_path": "raw/APP04/portable/default/deno/trial-01",
+          "reason": "",
+          "status": "PASS",
+          "trial": 1,
+          "valid_operations": 2128357
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=IN_FILE,OUT_FILE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq/app04.mjs"
+          ],
+          "elapsed_seconds": 1.1296763060000001,
+          "failed_operations": 0,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 66.35546875
+            }
+          },
+          "primary_value": 1.1296763060000001,
+          "raw_path": "raw/APP04/portable/default/deno/trial-02",
+          "reason": "",
+          "status": "PASS",
+          "trial": 2,
+          "valid_operations": 2128357
+        },
+        {
+          "argv": [
+            "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+            "run",
+            "--no-prompt",
+            "--allow-read=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq",
+            "--allow-write=/var/tmp/enojs-benchmark-pack-20261229,/tmp,/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq",
+            "--allow-net=127.0.0.1",
+            "--no-check",
+            "--allow-env=IN_FILE,OUT_FILE",
+            "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c9z5gnbq/app04.mjs"
+          ],
+          "elapsed_seconds": 0.916023833,
+          "failed_operations": 0,
+          "metrics": {
+            "sampled_peak_rss_mib": {
+              "unit": "MiB",
+              "value": 64.2734375
+            }
+          },
+          "primary_value": 0.916023833,
+          "raw_path": "raw/APP04/portable/default/deno/trial-03",
+          "reason": "",
+          "status": "PASS",
+          "trial": 3,
+          "valid_operations": 2128357
+        }
+      ],
+      "status": "PASS",
+      "summary": {
+        "absolute_gap": 0.242720916,
+        "ci95_high": 1.1296763060000001,
+        "ci95_low": 0.8576946400000001,
+        "comparison": "clear_difference",
+        "gap_to_leader_pct": 36.049289238412726,
+        "median": 0.916023833,
+        "metrics": {
+          "iqr": {
+            "unit": "seconds",
+            "value": 0.27198166600000007
+          },
+          "mad": {
+            "unit": "seconds",
+            "value": 0.058329192999999946
+          },
+          "max": {
+            "unit": "seconds",
+            "value": 1.1296763060000001
+          },
+          "min": {
+            "unit": "seconds",
+            "value": 0.8576946400000001
+          },
+          "speed_factor": {
+            "unit": "x_of_leader",
+            "value": 0.7350277282578084
+          }
+        },
+        "rank": 3,
+        "valid_trials": 3
+      },
+      "tier": "full",
+      "track": "portable",
+      "unit": "seconds",
+      "variant": "default"
+    }
+  ],
+  "run_id": "full-apps-workers-20261229",
+  "schema_version": "1.0"
+}

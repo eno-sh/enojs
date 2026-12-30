@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/node_modules/.bin/esbuild",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b02_node_n6e_n7zd/app.ts",
+    "--bundle",
+    "--minify",
+    "--sourcemap",
+    "--format=esm",
+    "--target=es2022",
+    "--outfile=/var/tmp/enojs-benchmark-pack-20261229/work_tmp/b02_node_n6e_n7zd/bundle.js"
+  ],
+  "elapsed_seconds": 0.07924145000288263,
+  "failed_operations": 0,
+  "metrics": {
+    "bundle_bytes": {
+      "unit": "bytes",
+      "value": 222334
+    }
+  },
+  "primary_value": 0.07924145000288263,
+  "raw_path": "raw/B02/workflow/default/node/trial-05",
+  "reason": "",
+  "status": "PASS",
+  "trial": 5,
+  "valid_operations": 1
+}

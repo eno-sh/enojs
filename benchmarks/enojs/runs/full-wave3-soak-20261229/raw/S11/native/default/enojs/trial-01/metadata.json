@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+  ],
+  "elapsed_seconds": 900.0,
+  "failed_operations": 1,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/S11/native/default/enojs/trial-01",
+  "reason": "S11 timed out",
+  "status": "FAILED_RUNTIME",
+  "trial": 1,
+  "valid_operations": 0
+}

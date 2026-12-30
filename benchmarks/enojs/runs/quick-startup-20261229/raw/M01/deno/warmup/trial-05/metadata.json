@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/deno/deno",
+    "run",
+    "--no-prompt",
+    "--allow-read=/var/tmp/enojs-benchmark-pack-20261229/scratch/quick-startup",
+    "--no-check",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/quick-startup/m01.mjs"
+  ],
+  "case_id": "M01",
+  "elapsed_seconds": 30.01763169100741,
+  "exit_code": 0,
+  "kind": "warmup",
+  "primary_value": null,
+  "raw_path": "raw/M01/deno/warmup/trial-05",
+  "reason": null,
+  "runtime": "deno",
+  "sampled_peak_rss_mib": 31.3046875,
+  "status": "PASS",
+  "steady_rss_sample_count": 298,
+  "trial": 5
+}

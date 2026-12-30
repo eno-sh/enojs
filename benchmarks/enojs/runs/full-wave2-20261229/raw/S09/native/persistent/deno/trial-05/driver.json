@@ -1,0 +1,1 @@
+{"case":"S09","client_cpu_percent_of_4_cores":61.90893697907806,"elapsed_seconds":10.000120826,"errors":[],"failed_operations":0,"go_version":"go1.27.5","operations":946961,"p50_ms":0.129084,"p95_ms":0.36003,"p99_ms":0.921773,"primary_value":94694.95583872659,"valid":true,"valid_operations":946961}

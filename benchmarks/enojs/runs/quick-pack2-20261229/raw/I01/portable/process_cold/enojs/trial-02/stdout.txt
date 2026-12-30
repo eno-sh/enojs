@@ -1,0 +1,1 @@
+RESULT {"case":"I01_COLD","variant":"process_cold","elapsed_seconds":0.052991366,"operations":67108864,"primary_value":1207.7439181318707,"checksum":"98f81d3348729c206424163ef246fca37be6253a2c287f2417098ffc80b96ee1","valid":true}

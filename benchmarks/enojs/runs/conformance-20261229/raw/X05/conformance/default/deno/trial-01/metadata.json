@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 100.0,
+  "raw_path": "raw/X05/conformance/default/deno/trial-01",
+  "valid_operations": 4,
+  "failed_operations": 0,
+  "reason": "{\"default\": {\"read_allowed\": false, \"write_allowed\": false, \"env_allowed\": false}, \"explicit_enforcement\": {\"denied_read_blocked\": true, \"allowed_read_works\": true}}"
+}

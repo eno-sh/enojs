@@ -1,0 +1,4 @@
+
+  ...-pack2-20261229/raw/B01/workflow/default/node/trial-02/bundle.mjs  20.1kb
+
+⚡ Done in 5ms

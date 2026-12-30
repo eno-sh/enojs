@@ -30,12 +30,8 @@ use libjs_rust::api::{
     same_value, typed_array_byte_length, vm_from_abi,
 };
 
-type AppendImportMetaFn = unsafe extern "C" fn(
-    sink_ctx: *mut c_void,
-    key_ptr: *const u8,
-    key_len: usize,
-    val_bits: u64,
-);
+type AppendImportMetaFn =
+    unsafe extern "C" fn(sink_ctx: *mut c_void, key_ptr: *const u8, key_len: usize, val_bits: u64);
 
 type EnoImportMetaFillFn = unsafe extern "C" fn(
     owner_ctx: *mut c_void,
@@ -167,7 +163,9 @@ fn shim_get_import_meta_properties<'vm>(
     if let Some(hooks) = entry {
         let sink_ctx = core::ptr::from_ref(&props).cast_mut().cast();
         let mod_ptr = module.as_ptr().cast();
-        unsafe { (hooks.import_meta_fn)(hooks.owner_ctx, mod_ptr, sink_ctx, append_import_meta_prop) };
+        unsafe {
+            (hooks.import_meta_fn)(hooks.owner_ctx, mod_ptr, sink_ctx, append_import_meta_prop)
+        };
     }
     props
 }
@@ -194,7 +192,9 @@ fn shim_load_imported_module(
 
     let (ref_kind, ref_ptr): (u8, *mut c_void) = match referrer {
         ImportedModuleReferrer::Script(script) => (0, script.as_ptr().cast()),
-        ImportedModuleReferrer::CyclicModule(module) => (1, module.upcast::<Module>().as_ptr().cast()),
+        ImportedModuleReferrer::CyclicModule(module) => {
+            (1, module.upcast::<Module>().as_ptr().cast())
+        }
         ImportedModuleReferrer::Realm(_) => (2, core::ptr::null_mut()),
     };
 
@@ -299,7 +299,10 @@ pub unsafe extern "C" fn eno_shim_parse_source_text_module(
     let code_str = unsafe { bytes_to_str(code_ptr, code_len) };
     let fname_str = unsafe { bytes_to_str(fname_ptr, fname_len) };
     let display_str = unsafe { bytes_to_str(display_ptr, display_len) };
-    let source = SourceCode::create(Utf16String::from_utf8(&display_str), Utf16String::from_utf8(&code_str));
+    let source = SourceCode::create(
+        Utf16String::from_utf8(&display_str),
+        Utf16String::from_utf8(&code_str),
+    );
 
     match SourceTextModule::parse(vm, source, realm, &fname_str) {
         Ok(module) => {
@@ -487,7 +490,10 @@ pub unsafe extern "C" fn eno_shim_promise_cap_reject(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn eno_shim_promise_state(promise_bits: u64, out_result_bits: *mut u64) -> i32 {
+pub unsafe extern "C" fn eno_shim_promise_state(
+    promise_bits: u64,
+    out_result_bits: *mut u64,
+) -> i32 {
     let val = unsafe { Value::from_raw(promise_bits) };
     if !val.is_object() {
         return -1;
@@ -551,7 +557,11 @@ pub unsafe extern "C" fn eno_shim_call_job_callback(
     let cb_nn = NonNull::new(job_cb_ptr.cast::<JobCallback>()).expect("live job callback");
     let job_cb = unsafe { Gc::from_non_null(cb_nn) };
     if !out_custom_data.is_null() {
-        unsafe { *out_custom_data = job_cb.custom_data().map_or(core::ptr::null_mut(), NonNull::as_ptr) };
+        unsafe {
+            *out_custom_data = job_cb
+                .custom_data()
+                .map_or(core::ptr::null_mut(), NonNull::as_ptr)
+        };
         return;
     }
     let this_val = unsafe { Value::from_raw(this_bits) };
@@ -601,7 +611,12 @@ pub unsafe extern "C" fn eno_shim_module_link_and_eval(
                 set_res_out(out_is_err, out_bits, true, eval_promise.result().to_raw());
                 return;
             }
-            set_res_out(out_is_err, out_bits, false, Value::from_object(eval_promise_obj).to_raw());
+            set_res_out(
+                out_is_err,
+                out_bits,
+                false,
+                Value::from_object(eval_promise_obj).to_raw(),
+            );
         }
         Err(throw) => set_res_out(out_is_err, out_bits, true, throw.value().to_raw()),
     }
@@ -616,7 +631,8 @@ pub unsafe extern "C" fn eno_shim_module_get_export(
     out_is_err: *mut bool,
     out_val_bits: *mut u64,
 ) {
-    let set_out = |is_err: bool, val_bits: u64| set_res_out(out_is_err, out_val_bits, is_err, val_bits);
+    let set_out =
+        |is_err: bool, val_bits: u64| set_res_out(out_is_err, out_val_bits, is_err, val_bits);
     if vm_ptr.is_null() || module_ptr.is_null() {
         set_out(false, Value::UNDEFINED.to_raw());
         return;
@@ -659,7 +675,10 @@ pub unsafe extern "C" fn eno_shim_create_symbol(
 ) -> u64 {
     let vm = unsafe { vm_from_abi(vm_ptr.cast()) };
     let realm = unsafe { realm_from_ptr(realm_ptr) };
-    let Ok(sym_ctor) = realm.global_object().get(vm, &PropertyKey::from_utf8("Symbol")) else {
+    let Ok(sym_ctor) = realm
+        .global_object()
+        .get(vm, &PropertyKey::from_utf8("Symbol"))
+    else {
         return Value::UNDEFINED.to_raw();
     };
     let name_str = unsafe { bytes_to_str(name_ptr, name_len) };
@@ -693,6 +712,141 @@ pub unsafe extern "C" fn eno_shim_string_to_utf8(
     }
     alloc_utf8_out(val.as_string().to_utf8(), out_ptr, out_len);
     true
+}
+
+pub type EnoUtf8VisitFn = unsafe extern "C" fn(ctx: *mut c_void, ptr: *const u8, len: usize);
+
+pub type EnoOwnPropVisitFn = unsafe extern "C" fn(
+    ctx: *mut c_void,
+    key_ptr: *const u8,
+    key_len: usize,
+    val_bits: u64,
+) -> bool;
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn eno_shim_to_utf8_cb(
+    vm_ptr: *mut c_void,
+    val_bits: u64,
+    ctx: *mut c_void,
+    visit_fn: EnoUtf8VisitFn,
+    out_is_err: *mut bool,
+    out_err_bits: *mut u64,
+) {
+    let vm = unsafe { vm_from_abi(vm_ptr.cast()) };
+    let val = unsafe { Value::from_raw(val_bits) };
+    if val.is_string() {
+        let pstr = val.as_string();
+        let view = pstr.utf16_string_view();
+        match view {
+            Utf16View::Ascii(bytes) => unsafe { visit_fn(ctx, bytes.as_ptr(), bytes.len()) },
+            _ => {
+                let s = view.to_utf8();
+                unsafe { visit_fn(ctx, s.as_ptr(), s.len()) };
+            }
+        }
+        set_res_out(out_is_err, out_err_bits, false, Value::UNDEFINED.to_raw());
+        return;
+    }
+    match val.to_utf16_string(vm) {
+        Ok(u16s) => {
+            let view = Utf16View::of_string(&u16s);
+            match view {
+                Utf16View::Ascii(bytes) => unsafe { visit_fn(ctx, bytes.as_ptr(), bytes.len()) },
+                _ => {
+                    let s = view.to_utf8();
+                    unsafe { visit_fn(ctx, s.as_ptr(), s.len()) };
+                }
+            }
+            set_res_out(out_is_err, out_err_bits, false, Value::UNDEFINED.to_raw());
+        }
+        Err(throw) => set_res_out(out_is_err, out_err_bits, true, throw.value().to_raw()),
+    }
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn eno_shim_object_for_each_own_prop(
+    vm_ptr: *mut c_void,
+    realm_ptr: *mut c_void,
+    obj_bits: u64,
+    priv_syms_ptr: *const u64,
+    priv_syms_len: usize,
+    ctx: *mut c_void,
+    visit_fn: EnoOwnPropVisitFn,
+    out_is_err: *mut bool,
+    out_err_bits: *mut u64,
+) {
+    let vm = unsafe { vm_from_abi(vm_ptr.cast()) };
+    let realm = unsafe { realm_from_ptr(realm_ptr) };
+    let target = unsafe { Value::from_raw(obj_bits) };
+    if !target.is_object() {
+        let err = ErrorKind::TypeError.create(vm, realm, Utf16String::from_utf8("Expected object"));
+        set_res_out(
+            out_is_err,
+            out_err_bits,
+            true,
+            Value::from_object(err).to_raw(),
+        );
+        return;
+    }
+    let priv_syms: &[u64] = if priv_syms_ptr.is_null() || priv_syms_len == 0 {
+        &[]
+    } else {
+        unsafe { core::slice::from_raw_parts(priv_syms_ptr, priv_syms_len) }
+    };
+    let obj = target.as_object();
+    let keys = match obj.enumerable_own_property_names(vm, PropertyKind::Key) {
+        Ok(keys) => keys,
+        Err(throw) => {
+            set_res_out(out_is_err, out_err_bits, true, throw.value().to_raw());
+            return;
+        }
+    };
+    for i in 0..keys.len() {
+        let k = keys.get(i).expect("index in bounds");
+        if priv_syms.contains(&k.to_raw()) {
+            continue;
+        }
+        let pk = match k.to_property_key(vm) {
+            Ok(pk) => pk,
+            Err(throw) => {
+                set_res_out(out_is_err, out_err_bits, true, throw.value().to_raw());
+                return;
+            }
+        };
+        let val = match obj.get(vm, &pk) {
+            Ok(v) => v,
+            Err(throw) => {
+                set_res_out(out_is_err, out_err_bits, true, throw.value().to_raw());
+                return;
+            }
+        };
+        let keep_going = if k.is_string() {
+            let pstr = k.as_string();
+            let view = pstr.utf16_string_view();
+            match view {
+                Utf16View::Ascii(bytes) => unsafe {
+                    visit_fn(ctx, bytes.as_ptr(), bytes.len(), val.to_raw())
+                },
+                _ => {
+                    let s = view.to_utf8();
+                    unsafe { visit_fn(ctx, s.as_ptr(), s.len(), val.to_raw()) }
+                }
+            }
+        } else {
+            let s = match k.to_utf16_string(vm) {
+                Ok(u) => Utf16View::of_string(&u).to_utf8(),
+                Err(throw) => {
+                    set_res_out(out_is_err, out_err_bits, true, throw.value().to_raw());
+                    return;
+                }
+            };
+            unsafe { visit_fn(ctx, s.as_ptr(), s.len(), val.to_raw()) }
+        };
+        if !keep_going {
+            break;
+        }
+    }
+    set_res_out(out_is_err, out_err_bits, false, Value::UNDEFINED.to_raw());
 }
 
 #[unsafe(no_mangle)]
@@ -836,12 +990,20 @@ pub unsafe extern "C" fn eno_shim_bigint_from_words(
     for &w in words.iter().rev() {
         bytes_be.extend_from_slice(&w.to_be_bytes());
     }
-    let first_nonzero = bytes_be.iter().position(|&b| b != 0).unwrap_or(bytes_be.len());
+    let first_nonzero = bytes_be
+        .iter()
+        .position(|&b| b != 0)
+        .unwrap_or(bytes_be.len());
     let trimmed = &bytes_be[first_nonzero..];
     if trimmed.is_empty() {
         return Value::from_bigint(BigInt::create_from_u64(vm, 0)).to_raw();
     }
-    Value::from_bigint(BigInt::create_from_magnitude_bytes_be(vm, is_negative, trimmed)).to_raw()
+    Value::from_bigint(BigInt::create_from_magnitude_bytes_be(
+        vm,
+        is_negative,
+        trimmed,
+    ))
+    .to_raw()
 }
 
 #[unsafe(no_mangle)]
@@ -903,7 +1065,12 @@ pub unsafe extern "C" fn eno_shim_error_create(
     if !code_ptr.is_null() && code_len > 0 {
         let code_str = unsafe { bytes_to_str(code_ptr, code_len) };
         let code_val = Value::from_string(PrimitiveString::create_from_utf8(vm, &code_str));
-        err.define_direct_property(vm, &PropertyKey::from_utf8("code"), code_val, DEFAULT_ATTRIBUTES);
+        err.define_direct_property(
+            vm,
+            &PropertyKey::from_utf8("code"),
+            code_val,
+            DEFAULT_ATTRIBUTES,
+        );
     }
     Value::from_object(err).to_raw()
 }
@@ -959,7 +1126,10 @@ pub unsafe extern "C" fn eno_shim_error_format(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn eno_shim_object_proto_bits(vm_ptr: *mut c_void, realm_ptr: *mut c_void) -> u64 {
+pub unsafe extern "C" fn eno_shim_object_proto_bits(
+    vm_ptr: *mut c_void,
+    realm_ptr: *mut c_void,
+) -> u64 {
     let vm = unsafe { vm_from_abi(vm_ptr.cast()) };
     let realm = unsafe { realm_from_ptr(realm_ptr) };
     Value::from_object(realm.intrinsics().object_prototype(vm)).to_raw()
@@ -1024,7 +1194,9 @@ pub unsafe extern "C" fn eno_shim_host_function_create(
     let fn_obj = if with_own_props {
         unsafe { HostFunction::create(vm, realm, host_class, fly, length, None, data) }
     } else {
-        unsafe { HostFunction::create_without_own_properties(vm, realm, host_class, fly, None, data) }
+        unsafe {
+            HostFunction::create_without_own_properties(vm, realm, host_class, fly, None, data)
+        }
     };
     Value::from_object(fn_obj).to_raw()
 }
@@ -1085,13 +1257,22 @@ pub unsafe extern "C" fn eno_shim_construct(
     let realm = unsafe { realm_from_ptr(realm_ptr) };
     let ctor_val = unsafe { Value::from_raw(ctor_bits) };
     if !ctor_val.is_constructor() {
-        let err = ErrorKind::TypeError.create(vm, realm, Utf16String::from_utf8("Value is not a constructor"));
+        let err = ErrorKind::TypeError.create(
+            vm,
+            realm,
+            Utf16String::from_utf8("Value is not a constructor"),
+        );
         set_res_out(out_is_err, out_bits, true, Value::from_object(err).to_raw());
         return;
     }
     let args = unsafe { decode_args(args_ptr, arg_count) };
     match construct(vm, ctor_val.as_function(), &args, None) {
-        Ok(obj) => set_res_out(out_is_err, out_bits, false, Value::from_object(obj).to_raw()),
+        Ok(obj) => set_res_out(
+            out_is_err,
+            out_bits,
+            false,
+            Value::from_object(obj).to_raw(),
+        ),
         Err(throw) => set_res_out(out_is_err, out_bits, true, throw.value().to_raw()),
     }
 }
@@ -1116,7 +1297,12 @@ pub unsafe extern "C" fn eno_shim_instance_of(
             realm,
             Utf16String::from_utf8("Right-hand side of 'instanceof' is not an object"),
         );
-        set_res_out(out_is_err, out_err_bits, true, Value::from_object(err).to_raw());
+        set_res_out(
+            out_is_err,
+            out_err_bits,
+            true,
+            Value::from_object(err).to_raw(),
+        );
         return;
     }
     let has_instance_key = PropertyKey::from_symbol(vm.well_known_symbols().has_instance);
@@ -1143,11 +1329,19 @@ pub unsafe extern "C" fn eno_shim_instance_of(
                 realm,
                 Utf16String::from_utf8("Right-hand side of 'instanceof' is not callable"),
             );
-            set_res_out(out_is_err, out_err_bits, true, Value::from_object(err).to_raw());
+            set_res_out(
+                out_is_err,
+                out_err_bits,
+                true,
+                Value::from_object(err).to_raw(),
+            );
             return;
         }
         if lhs.is_object() {
-            let target_proto = match rhs.as_object().get(vm, &PropertyKey::from_utf8("prototype")) {
+            let target_proto = match rhs
+                .as_object()
+                .get(vm, &PropertyKey::from_utf8("prototype"))
+            {
                 Ok(v) => v,
                 Err(throw) => {
                     set_res_out(out_is_err, out_err_bits, true, throw.value().to_raw());
@@ -1160,7 +1354,12 @@ pub unsafe extern "C" fn eno_shim_instance_of(
                     realm,
                     Utf16String::from_utf8("Function has non-object prototype in instanceof check"),
                 );
-                set_res_out(out_is_err, out_err_bits, true, Value::from_object(err).to_raw());
+                set_res_out(
+                    out_is_err,
+                    out_err_bits,
+                    true,
+                    Value::from_object(err).to_raw(),
+                );
                 return;
             }
             let target_proto_obj = target_proto.as_object();
@@ -1185,7 +1384,12 @@ pub unsafe extern "C" fn eno_shim_instance_of(
     if !out_matched.is_null() {
         unsafe { *out_matched = matched };
     }
-    set_res_out(out_is_err, out_err_bits, false, Value::from_bool(matched).to_raw());
+    set_res_out(
+        out_is_err,
+        out_err_bits,
+        false,
+        Value::from_bool(matched).to_raw(),
+    );
 }
 
 #[unsafe(no_mangle)]
@@ -1215,7 +1419,9 @@ pub unsafe extern "C" fn eno_shim_object_keys(
     let keys_res = if own_only_all {
         target.as_object().internal_own_property_keys(vm)
     } else {
-        target.as_object().enumerable_own_property_names(vm, PropertyKind::Key)
+        target
+            .as_object()
+            .enumerable_own_property_names(vm, PropertyKind::Key)
     };
     match keys_res {
         Ok(keys) => {
@@ -1228,7 +1434,12 @@ pub unsafe extern "C" fn eno_shim_object_keys(
                 }
             }
             let arr = Array::create_from(vm, realm, &filtered);
-            set_res_out(out_is_err, out_bits, false, Value::from_object(arr).to_raw());
+            set_res_out(
+                out_is_err,
+                out_bits,
+                false,
+                Value::from_object(arr).to_raw(),
+            );
         }
         Err(throw) => set_res_out(out_is_err, out_bits, true, throw.value().to_raw()),
     }
@@ -1313,7 +1524,12 @@ pub unsafe extern "C" fn eno_shim_object_get_all_property_names(
         cursor = cur.internal_get_prototype_of(vm).unwrap_or(None);
     }
     let arr = Array::create_from(vm, realm, &collected);
-    set_res_out(out_is_err, out_bits, false, Value::from_object(arr).to_raw());
+    set_res_out(
+        out_is_err,
+        out_bits,
+        false,
+        Value::from_object(arr).to_raw(),
+    );
 }
 
 #[unsafe(no_mangle)]
@@ -1358,7 +1574,12 @@ pub unsafe extern "C" fn eno_shim_object_get_prototype(
         return;
     }
     match target.as_object().internal_get_prototype_of(vm) {
-        Ok(Some(proto)) => set_res_out(out_is_err, out_bits, false, Value::from_object(proto).to_raw()),
+        Ok(Some(proto)) => set_res_out(
+            out_is_err,
+            out_bits,
+            false,
+            Value::from_object(proto).to_raw(),
+        ),
         Ok(None) => set_res_out(out_is_err, out_bits, false, Value::NULL.to_raw()),
         Err(throw) => set_res_out(out_is_err, out_bits, true, throw.value().to_raw()),
     }
@@ -1401,7 +1622,12 @@ pub unsafe extern "C" fn eno_shim_object_op_val(
             Ok(v) => set_res_out(out_is_err, out_bits, false, v.to_raw()),
             Err(throw) => set_res_out(out_is_err, out_bits, true, throw.value().to_raw()),
         },
-        1 => match obj.set(vm, &pk, unsafe { Value::from_raw(val_bits) }, ShouldThrowExceptions::Yes) {
+        1 => match obj.set(
+            vm,
+            &pk,
+            unsafe { Value::from_raw(val_bits) },
+            ShouldThrowExceptions::Yes,
+        ) {
             Ok(()) => set_res_out(out_is_err, out_bits, false, Value::UNDEFINED.to_raw()),
             Err(throw) => set_res_out(out_is_err, out_bits, true, throw.value().to_raw()),
         },
@@ -1485,10 +1711,17 @@ pub unsafe extern "C" fn eno_shim_object_define_prop_val(
     desc.enumerable = Some(enumerable);
     desc.configurable = Some(configurable);
 
-    match target.as_object().internal_define_own_property(vm, &pk, &mut desc, None) {
+    match target
+        .as_object()
+        .internal_define_own_property(vm, &pk, &mut desc, None)
+    {
         Ok(true) => set_res_out(out_is_err, out_bits, false, Value::UNDEFINED.to_raw()),
         Ok(false) => {
-            let err = ErrorKind::TypeError.create(vm, realm, Utf16String::from_utf8("Cannot define property"));
+            let err = ErrorKind::TypeError.create(
+                vm,
+                realm,
+                Utf16String::from_utf8("Cannot define property"),
+            );
             set_res_out(out_is_err, out_bits, true, Value::from_object(err).to_raw());
         }
         Err(throw) => set_res_out(out_is_err, out_bits, true, throw.value().to_raw()),
@@ -1512,7 +1745,11 @@ pub unsafe extern "C" fn eno_shim_object_set_integrity(
         set_res_out(out_is_err, out_bits, true, Value::from_object(err).to_raw());
         return;
     }
-    let level = if sealed { IntegrityLevel::Sealed } else { IntegrityLevel::Frozen };
+    let level = if sealed {
+        IntegrityLevel::Sealed
+    } else {
+        IntegrityLevel::Frozen
+    };
     match target.as_object().set_integrity_level(vm, level) {
         Ok(b) => set_res_out(out_is_err, out_bits, false, Value::from_bool(b).to_raw()),
         Err(throw) => set_res_out(out_is_err, out_bits, true, throw.value().to_raw()),
@@ -1719,8 +1956,13 @@ pub unsafe extern "C" fn eno_shim_arraybuffer_detach(
     let vm = unsafe { vm_from_abi(vm_ptr.cast()) };
     let realm = unsafe { realm_from_ptr(realm_ptr) };
     let val = unsafe { Value::from_raw(ab_bits) };
-    let Some(ab) = val.is_object().then(|| val.as_object().downcast::<ArrayBuffer>()).flatten() else {
-        let err = ErrorKind::TypeError.create(vm, realm, Utf16String::from_utf8("Expected ArrayBuffer"));
+    let Some(ab) = val
+        .is_object()
+        .then(|| val.as_object().downcast::<ArrayBuffer>())
+        .flatten()
+    else {
+        let err =
+            ErrorKind::TypeError.create(vm, realm, Utf16String::from_utf8("Expected ArrayBuffer"));
         set_res_out(out_is_err, out_bits, true, Value::from_object(err).to_raw());
         return;
     };
@@ -1754,23 +1996,39 @@ pub unsafe extern "C" fn eno_shim_typedarray_create(
     let vm = unsafe { vm_from_abi(vm_ptr.cast()) };
     let realm = unsafe { realm_from_ptr(realm_ptr) };
     let val = unsafe { Value::from_raw(ab_bits) };
-    let Some(ab) = val.is_object().then(|| val.as_object().downcast::<ArrayBuffer>()).flatten() else {
-        let err = ErrorKind::TypeError.create(vm, realm, Utf16String::from_utf8("Expected ArrayBuffer"));
+    let Some(ab) = val
+        .is_object()
+        .then(|| val.as_object().downcast::<ArrayBuffer>())
+        .flatten()
+    else {
+        let err =
+            ErrorKind::TypeError.create(vm, realm, Utf16String::from_utf8("Expected ArrayBuffer"));
         set_res_out(out_is_err, out_bits, true, Value::from_object(err).to_raw());
         return;
     };
     let Some(kind) = typed_array_kind_from_abi(ta_kind) else {
-        let err = ErrorKind::RangeError.create(vm, realm, Utf16String::from_utf8("Invalid TypedArray kind"));
+        let err = ErrorKind::RangeError.create(
+            vm,
+            realm,
+            Utf16String::from_utf8("Invalid TypedArray kind"),
+        );
         set_res_out(out_is_err, out_bits, true, Value::from_object(err).to_raw());
         return;
     };
     let elem_size = kind.element_type().size();
     let Some(byte_len) = length.checked_mul(elem_size) else {
-        let err = ErrorKind::RangeError.create(vm, realm, Utf16String::from_utf8("TypedArray bounds overflow"));
+        let err = ErrorKind::RangeError.create(
+            vm,
+            realm,
+            Utf16String::from_utf8("TypedArray bounds overflow"),
+        );
         set_res_out(out_is_err, out_bits, true, Value::from_object(err).to_raw());
         return;
     };
-    if ab.is_detached() || byte_offset > ab.byte_length() || byte_len > ab.byte_length() - byte_offset {
+    if ab.is_detached()
+        || byte_offset > ab.byte_length()
+        || byte_len > ab.byte_length() - byte_offset
+    {
         let err = ErrorKind::RangeError.create(
             vm,
             realm,
@@ -1814,12 +2072,20 @@ pub unsafe extern "C" fn eno_shim_dataview_create(
     let vm = unsafe { vm_from_abi(vm_ptr.cast()) };
     let realm = unsafe { realm_from_ptr(realm_ptr) };
     let val = unsafe { Value::from_raw(ab_bits) };
-    let Some(ab) = val.is_object().then(|| val.as_object().downcast::<ArrayBuffer>()).flatten() else {
-        let err = ErrorKind::TypeError.create(vm, realm, Utf16String::from_utf8("Expected ArrayBuffer"));
+    let Some(ab) = val
+        .is_object()
+        .then(|| val.as_object().downcast::<ArrayBuffer>())
+        .flatten()
+    else {
+        let err =
+            ErrorKind::TypeError.create(vm, realm, Utf16String::from_utf8("Expected ArrayBuffer"));
         set_res_out(out_is_err, out_bits, true, Value::from_object(err).to_raw());
         return;
     };
-    if ab.is_detached() || byte_offset > ab.byte_length() || byte_length > ab.byte_length() - byte_offset {
+    if ab.is_detached()
+        || byte_offset > ab.byte_length()
+        || byte_length > ab.byte_length() - byte_offset
+    {
         let err = ErrorKind::RangeError.create(
             vm,
             realm,
@@ -1833,7 +2099,11 @@ pub unsafe extern "C" fn eno_shim_dataview_create(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn eno_shim_date_create(vm_ptr: *mut c_void, realm_ptr: *mut c_void, time_ms: f64) -> u64 {
+pub unsafe extern "C" fn eno_shim_date_create(
+    vm_ptr: *mut c_void,
+    realm_ptr: *mut c_void,
+    time_ms: f64,
+) -> u64 {
     let vm = unsafe { vm_from_abi(vm_ptr.cast()) };
     let realm = unsafe { realm_from_ptr(realm_ptr) };
     Value::from_object(Date::create(vm, realm, time_ms)).to_raw()
@@ -1848,7 +2118,11 @@ pub unsafe extern "C" fn eno_shim_is_date(val_bits: u64) -> bool {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn eno_shim_date_value(val_bits: u64, out_time: *mut f64) -> bool {
     let val = unsafe { Value::from_raw(val_bits) };
-    let Some(date) = val.is_object().then(|| val.as_object().downcast::<Date>()).flatten() else {
+    let Some(date) = val
+        .is_object()
+        .then(|| val.as_object().downcast::<Date>())
+        .flatten()
+    else {
         return false;
     };
     if !out_time.is_null() {

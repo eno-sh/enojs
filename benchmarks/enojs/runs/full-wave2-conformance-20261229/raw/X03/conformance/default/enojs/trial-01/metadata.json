@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 0.0,
+  "raw_path": "raw/X03/conformance/default/enojs/trial-01",
+  "valid_operations": 0,
+  "failed_operations": 125,
+  "reason": "Node core commit ff3476cae8c6 selected parallel tests (no --expose-internals): eligible=125, pass=0, fail=125, excluded_internal=133."
+}

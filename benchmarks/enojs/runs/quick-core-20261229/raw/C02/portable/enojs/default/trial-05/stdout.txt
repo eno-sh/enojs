@@ -1,0 +1,1 @@
+RESULT {"case":"C02","variant":"default","elapsed_seconds":0.015107269999999999,"operations":1,"primary_value":66.19329634010646,"checksum":"84248752","valid":true,"metrics":{"filtered_count":16745,"sorted_count":100000}}

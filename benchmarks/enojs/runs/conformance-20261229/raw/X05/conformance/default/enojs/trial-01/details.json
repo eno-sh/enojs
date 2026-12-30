@@ -1,0 +1,11 @@
+{
+  "default": {
+    "read_allowed": true,
+    "write_allowed": true,
+    "env_allowed": true
+  },
+  "explicit_enforcement": {
+    "denied_read_blocked_with_compat_flag": false,
+    "note": "eno accepts --allow-* flags silently without sandboxing"
+  }
+}

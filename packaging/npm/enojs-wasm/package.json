@@ -1,6 +1,6 @@
 {
   "name": "@eno-sh/enojs-wasm",
-  "version": "0.1.0-alpha",
+  "version": "0.1.1-alpha",
   "description": "Eno.js v0.1.0 wasm runtime launcher for Linux, macOS and Windows x64 where available.",
   "license": "MIT",
   "homepage": "https://eno.js.org",

@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/full_apps_workers_c1a79929/a04_native.mjs"
+  ],
+  "elapsed_seconds": 0.0,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/A04/native/default/enojs/trial-01",
+  "reason": "Web Worker unavailable",
+  "status": "UNSUPPORTED",
+  "trial": 1,
+  "valid_operations": 0
+}

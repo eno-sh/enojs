@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/t02/enum.ts"
+  ],
+  "elapsed_seconds": 0.015469923993805423,
+  "failed_operations": 0,
+  "metrics": {
+    "sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 28.4765625
+    }
+  },
+  "primary_value": 15.469923993805423,
+  "raw_path": "raw/T02/native/enum/enojs/trial-06",
+  "reason": "",
+  "status": "PASS",
+  "trial": 6,
+  "valid_operations": 1
+}

@@ -1,0 +1,1178 @@
+{
+  "schema_version": "1.0",
+  "seed": 20261229,
+  "runtimes": [
+    "enojs",
+    "node",
+    "bun",
+    "deno"
+  ],
+  "profiles": {
+    "quick": {
+      "trials": 5,
+      "warmup_seconds": 10,
+      "measurement_seconds": 20,
+      "budget_minutes": 60
+    },
+    "full": {
+      "trials": 7,
+      "warmup_seconds": 30,
+      "measurement_seconds": 60,
+      "budget_minutes": 720
+    }
+  },
+  "cases": [
+    {
+      "id": "S01",
+      "category": "HTTP",
+      "tier": "quick",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "GET /plain returns 13-byte Hello, world!; keepalive; 1,16,64 connections",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "exact payload, status, content type"
+    },
+    {
+      "id": "S02",
+      "category": "HTTP",
+      "tier": "quick",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "GET /json creates object with id and message per request; JSON serialize on every request",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "parse JSON and verify request-specific id"
+    },
+    {
+      "id": "S03",
+      "category": "HTTP",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "1000 routes; fixed seed traffic with 80% hits and 20% misses; query and path parameter parsing",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "exact route and status including misses"
+    },
+    {
+      "id": "S04",
+      "category": "HTTP",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "POST JSON 1 KiB and 64 KiB; parse, validate 12 fields, transform and serialize response",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "check fields and invalid-input 400"
+    },
+    {
+      "id": "S05",
+      "category": "HTTP",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "10 middleware functions; request ID, header checks, validation, auth simulation using fixed test secret, response headers",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "reject invalid inputs; verify middleware order"
+    },
+    {
+      "id": "S06",
+      "category": "HTTP",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "stream 16 MiB using 64 KiB chunks to fast and 1 MiB/s clients; 8 clients; honor backpressure",
+      "primary_metric": "MiB/s",
+      "direction": "higher",
+      "validation": "SHA-256 all streams, no truncation"
+    },
+    {
+      "id": "S07",
+      "category": "HTTP",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "POST 16 MiB upload streamed to temporary file; 8 clients",
+      "primary_metric": "MiB/s",
+      "direction": "higher",
+      "validation": "SHA-256, file length, cleanup, backpressure"
+    },
+    {
+      "id": "S08",
+      "category": "HTTP",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "serve 4 KiB and 1 MiB files with normal and byte-range GET; warmed cache",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "206 and accurate range bytes; no missing files"
+    },
+    {
+      "id": "S09",
+      "category": "HTTP",
+      "tier": "full",
+      "tracks": [
+        "native"
+      ],
+      "workload": "HTTPS TLS 1.3 with local CA; persistent connections and new connections separate",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "valid certificate chain and body, never disable verification"
+    },
+    {
+      "id": "S10",
+      "category": "HTTP",
+      "tier": "full",
+      "tracks": [
+        "native"
+      ],
+      "workload": "HTTP/2 TLS multiplexing 10 streams per connection; 4 and 16 connections",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "negotiated h2; exact responses"
+    },
+    {
+      "id": "S11",
+      "category": "HTTP",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "60-second fixed-rate stages then 15-minute run at 70% of common sustainable capacity",
+      "primary_metric": "p99 latency ms",
+      "direction": "lower",
+      "validation": "error <=0.1%, equal offered rate; stable RSS"
+    },
+    {
+      "id": "S12",
+      "category": "HTTP",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "overload at 125% of measured capacity for 30s then at common low rate for 30s",
+      "primary_metric": "recovery seconds",
+      "direction": "lower",
+      "validation": "valid responses then recovery to baseline; count rejected and dropped"
+    },
+    {
+      "id": "W01",
+      "category": "WebSocket",
+      "tier": "quick",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "echo 256-byte sequenced messages from 100 clients at 10 messages/s each",
+      "primary_metric": "p99 RTT ms",
+      "direction": "lower",
+      "validation": "exact sequence and payload; no loss"
+    },
+    {
+      "id": "W02",
+      "category": "WebSocket",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "10 rooms * 100 clients; 1 publisher per room, 10 messages/s, 512-byte payload",
+      "primary_metric": "valid delivered messages/s",
+      "direction": "higher",
+      "validation": "all intended deliveries, no cross-room leakage"
+    },
+    {
+      "id": "W03",
+      "category": "WebSocket",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "100 connection attempts/s for 60 seconds, handshake then 3 echo messages and close",
+      "primary_metric": "successful sessions/s",
+      "direction": "higher",
+      "validation": "proper close, correct echo, no leaks"
+    },
+    {
+      "id": "D01",
+      "category": "Database",
+      "tier": "quick",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "PostgreSQL indexed SELECT by ID from 100000 rows; pool 16; deterministic requests",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "expected row and JSON contents"
+    },
+    {
+      "id": "D02",
+      "category": "Database",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "20 independent indexed SELECTs per request using same pinned driver; pool 16",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "verify all IDs; no batching unless separate track"
+    },
+    {
+      "id": "D03",
+      "category": "Database",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "transaction: read and update 2 rows and insert audit row; disjoint writer keys; pool 16",
+      "primary_metric": "committed transactions/s",
+      "direction": "higher",
+      "validation": "final balances and audit count; reset state"
+    },
+    {
+      "id": "D04",
+      "category": "Database",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "SQLite local WAL file; 100k rows, 90% selects, 10% transactions; 1 writer",
+      "primary_metric": "valid operations/s",
+      "direction": "higher",
+      "validation": "verify row state, transactions and durability setting"
+    },
+    {
+      "id": "D05",
+      "category": "Database",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "Redis GET/SET 1 KiB values, 90/10, 10000 keys; pinned local server and client",
+      "primary_metric": "valid operations/s",
+      "direction": "higher",
+      "validation": "verify expected values and misses"
+    },
+    {
+      "id": "D06",
+      "category": "Database",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "read rows, append extra record, sort, HTML escape and render server-side table",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "compare result with oracle; malicious sample escaped"
+    },
+    {
+      "id": "I01",
+      "category": "Filesystem",
+      "tier": "quick",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "read 64 MiB file sequentially in 64 KiB chunks; warm and separately process-cold",
+      "primary_metric": "MiB/s",
+      "direction": "higher",
+      "validation": "SHA-256 contents"
+    },
+    {
+      "id": "I02",
+      "category": "Filesystem",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "read 10000 x 4 KiB files with concurrency 1,16,64",
+      "primary_metric": "valid files/s",
+      "direction": "higher",
+      "validation": "hash all data; no omitted reads"
+    },
+    {
+      "id": "I03",
+      "category": "Filesystem",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "write 64 MiB deterministic data, flush with fsync, rename; fresh destination each trial",
+      "primary_metric": "MiB/s",
+      "direction": "higher",
+      "validation": "readback size/hash and verify fsync path"
+    },
+    {
+      "id": "I04",
+      "category": "Filesystem",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "walk 100 directories with 100 files each and stat every file",
+      "primary_metric": "valid entries/s",
+      "direction": "higher",
+      "validation": "exact count and byte total"
+    },
+    {
+      "id": "I05",
+      "category": "Filesystem",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "watch 100 numbered file edits at 100 ms intervals",
+      "primary_metric": "p95 notification ms",
+      "direction": "lower",
+      "validation": "verify observed final contents and event coalescing"
+    },
+    {
+      "id": "N01",
+      "category": "Networking",
+      "tier": "quick",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "fetch fixed JSON from independent local HTTP server; 1,16,64 in flight",
+      "primary_metric": "valid responses/s",
+      "direction": "higher",
+      "validation": "read complete body and verify ID"
+    },
+    {
+      "id": "N02",
+      "category": "Networking",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "fetch 16 MiB from independent host with fast and slow consumer, 8 streams",
+      "primary_metric": "MiB/s",
+      "direction": "higher",
+      "validation": "hash, cancellation and backpressure"
+    },
+    {
+      "id": "N03",
+      "category": "Networking",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "TCP echo 4 KiB framed messages across 64 connections; loopback",
+      "primary_metric": "valid messages/s",
+      "direction": "higher",
+      "validation": "sequence/order/payload exact"
+    },
+    {
+      "id": "N04",
+      "category": "Networking",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "UDP request/response 256-byte datagrams at fixed 5000 packets/s",
+      "primary_metric": "p99 RTT ms",
+      "direction": "lower",
+      "validation": "report losses and reorder; <=0.1% loss gate"
+    },
+    {
+      "id": "N05",
+      "category": "Networking",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "local DNS resolution of 1000 distinct names from controlled DNS, warm and fresh cache separately",
+      "primary_metric": "valid resolutions/s",
+      "direction": "higher",
+      "validation": "expected addresses; no public DNS"
+    },
+    {
+      "id": "N06",
+      "category": "Networking",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "1000 outgoing fetches; 10% aborted at a controlled timed barrier",
+      "primary_metric": "valid operations/s",
+      "direction": "higher",
+      "validation": "abort and normal outcomes correct; socket cleanup"
+    },
+    {
+      "id": "A01",
+      "category": "Async",
+      "tier": "quick",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "100000 promise resolution chain steps; accumulate values",
+      "primary_metric": "valid steps/s",
+      "direction": "higher",
+      "validation": "integer checksum"
+    },
+    {
+      "id": "A02",
+      "category": "Async",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "10000 tasks with microtask bursts and periodic I/O; record fairness",
+      "primary_metric": "p99 scheduling delay ms",
+      "direction": "lower",
+      "validation": "all tasks completed, no starvation"
+    },
+    {
+      "id": "A03",
+      "category": "Async",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "10000 timers scheduled over 1s under idle and CPU load separately",
+      "primary_metric": "p99 lateness ms",
+      "direction": "lower",
+      "validation": "monotonic deadline and callbacks counted"
+    },
+    {
+      "id": "A04",
+      "category": "Async",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "worker startup + ready + terminate for one worker, 30 independent processes",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "handshake and clean termination"
+    },
+    {
+      "id": "A05",
+      "category": "Async",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "1,2,4 workers process identical seeded CPU tasks; cap to allocated CPUs",
+      "primary_metric": "tasks/s",
+      "direction": "higher",
+      "validation": "same results as serial; total process tree CPU/RSS"
+    },
+    {
+      "id": "A06",
+      "category": "Async",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "transfer and clone 1 MiB ArrayBuffer across workers for 1000 round trips; separate cases",
+      "primary_metric": "MiB/s",
+      "direction": "higher",
+      "validation": "byte checksum and transfer-detachment semantics"
+    },
+    {
+      "id": "C01",
+      "category": "CPU",
+      "tier": "quick",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "parse and stringify 10000 seeded records (approx 1 MiB), 30 iterations",
+      "primary_metric": "MiB/s",
+      "direction": "higher",
+      "validation": "semantic equality and checksums"
+    },
+    {
+      "id": "C02",
+      "category": "CPU",
+      "tier": "quick",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "sort 100000 numbers and filter/map 100000 heterogeneous records",
+      "primary_metric": "iterations/s",
+      "direction": "higher",
+      "validation": "sorted ordering, exact digest"
+    },
+    {
+      "id": "C03",
+      "category": "CPU",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "matrix multiply 128x128 Float64Array, deterministic input; repeated identical algorithm",
+      "primary_metric": "iterations/s",
+      "direction": "higher",
+      "validation": "numeric tolerance 1e-9 relative"
+    },
+    {
+      "id": "C04",
+      "category": "CPU",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "Map/Set 100000 insert, lookup and deletion actions with deterministic keys",
+      "primary_metric": "operations/s",
+      "direction": "higher",
+      "validation": "lookup and size assertions"
+    },
+    {
+      "id": "C05",
+      "category": "CPU",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "regex match/replace on 4 MiB realistic log text; fixed nonpathological expression",
+      "primary_metric": "MiB/s",
+      "direction": "higher",
+      "validation": "expected match count and digest"
+    },
+    {
+      "id": "C06",
+      "category": "CPU",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "UTF-8 encode/decode 4 MiB multilingual corpus; TextEncoder/Decoder",
+      "primary_metric": "MiB/s",
+      "direction": "higher",
+      "validation": "byte and string equality"
+    },
+    {
+      "id": "C07",
+      "category": "CPU",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "SHA-256 of 64 MiB, one-shot and streaming separate; WebCrypto common track when applicable",
+      "primary_metric": "MiB/s",
+      "direction": "higher",
+      "validation": "known digest; same algorithm"
+    },
+    {
+      "id": "C08",
+      "category": "CPU",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "gzip 16 MiB logs and decompress, level 6 when supported; equivalent compression settings",
+      "primary_metric": "MiB/s",
+      "direction": "higher",
+      "validation": "roundtrip, report compressed size; separate non-equivalent settings"
+    },
+    {
+      "id": "C09",
+      "category": "CPU",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "Wasm instantiate and execute pinned small arithmetic module; startup and steady-state separately",
+      "primary_metric": "operations/s",
+      "direction": "higher",
+      "validation": "expected integer results; optional cold instantiate ms"
+    },
+    {
+      "id": "M01",
+      "category": "Memory",
+      "tier": "quick",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "idle process with no-op interval 30s after ready",
+      "primary_metric": "steady RSS MiB",
+      "direction": "lower",
+      "validation": "process alive; same functionality"
+    },
+    {
+      "id": "M02",
+      "category": "Memory",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "allocate 100000 short-lived objects per batch and retain 1% for 100 batches",
+      "primary_metric": "peak RSS MiB",
+      "direction": "lower",
+      "validation": "checksum and retained object count; also report time"
+    },
+    {
+      "id": "M03",
+      "category": "Memory",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "allocate arrays until 128 MiB live-set; 20 replace cycles; no manual GC",
+      "primary_metric": "p99 batch time ms",
+      "direction": "lower",
+      "validation": "retained data correct, RSS and GC stats where available"
+    },
+    {
+      "id": "M04",
+      "category": "Memory",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "REST app at common 200 requests/s or lower common sustainable rate for 15 min",
+      "primary_metric": "RSS slope MiB/min",
+      "direction": "lower",
+      "validation": "stable functional results; report uncertainty; not proof of leak"
+    },
+    {
+      "id": "M05",
+      "category": "Memory",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "hold 1000 idle HTTP or WS connections for 60 seconds; protocol separate",
+      "primary_metric": "incremental RSS KiB/connection",
+      "direction": "lower",
+      "validation": "all connections established and healthy; baseline subtraction"
+    },
+    {
+      "id": "P01",
+      "category": "Startup",
+      "tier": "quick",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "fresh process executes 1-line JS and exits; warm OS page cache, 30 samples",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "stdout marker, exit code"
+    },
+    {
+      "id": "P02",
+      "category": "Startup",
+      "tier": "quick",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "fresh server process to successful first HTTP response; loopback",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "real response; preserve timing of readiness polling"
+    },
+    {
+      "id": "P03",
+      "category": "Startup",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "500-file local ESM graph imported from entrypoint, each does small deterministic work",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "all module side effects and checksum"
+    },
+    {
+      "id": "P04",
+      "category": "Startup",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "launch 20 short-lived JS processes at concurrency 1 and 4",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "all exit successfully, total RSS"
+    },
+    {
+      "id": "P05",
+      "category": "Startup",
+      "tier": "full",
+      "tracks": [
+        "native"
+      ],
+      "workload": "compile supported standalone executable and start it; build time, bytes and launch measured separately",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "correct standalone output on same host, no hidden runtime"
+    },
+    {
+      "id": "T01",
+      "category": "TypeScript",
+      "tier": "quick",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "fresh execution of 100-file erasable type-only TS project; compare same prebuilt JS in P track",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "expected output, no type checks in this case"
+    },
+    {
+      "id": "T02",
+      "category": "TypeScript",
+      "tier": "full",
+      "tracks": [
+        "native"
+      ],
+      "workload": "execute TS enum, parameter properties and TSX fixtures as separate cases",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "correct emitted behavior; distinguish unsupported vs tool-assisted"
+    },
+    {
+      "id": "T03",
+      "category": "TypeScript",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "type-check 500-file TS graph with 10 known diagnostics; clean project separately",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "expected error codes and locations, no silent type-strip"
+    },
+    {
+      "id": "T04",
+      "category": "TypeScript",
+      "tier": "full",
+      "tracks": [
+        "native"
+      ],
+      "workload": "transpile 500 source files to ES target, no typecheck, matching output options",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "run generated JS; compare behavior, size and sourcemap output"
+    },
+    {
+      "id": "T05",
+      "category": "TypeScript",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "edit one leaf of 500-file graph; recheck incrementally 20 times",
+      "primary_metric": "p95 milliseconds",
+      "direction": "lower",
+      "validation": "same changed diagnostics; measure after edit and before ready"
+    },
+    {
+      "id": "R01",
+      "category": "Modules",
+      "tier": "quick",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "import 20 pinned npm pure-JS packages and use real functions in one entrypoint",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "digest package outputs; frozen dependency versions"
+    },
+    {
+      "id": "R02",
+      "category": "Modules",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "100 dynamic ESM imports, subpath exports and JSON import attributes separate",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "module identities and correct values"
+    },
+    {
+      "id": "R03",
+      "category": "Modules",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "ESM-to-CJS/CJS-to-ESM, conditional exports and cycles; spec/runtime-specific semantics recorded",
+      "primary_metric": "pass percentage",
+      "direction": "higher",
+      "validation": "identical documented contract; not speed ranked"
+    },
+    {
+      "id": "R04",
+      "category": "Modules",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "repeat import of cached module 100000 times",
+      "primary_metric": "operations/s",
+      "direction": "higher",
+      "validation": "same module identity; expected initialization count"
+    },
+    {
+      "id": "PK01",
+      "category": "Packages",
+      "tier": "quick",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "fresh frozen install of a small real dependency graph (Hono, Zod, lodash-es plus transitive deps) from local pinned registry",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "exact logical dependency graph and smoke test"
+    },
+    {
+      "id": "PK02",
+      "category": "Packages",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "fresh frozen install of large graph from pinned Vite/React/TypeScript development project; registry local",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "graph, integrity and build smoke test"
+    },
+    {
+      "id": "PK03",
+      "category": "Packages",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "delete project install only; reuse package-manager cache, frozen install",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "exact graph and integrity"
+    },
+    {
+      "id": "PK04",
+      "category": "Packages",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "offline frozen reinstall from populated artifact cache",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "zero network; correct graph or unsupported"
+    },
+    {
+      "id": "PK05",
+      "category": "Packages",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "10-workspace monorepo with shared dependencies, one changed dependency",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "lockfile integrity and workspace import checks"
+    },
+    {
+      "id": "PK06",
+      "category": "Packages",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "execute package script invoking a pinned utility 30 independent times",
+      "primary_metric": "milliseconds",
+      "direction": "lower",
+      "validation": "exit code + exact artifact; no global install"
+    },
+    {
+      "id": "B01",
+      "category": "Bundling",
+      "tier": "quick",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "bundle 200-file TS graph as browser ESM, no minify/no map",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "execute bundle and compare output"
+    },
+    {
+      "id": "B02",
+      "category": "Bundling",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "bundle pinned Three.js graph with sourcemaps and minify; same target and entry",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "behavior, map valid, byte count; browser smoke"
+    },
+    {
+      "id": "B03",
+      "category": "Bundling",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "bundle 10 server-side entrypoints; chunk splitting with matching options",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "every entry executes and verifies output; note unsupported feature"
+    },
+    {
+      "id": "B04",
+      "category": "Bundling",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "edit leaf in 500-file project; 20 watch rebuilds",
+      "primary_metric": "p95 milliseconds",
+      "direction": "lower",
+      "validation": "new output correct and ready; no stale artifact"
+    },
+    {
+      "id": "Q01",
+      "category": "Testing",
+      "tier": "quick",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "1000 deterministic unit assertions across 20 files, no coverage",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "exact test count including intentional failure control"
+    },
+    {
+      "id": "Q02",
+      "category": "Testing",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "100 async integration tests with local HTTP and fixture I/O",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "correct test count, expected results, cleanup"
+    },
+    {
+      "id": "Q03",
+      "category": "Testing",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "1000 tests with coverage enabled and comparable source scope",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "coverage scope and expected counters; do not mix no-coverage"
+    },
+    {
+      "id": "Q04",
+      "category": "Testing",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "edit and rerun affected tests 20 times in watch mode",
+      "primary_metric": "p95 milliseconds",
+      "direction": "lower",
+      "validation": "shows current test outcomes after each edit"
+    },
+    {
+      "id": "Q05",
+      "category": "Testing",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "format and lint frozen 500-file project; check-only and fix paths separate",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "equivalent configured rules and no source corruption; otherwise capability only"
+    },
+    {
+      "id": "APP01",
+      "category": "Applications",
+      "tier": "quick",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "REST product API: pinned Hono if supported using same shared app; 70/20/10 GET/list/POST, 1000 fixtures; validation + pagination",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "scenario oracle including invalid inputs and writes"
+    },
+    {
+      "id": "APP02",
+      "category": "Applications",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "REST CRUD PostgreSQL: 60% read,20% list,10% writes,10% updates; fixed workload and DB",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "state oracle, p95/p99 and committed writes"
+    },
+    {
+      "id": "APP03",
+      "category": "Applications",
+      "tier": "full",
+      "tracks": [
+        "native",
+        "portable"
+      ],
+      "workload": "WS chat rooms with broadcast, presence, JSON validation and reconnection; 1000 clients",
+      "primary_metric": "p99 delivery latency ms",
+      "direction": "lower",
+      "validation": "no missing or duplicated delivery; exact membership"
+    },
+    {
+      "id": "APP04",
+      "category": "Applications",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "CLI processes 100 MiB JSONL, validates, groups by 100 categories, sorts and writes summary",
+      "primary_metric": "seconds",
+      "direction": "lower",
+      "validation": "oracle digest; peak RSS, bytes read/written"
+    },
+    {
+      "id": "APP05",
+      "category": "Applications",
+      "tier": "full",
+      "tracks": [
+        "workflow"
+      ],
+      "workload": "developer monorepo install, typecheck, test, bundle, start, edit and hot-rebuild; phase results separate",
+      "primary_metric": "total seconds",
+      "direction": "lower",
+      "validation": "complete working artifact; equivalent workflow and tool versions"
+    },
+    {
+      "id": "APP06",
+      "category": "Applications",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "HTTP gateway with 3 parallel downstream local requests, 5% simulated 503, 100 ms timeouts",
+      "primary_metric": "valid requests/s",
+      "direction": "higher",
+      "validation": "expected aggregate, timeout and error behavior; no external network"
+    },
+    {
+      "id": "APP07",
+      "category": "Applications",
+      "tier": "full",
+      "tracks": [
+        "portable"
+      ],
+      "workload": "server-side React rendering pinned React version and 100 item cards, streamed separately if supported",
+      "primary_metric": "valid responses/s",
+      "direction": "higher",
+      "validation": "semantic HTML, escaping and all items"
+    },
+    {
+      "id": "X01",
+      "category": "Compatibility",
+      "tier": "quick",
+      "tracks": [
+        "conformance"
+      ],
+      "workload": "seeded representative Test262 suite pinned at commit; use correct harness with feature and negative metadata",
+      "primary_metric": "pass percentage",
+      "direction": "higher",
+      "validation": "report total eligible/attempted/pass/fail/unsupported; no performance rank"
+    },
+    {
+      "id": "X02",
+      "category": "Compatibility",
+      "tier": "full",
+      "tracks": [
+        "conformance"
+      ],
+      "workload": "selected applicable WPT Fetch, Streams, URL, Encoding, Crypto and timers tests pinned at commit",
+      "primary_metric": "pass percentage",
+      "direction": "higher",
+      "validation": "classify browser-only nonapplicable; adapter limits visible"
+    },
+    {
+      "id": "X03",
+      "category": "Compatibility",
+      "tier": "full",
+      "tracks": [
+        "conformance"
+      ],
+      "workload": "run selected upstream tests covering node:fs,path,buffer,events,http,stream,crypto,net,worker_threads",
+      "primary_metric": "pass percentage",
+      "direction": "higher",
+      "validation": "report each API with unmodified applicable test semantics"
+    },
+    {
+      "id": "X04",
+      "category": "Compatibility",
+      "tier": "full",
+      "tracks": [
+        "conformance"
+      ],
+      "workload": "package integration set: Hono, Zod, pg, ws, undici, React, commander and TypeScript; locked versions",
+      "primary_metric": "pass percentage",
+      "direction": "higher",
+      "validation": "actual end-to-end use; report native-addon limitations separately"
+    },
+    {
+      "id": "X05",
+      "category": "Compatibility",
+      "tier": "full",
+      "tracks": [
+        "conformance"
+      ],
+      "workload": "default permission behavior and explicit allowed/denied read/write/net/env/subprocess on dummy sandbox fixtures",
+      "primary_metric": "pass percentage",
+      "direction": "higher",
+      "validation": "table of actual behavior and documented policy; no claim of security audit"
+    },
+    {
+      "id": "X06",
+      "category": "Compatibility",
+      "tier": "full",
+      "tracks": [
+        "conformance"
+      ],
+      "workload": "exception stack trace, source maps, rejection, SIGTERM and exit codes",
+      "primary_metric": "pass percentage",
+      "direction": "higher",
+      "validation": "expected observable behavior and no orphan processes"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/quick-startup/p01.mjs"
+  ],
+  "elapsed_seconds": 0.2762647100025788,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 276.2647100025788,
+  "reason": "",
+  "status": "PASS",
+  "valid_operations": 20
+}

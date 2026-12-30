@@ -9,7 +9,7 @@ All `node:*` modules are also importable without the `node:` prefix (`"fs"`, `"p
 - **Sync**: `readFileSync`, `writeFileSync`, `appendFileSync`, `existsSync`, `mkdirSync`, `readdirSync`, `statSync`, `lstatSync`, `rmSync`, `unlinkSync`, `rmdirSync`, `renameSync`, `copyFileSync`, `realpathSync` (`.native`), `mkdtempSync`, `accessSync`, `chmodSync` (unix), `readlinkSync`, `symlinkSync` (unix), `openSync`, `closeSync`, `readSync`, `linkSync`, `statfsSync`
 - **Callback Async**: `readFile`, `writeFile`, `stat`, `lstat`, `readdir`, `unlink`, `mkdir`, `rmdir`, `rm`, `open`, `close`, `fstat`, `exists`, `rename`, `copyFile`, `access`, `mkdtemp`, `appendFile`, `chmod` (unix), `readlink`, `symlink` (unix), `link`, `realpath` (`.native`)
 - **Watching & Streams**: `watch`, `watchFile`, `unwatchFile`, `createReadStream`, `createWriteStream`, `Stats`, `ReadStream`, `constants`
-- **`node:fs/promises`**: `constants`, `readFile`, `writeFile`, `appendFile`, `mkdir`, `readdir`, `stat`, `lstat`, `rm`, `unlink`, `rmdir`, `rename`, `copyFile`, `realpath`, `mkdtemp`, `access`, `open` (`FileHandle`: `fd`, `readFile`, `read`, `write`, `stat`, `close`)
+- **`node:fs/promises`**: `constants`, `readFile`, `writeFile`, `appendFile`, `mkdir`, `readdir`, `stat`, `lstat`, `rm`, `unlink`, `rmdir`, `rename`, `copyFile`, `realpath`, `readlink`, `mkdtemp`, `access`, `open` (`FileHandle`: `fd`, `readFile`, `read`, `write`, `stat`, `close`)
 
 ---
 
@@ -28,3 +28,5 @@ All `node:*` modules are also importable without the `node:` prefix (`"fs"`, `"p
 ## 4. `node:process` (and `globalThis.process`)
 
 `argv`, `argv0`, `execPath`, `execArgv`, `env`, `pid`, `ppid`, `platform`, `arch`, `version`, `versions` (`napi: "10"`), `cwd`, `chdir`, `exit`, `nextTick`, `hrtime` (`.bigint`), `uptime`, `memoryUsage`, `cpuUsage`, `stdin`, `stdout`, `stderr`, `on`/`once`/`emit` (`exit`, signals), `dlopen` (`.node` N-API addons).
+
+`process.cpuUsage()` returns `{ user, system }` counters in microseconds. Passing a prior result, such as `process.cpuUsage(previous)`, returns the delta from that sample.

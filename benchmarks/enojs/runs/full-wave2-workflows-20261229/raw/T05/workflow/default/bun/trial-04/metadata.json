@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "--help"
+  ],
+  "elapsed_seconds": 0.0,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/T05/workflow/default/bun/trial-04",
+  "reason": "bun strips TypeScript types at load time without built-in static incremental type-checking.",
+  "status": "UNSUPPORTED",
+  "trial": 4,
+  "valid_operations": 0
+}

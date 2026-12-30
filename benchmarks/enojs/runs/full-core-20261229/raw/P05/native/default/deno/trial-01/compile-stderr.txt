@@ -1,0 +1,11 @@
+Compile ../scratch/quick-startup/p01.mjs to ../work_tmp/p05_deno__lba7rzj/app_deno
+
+Embedded Files
+
+app_deno
+└── p01.mjs (23B)
+
+Files: 1.46KB
+Metadata: 1.36KB
+Remote modules: 12B
+

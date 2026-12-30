@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "status": "UNRESOLVED_TEMPLATE_NOT_A_LOCK",
+  "execution_date": null,
+  "seed": 20261229,
+  "manifest_sha256": null,
+  "host_arch": null,
+  "runtimes": {
+    "enojs": {
+      "version": null,
+      "executable": null,
+      "sha256": null,
+      "source_url": null,
+      "engine_version": null,
+      "argv": null,
+      "build_profile": null,
+      "git_commit": null
+    },
+    "node": {
+      "version": null,
+      "executable": null,
+      "sha256": null,
+      "source_url": null,
+      "engine_version": null,
+      "argv": null,
+      "build_profile": null,
+      "git_commit": null
+    },
+    "bun": {
+      "version": null,
+      "executable": null,
+      "sha256": null,
+      "source_url": null,
+      "engine_version": null,
+      "argv": null,
+      "build_profile": null,
+      "git_commit": null
+    },
+    "deno": {
+      "version": null,
+      "executable": null,
+      "sha256": null,
+      "source_url": null,
+      "engine_version": null,
+      "argv": null,
+      "build_profile": null,
+      "git_commit": null
+    }
+  },
+  "tools": {},
+  "dependencies": {},
+  "services": {},
+  "fixtures": {},
+  "upstream_suites": {},
+  "variants": {},
+  "notes": "Resolve and validate all applicable null fields before actual baseline. Hash the resolved lock and preserve it with results."
+}

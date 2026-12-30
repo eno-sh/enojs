@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/C08_nat_bun_0ejjj0om/cpu_nat.mjs"
+  ],
+  "elapsed_seconds": 0.030641301,
+  "failed_operations": 0,
+  "metrics": {
+    "compressed_bytes": {
+      "unit": "bytes",
+      "value": 2831227
+    }
+  },
+  "primary_value": 1044.3420793392552,
+  "raw_path": "raw/C08/native/default/bun/trial-04",
+  "reason": "",
+  "status": "PASS",
+  "trial": 4,
+  "valid_operations": 33554432
+}

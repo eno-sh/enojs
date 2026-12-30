@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "test",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_00.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_01.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_02.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_03.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_04.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_05.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_06.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_07.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_08.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_09.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_10.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_11.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_12.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_13.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_14.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_15.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_16.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_17.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_18.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_bun/suite_19.test.mjs"
+  ],
+  "elapsed_seconds": 0.015074041002662852,
+  "failed_operations": 0,
+  "metrics": {
+    "control_failure_detected": {
+      "unit": "bool",
+      "value": 1.0
+    }
+  },
+  "primary_value": 0.015074041002662852,
+  "reason": "",
+  "status": "PASS",
+  "valid_operations": 1000
+}

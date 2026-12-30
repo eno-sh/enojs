@@ -1,0 +1,188 @@
+{
+  "test262_commit": "3bdf15a6e251c469fea90cc613486b84272785a7",
+  "total_discovered_tests": 20698,
+  "sampled_tests": 200,
+  "eligible_attempted": 198,
+  "passed": 156,
+  "failed": 42,
+  "unsupported_or_host_dependent": 2,
+  "pass_percentage": 78.78787878787878,
+  "non_pass_sample": [
+    {
+      "test": "test/language/expressions/dynamic-import/namespace/promise-then-ns-prevent-extensions-object.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/break/S12.8_A5_T1.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/class/getter-param-dflt.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/for-of/dstr/let-ary-ptrn-init-err.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/assignmenttargettype/direct-lefthandsideexpression-logical-and-assignment-assignmentexpression-2.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/for-of/head-await-using-bound-names-in-stmt.js",
+      "outcome": "UNSUPPORTED"
+    },
+    {
+      "test": "test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-await-expression.js",
+      "outcome": "UNSUPPORTED"
+    },
+    {
+      "test": "test/language/expressions/class/elements/syntax/early-errors/delete/method-delete-err-delete-call-expression-private-method.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/class/async-gen-method-static/yield-as-label-identifier.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/for-in/dstr/array-elem-nested-memberexpr-optchain-prop-ref-init.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/assignment-expression/lhs-eq-assign-expr-nostrict.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/generators/named-yield-identifier-spread-non-strict.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/for-of/dstr/array-rest-before-element.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/async-generator/named-array-destructuring-param-strict-body.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/generators/yield-as-generator-declaration-binding-identifier.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/function/param-eval-strict-body.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/assignment/dstr/ident-name-prop-name-literal-with-escaped.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/namespace/await-ns-delete-exported-init-no-strict.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/with/S12.10_A3.8_T4.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/assignmenttargettype/direct-shiftexpression-bitwise-left-additiveexpression-0.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/for/S12.6.3_A7.1_T2.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/object/method-definition/private-name-early-error-get-method.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/function/dstr/dflt-ary-ptrn-rest-init-obj.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/syntax/valid/nested-function-return-import-source-script-code-valid.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/syntax/invalid/nested-if-braceless-import-defer-no-new-call-expression.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/syntax/invalid/invalid-assignmenttargettype-syntax-error-12-lhs-assignment-operator-assignment-expression.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/assignmenttargettype/parenthesized-additiveexpression-minus-multiplicativeexpression-2.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/class/elements/fields-duplicate-privatenames.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/async-generator/rest-params-dstr-duplicates.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/class/private-non-static-getter-static-setter-early-error.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/compound-assignment/sub-arguments-strict.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/for-await-of/escaped-of.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-duplicates-binding-object-3.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-import-source-no-new-call-expression-prop-access.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-bindingidentifier-no-eval.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/async-function/await-as-binding-identifier.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/class/dstr/meth-static-dflt-ary-ptrn-rest-init-id.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/async-generator/dstr/dflt-ary-ptrn-rest-not-final-obj.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/class/elements/syntax/early-errors/grammar-privatename-whitespace-error-async-gen-meth.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/class/elements/async-gen-private-method-static/yield-identifier-strict.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/for-of/scope-head-var-none.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-instn-iee-err-ambiguous-import.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/class/dstr/async-gen-meth-static-ary-ptrn-rest-not-final-obj.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/assignmenttargettype/direct-lefthandsideexpression-coalesce-assignment-assignmentexpression-2.js",
+      "outcome": "FAIL"
+    }
+  ]
+}

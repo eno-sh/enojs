@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 87.5,
+  "raw_path": "raw/X04/conformance/default/deno/trial-01",
+  "valid_operations": 7,
+  "failed_operations": 1,
+  "reason": "Tested installed deps (hono,zod,pg,ws,react,typescript,lodash-es,esbuild); undici/commander not in package.json."
+}

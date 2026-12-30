@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 83.33333333333333,
+  "raw_path": "raw/R03/portable/default/node/trial-01",
+  "valid_operations": 5,
+  "failed_operations": 1,
+  "reason": ""
+}

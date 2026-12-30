@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 66.66666666666667,
+  "raw_path": "raw/X05/conformance/default/enojs/trial-01",
+  "valid_operations": 2,
+  "failed_operations": 1,
+  "reason": "{\"default\": {\"read_allowed\": true, \"write_allowed\": true, \"env_allowed\": true}, \"explicit_enforcement\": {\"denied_read_blocked_with_compat_flag\": false, \"note\": \"eno accepts --allow-* flags silently without sandboxing\"}}"
+}

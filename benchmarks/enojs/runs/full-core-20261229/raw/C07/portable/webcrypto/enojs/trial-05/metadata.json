@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/full_core_workload.mjs"
+  ],
+  "elapsed_seconds": 0.068645557,
+  "failed_operations": 0,
+  "metrics": {
+    "process_wall_seconds": {
+      "unit": "seconds",
+      "value": 0.3360135819966672
+    },
+    "sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 215.1640625
+    }
+  },
+  "primary_value": 932.325452614508,
+  "raw_path": "raw/C07/portable/webcrypto/enojs/trial-05",
+  "reason": "",
+  "status": "PASS",
+  "trial": 5,
+  "valid_operations": 67108864
+}

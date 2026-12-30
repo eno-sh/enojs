@@ -1,0 +1,5 @@
+TypeError: undefined is not a function (evaluated from 'fs.writeSync')
+    at main (/var/tmp/enojs-benchmark-pack-20261229/full_core_workload.mjs:341:29)
+    at /var/tmp/enojs-benchmark-pack-20261229/full_core_workload.mjs:586:13
+    at /var/tmp/enojs-benchmark-pack-20261229/full_core_workload.mjs:587:3
+

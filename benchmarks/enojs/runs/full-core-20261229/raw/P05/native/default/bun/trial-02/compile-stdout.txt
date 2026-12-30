@@ -1,0 +1,2 @@
+   [5ms]  bundle  1 modules
+  [27ms] compile  /var/tmp/enojs-benchmark-pack-20261229/work_tmp/p05_bun_mw4qunds/app_bun

@@ -1,0 +1,13 @@
+case_id,category,tier,track,variant,runtime,status,primary_metric,unit,direction,median,ci95_low,ci95_high,rank,comparison,valid_trials,gap_to_leader_pct,absolute_gap,p50_ms,p95_ms,p99_ms,server_cpu_seconds_measurement,server_sampled_peak_rss_mib,error_percent,evidence_path,reason
+PK03,Packages,full,workflow,default,enojs,PASS,seconds,seconds,lower,0.038469171995529905,0.03799134599103127,0.03945495199877769,3,clear_difference,5,395.8871799868968,0.030711525992956012,,,,,,,raw/PK03/workflow/default/enojs,
+PK03,Packages,full,workflow,default,node,PASS,seconds,seconds,lower,0.36300081200897694,0.2967810139962239,0.37320725100289565,4,clear_difference,5,4579.264971468635,0.35524316600640304,,,,,,,raw/PK03/workflow/default/node,
+PK03,Packages,full,workflow,default,bun,PASS,seconds,seconds,lower,0.0077576460025738925,0.006157055002404377,0.00845541300077457,1,leader,5,0.0,0.0,,,,,,,raw/PK03/workflow/default/bun,
+PK03,Packages,full,workflow,default,deno,PASS,seconds,seconds,lower,0.013949413012596779,0.012960710999323055,0.015394171001389623,2,clear_difference,5,79.81502388699528,0.006191767010022886,,,,,,,raw/PK03/workflow/default/deno,
+PK04,Packages,full,workflow,default,enojs,PASS,seconds,seconds,lower,0.03828263300238177,0.03709940800035838,0.042166948987869546,2,clear_difference,5,199.10038512940918,0.025483373989118263,,,,,,,raw/PK04/workflow/default/enojs,
+PK04,Packages,full,workflow,default,node,PASS,seconds,seconds,lower,0.3077189909963636,0.2722880449873628,0.4105512469977839,3,clear_difference,5,2304.1937949492476,0.29491973198310006,,,,,,,raw/PK04/workflow/default/node,
+PK04,Packages,full,workflow,default,bun,FAILED_RUNTIME,seconds,seconds,lower,,,,,not_ranked,0,,,,,,,,,raw/PK04/workflow/default/bun,"error: --offline: ""hono"" is not in the cache
+
+error: --offline: ""lodash-es"" is not in the cache
+
+error: --offline: ""zod"" is not in the cache"
+PK04,Packages,full,workflow,default,deno,PASS,seconds,seconds,lower,0.012799259013263509,0.011373360001016408,0.016967742005363107,1,leader,5,0.0,0.0,,,,,,,raw/PK04/workflow/default/deno,

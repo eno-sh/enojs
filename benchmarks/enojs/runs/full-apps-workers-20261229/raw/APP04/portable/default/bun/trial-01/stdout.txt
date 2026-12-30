@@ -1,0 +1,1 @@
+RESULT {"elapsed_seconds":0.673302917,"operations":2128357,"digest":"131100d4671cbb9e06bfa42bde08dc854c07b229e96a1a9b6a50dd090eb4770d","primary_value":0.673302917}

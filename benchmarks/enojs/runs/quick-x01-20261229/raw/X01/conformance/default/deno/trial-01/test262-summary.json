@@ -1,0 +1,68 @@
+{
+  "test262_commit": "3bdf15a6e251c469fea90cc613486b84272785a7",
+  "total_discovered_tests": 20698,
+  "sampled_tests": 200,
+  "eligible_attempted": 198,
+  "passed": 186,
+  "failed": 12,
+  "unsupported_or_host_dependent": 2,
+  "pass_percentage": 93.93939393939394,
+  "non_pass_sample": [
+    {
+      "test": "test/language/expressions/dynamic-import/namespace/promise-then-ns-prevent-extensions-object.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/for-of/head-await-using-bound-names-in-stmt.js",
+      "outcome": "UNSUPPORTED"
+    },
+    {
+      "test": "test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-await-expression.js",
+      "outcome": "UNSUPPORTED"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/assignment-expression/lhs-eq-assign-expr-nostrict.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/generators/named-yield-identifier-spread-non-strict.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/generators/yield-as-generator-declaration-binding-identifier.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/assignment/dstr/ident-name-prop-name-literal-with-escaped.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/namespace/await-ns-delete-exported-init-no-strict.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/with/S12.10_A3.8_T4.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/syntax/valid/nested-function-return-import-source-script-code-valid.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-forstatement.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/for/tco-const-body.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/for-of/scope-head-var-none.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-instn-iee-err-ambiguous-import.js",
+      "outcome": "FAIL"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_v2.mjs"
+  ],
+  "elapsed_seconds": 0.059762121993117034,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 59.762121993117034,
+  "raw_path": "raw/P02/portable/default/node/trial-16",
+  "reason": "",
+  "status": "PASS",
+  "trial": 16,
+  "valid_operations": 1
+}

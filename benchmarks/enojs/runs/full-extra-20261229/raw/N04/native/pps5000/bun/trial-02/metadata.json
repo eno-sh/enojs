@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "/var/tmp/enojs-benchmark-pack-20261229/net_echo_servers.mjs"
+  ],
+  "elapsed_seconds": 10.501280753,
+  "failed_operations": 0,
+  "metrics": {
+    "loss_percent": {
+      "unit": "percent",
+      "value": 0
+    },
+    "server_sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 26.5625
+    }
+  },
+  "primary_value": 0.064386,
+  "raw_path": "raw/N04/native/pps5000/bun/trial-02",
+  "reason": "",
+  "status": "PASS",
+  "trial": 2,
+  "valid_operations": 50000
+}

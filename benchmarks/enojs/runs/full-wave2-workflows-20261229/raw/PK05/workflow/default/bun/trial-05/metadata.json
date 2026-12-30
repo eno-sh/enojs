@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "install",
+    "--ignore-scripts",
+    "--registry",
+    "http://127.0.0.1:40445"
+  ],
+  "elapsed_seconds": 0.013360038996324874,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 0.013360038996324874,
+  "raw_path": "raw/PK05/workflow/default/bun/trial-05",
+  "reason": "",
+  "status": "PASS",
+  "trial": 5,
+  "valid_operations": 10
+}

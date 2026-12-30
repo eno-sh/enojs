@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/t02/param_prop.ts"
+  ],
+  "elapsed_seconds": 0.004135403010877781,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 4.135403010877781,
+  "raw_path": "raw/T02/native/param_prop/bun/trial-04",
+  "reason": "",
+  "status": "PASS",
+  "trial": 4,
+  "valid_operations": 1
+}

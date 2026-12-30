@@ -1,0 +1,10 @@
+{
+  "default": {
+    "read_allowed": true,
+    "write_allowed": true,
+    "env_allowed": true
+  },
+  "explicit_enforcement": {
+    "note": "bun does not expose Deno/Node-style fs sandbox flags"
+  }
+}

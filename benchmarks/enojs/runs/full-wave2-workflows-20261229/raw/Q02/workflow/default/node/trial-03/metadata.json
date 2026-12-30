@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "--test",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_node_suay5qt5/int_00.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_node_suay5qt5/int_01.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_node_suay5qt5/int_02.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_node_suay5qt5/int_03.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_node_suay5qt5/int_04.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_node_suay5qt5/int_05.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_node_suay5qt5/int_06.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_node_suay5qt5/int_07.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_node_suay5qt5/int_08.test.mjs",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q02_node_suay5qt5/int_09.test.mjs"
+  ],
+  "elapsed_seconds": 0.3642550329968799,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 0.3642550329968799,
+  "raw_path": "raw/Q02/workflow/default/node/trial-03",
+  "reason": "",
+  "status": "PASS",
+  "trial": 3,
+  "valid_operations": 100
+}

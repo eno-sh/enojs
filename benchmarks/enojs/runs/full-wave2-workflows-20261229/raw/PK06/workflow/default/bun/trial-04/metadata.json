@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "run",
+    "build"
+  ],
+  "elapsed_seconds": 0.7226247470098315,
+  "failed_operations": 0,
+  "metrics": {
+    "p95_ms": {
+      "unit": "ms",
+      "value": 25.909784002578817
+    }
+  },
+  "primary_value": 24.019037999096327,
+  "raw_path": "raw/PK06/workflow/default/bun/trial-04",
+  "reason": "",
+  "status": "PASS",
+  "trial": 4,
+  "valid_operations": 30
+}

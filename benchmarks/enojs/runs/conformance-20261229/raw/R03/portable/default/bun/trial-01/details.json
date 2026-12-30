@@ -1,0 +1,32 @@
+[
+  {
+    "name": "esm_to_cjs_default",
+    "passed": true,
+    "output": "33\n"
+  },
+  {
+    "name": "esm_to_cjs_named",
+    "passed": true,
+    "output": "33\n"
+  },
+  {
+    "name": "cjs_require_esm",
+    "passed": true,
+    "output": "77\n"
+  },
+  {
+    "name": "conditional_exports",
+    "passed": true,
+    "output": "import:require\n"
+  },
+  {
+    "name": "esm_cycle",
+    "passed": true,
+    "output": "4\n"
+  },
+  {
+    "name": "cjs_cycle",
+    "passed": true,
+    "output": "30\n"
+  }
+]

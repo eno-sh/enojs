@@ -1,0 +1,1 @@
+RESULT {"case":"N01","variant":"c1","operations":2000,"failed_operations":0,"elapsed_seconds":0.08998613600000001,"primary_value":22225.64595950647,"valid":true,"metrics":{"warmup_valid":200,"warmup_failed":0}}

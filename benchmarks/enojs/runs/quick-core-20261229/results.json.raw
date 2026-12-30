@@ -1,0 +1,2210 @@
+{
+  "schema_version": "1.0",
+  "run_id": "quick-core-20261229",
+  "lock_sha256": "b6411260836c2c6384460557f9e9f29d0c4fc1fdaf13a30aa6ef12020215628b",
+  "manifest_sha256": "8f948aa9724bf0d32ade8ba44f9b0aac80bb2c9ddddd593df2e941bc84ed7bb3",
+  "environment_path": "environment.json",
+  "capabilities_path": "capabilities.json",
+  "measurement_config": {
+    "trials": 5,
+    "warmup_iterations_per_fresh_process": 5,
+    "seed": 20261229,
+    "runtime_order": "seeded randomized by trial block",
+    "primary_timer": "performance.now inside same fixed JavaScript workload",
+    "pre_registration_deviation": "Results were measured before the lock file was finalized; lock/source/fixture hashes were reconstructed from unchanged artifacts afterward. Retained as exploratory; not a strict pre-registered baseline."
+  },
+  "records": [
+    {
+      "case_id": "A01",
+      "category": "Async",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "enojs",
+      "status": "PASS",
+      "primary_metric": "valid steps/s",
+      "unit": "steps/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 4764427.185783403,
+          "raw_path": "raw/A01/portable/enojs/default/trial-01",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.020988882000000018,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.1619975819994579,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 94.7109375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 3338525.9653356145,
+          "raw_path": "raw/A01/portable/enojs/default/trial-02",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.029953339000000027,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.1972962089930661,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 95.859375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 3371314.2222295487,
+          "raw_path": "raw/A01/portable/enojs/default/trial-03",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.029662023000000006,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.19041233399912016,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 96.33984375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 3264727.7992388313,
+          "raw_path": "raw/A01/portable/enojs/default/trial-04",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.030630424999999975,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.20003025000187336,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 96.8515625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 3156026.0040131393,
+          "raw_path": "raw/A01/portable/enojs/default/trial-05",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.031685417,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.20184186800179305,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 95.80078125,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/A01/portable/enojs/default",
+      "summary": {
+        "median": 3338525.9653356145,
+        "ci95_low": 3156026.0040131393,
+        "ci95_high": 4764427.185783403,
+        "rank": 4,
+        "valid_trials": 5,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 79.71262903277668,
+        "metrics": {
+          "min": {
+            "value": 3156026.0040131393,
+            "unit": "steps/s"
+          },
+          "max": {
+            "value": 4764427.185783403,
+            "unit": "steps/s"
+          },
+          "iqr": {
+            "value": 106586.42299071746,
+            "unit": "steps/s"
+          },
+          "mad": {
+            "value": 73798.16609678324,
+            "unit": "steps/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "A01",
+      "category": "Async",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "node",
+      "status": "PASS",
+      "primary_metric": "valid steps/s",
+      "unit": "steps/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 14336892.897101842,
+          "raw_path": "raw/A01/portable/node/default/trial-01",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.006975011999999992,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.12199958600103855,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 152.015625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 12573397.206191143,
+          "raw_path": "raw/A01/portable/node/default/trial-02",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.007953299999999998,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.12129193500004476,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 151.26171875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 11857049.982564203,
+          "raw_path": "raw/A01/portable/node/default/trial-03",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.008433801000000003,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.11401198500243481,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 150.63671875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 15000939.808879042,
+          "raw_path": "raw/A01/portable/node/default/trial-04",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.006666248999999993,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.10745082300127251,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 150.82421875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 15044469.194267899,
+          "raw_path": "raw/A01/portable/node/default/trial-05",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.00664696099999999,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.10515887600195128,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 150.71484375,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/A01/portable/node/default",
+      "summary": {
+        "median": 14336892.897101842,
+        "ci95_low": 11857049.982564203,
+        "ci95_high": 15044469.194267899,
+        "rank": 3,
+        "valid_trials": 5,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 12.87835777200104,
+        "metrics": {
+          "min": {
+            "value": 11857049.982564203,
+            "unit": "steps/s"
+          },
+          "max": {
+            "value": 15044469.194267899,
+            "unit": "steps/s"
+          },
+          "iqr": {
+            "value": 2427542.602687899,
+            "unit": "steps/s"
+          },
+          "mad": {
+            "value": 707576.2971660569,
+            "unit": "steps/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "A01",
+      "category": "Async",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "bun",
+      "status": "PASS",
+      "primary_metric": "valid steps/s",
+      "unit": "steps/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 30724401.5040209,
+          "raw_path": "raw/A01/portable/bun/default/trial-01",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.003254742,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.042066458001499996,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 49.7578125,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 9615735.95958314,
+          "raw_path": "raw/A01/portable/bun/default/trial-02",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.010399619999999998,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.08584164000058081,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 55.21875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 16243720.7866834,
+          "raw_path": "raw/A01/portable/bun/default/trial-03",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.0061562249999999995,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.058497435005847365,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 56.83984375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 24259932.562239468,
+          "raw_path": "raw/A01/portable/bun/default/trial-04",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.004122022999999999,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.047355142000014894,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 52.78125,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 6361967.85081338,
+          "raw_path": "raw/A01/portable/bun/default/trial-05",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.015718407,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.09475446999567794,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 59.109375,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/A01/portable/bun/default",
+      "summary": {
+        "median": 16243720.7866834,
+        "ci95_low": 6361967.85081338,
+        "ci95_high": 30724401.5040209,
+        "rank": 2,
+        "valid_trials": 5,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 1.29105092812578,
+        "metrics": {
+          "min": {
+            "value": 6361967.85081338,
+            "unit": "steps/s"
+          },
+          "max": {
+            "value": 30724401.5040209,
+            "unit": "steps/s"
+          },
+          "iqr": {
+            "value": 14644196.602656327,
+            "unit": "steps/s"
+          },
+          "mad": {
+            "value": 8016211.775556069,
+            "unit": "steps/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "A01",
+      "category": "Async",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "deno",
+      "status": "PASS",
+      "primary_metric": "valid steps/s",
+      "unit": "steps/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 15652580.335694632,
+          "raw_path": "raw/A01/portable/deno/default/trial-01",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.006388722999999999,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.12257674199645407,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 138.19921875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 16456178.431051524,
+          "raw_path": "raw/A01/portable/deno/default/trial-02",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.0060767449999999884,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.1023414800001774,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 136.59765625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 16336930.235263204,
+          "raw_path": "raw/A01/portable/deno/default/trial-03",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.00612110100000001,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.10935680299735395,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 137.77734375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 16697713.281561516,
+          "raw_path": "raw/A01/portable/deno/default/trial-04",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.005988844,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.10168132900435012,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 137.2109375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 16928376.546682287,
+          "raw_path": "raw/A01/portable/deno/default/trial-05",
+          "valid_operations": 100000,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.005907240999999999,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.0985618999984581,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 137.37109375,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/A01/portable/deno/default",
+      "summary": {
+        "median": 16456178.431051524,
+        "ci95_low": 15652580.335694632,
+        "ci95_high": 16928376.546682287,
+        "rank": 1,
+        "valid_trials": 5,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "metrics": {
+          "min": {
+            "value": 15652580.335694632,
+            "unit": "steps/s"
+          },
+          "max": {
+            "value": 16928376.546682287,
+            "unit": "steps/s"
+          },
+          "iqr": {
+            "value": 360783.046298312,
+            "unit": "steps/s"
+          },
+          "mad": {
+            "value": 241534.85050999187,
+            "unit": "steps/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "C01",
+      "category": "CPU",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "enojs",
+      "status": "PASS",
+      "primary_metric": "MiB/s",
+      "unit": "MiB/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 302.1991712261848,
+          "raw_path": "raw/C01/portable/enojs/default/trial-01",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.08306702799999993,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.5308230009977706,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 72.46875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 291.8394894280704,
+          "raw_path": "raw/C01/portable/enojs/default/trial-02",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.08601573100000007,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.5335376329967403,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 72.96875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 288.5979561465146,
+          "raw_path": "raw/C01/portable/enojs/default/trial-03",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.08698185999999998,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.5467349989994545,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 72.99609375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 286.4208290058995,
+          "raw_path": "raw/C01/portable/enojs/default/trial-04",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.08764302199999992,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.5433753489996889,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 71.71875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 278.46850162976125,
+          "raw_path": "raw/C01/portable/enojs/default/trial-05",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.09014587600000004,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.5744179229950532,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 70.30078125,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/C01/portable/enojs/default",
+      "summary": {
+        "median": 288.5979561465146,
+        "ci95_low": 278.46850162976125,
+        "ci95_high": 302.1991712261848,
+        "rank": 2,
+        "valid_trials": 5,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 32.481874956456416,
+        "metrics": {
+          "min": {
+            "value": 278.46850162976125,
+            "unit": "MiB/s"
+          },
+          "max": {
+            "value": 302.1991712261848,
+            "unit": "MiB/s"
+          },
+          "iqr": {
+            "value": 5.418660422170888,
+            "unit": "MiB/s"
+          },
+          "mad": {
+            "value": 3.241533281555803,
+            "unit": "MiB/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "C01",
+      "category": "CPU",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "node",
+      "status": "PASS",
+      "primary_metric": "MiB/s",
+      "unit": "MiB/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 250.28809116428747,
+          "raw_path": "raw/C01/portable/node/default/trial-01",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.100295571,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.661016407997522,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 95.3046875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 242.9946940092881,
+          "raw_path": "raw/C01/portable/node/default/trial-02",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.10330590599999993,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.6714677050040336,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 95.55859375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 246.80424981806615,
+          "raw_path": "raw/C01/portable/node/default/trial-03",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.10171132399999999,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.7029684340013773,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 95.6484375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 236.9543079048731,
+          "raw_path": "raw/C01/portable/node/default/trial-04",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.10593935699999997,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.689224269000988,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 94.87890625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 242.03872615664758,
+          "raw_path": "raw/C01/portable/node/default/trial-05",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.10371392800000001,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.6939891960064415,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 95.7734375,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/C01/portable/node/default",
+      "summary": {
+        "median": 242.9946940092881,
+        "ci95_low": 236.9543079048731,
+        "ci95_high": 250.28809116428747,
+        "rank": 4,
+        "valid_trials": 5,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 43.15085819004381,
+        "metrics": {
+          "min": {
+            "value": 236.9543079048731,
+            "unit": "MiB/s"
+          },
+          "max": {
+            "value": 250.28809116428747,
+            "unit": "MiB/s"
+          },
+          "iqr": {
+            "value": 4.76552366141857,
+            "unit": "MiB/s"
+          },
+          "mad": {
+            "value": 3.8095558087780432,
+            "unit": "MiB/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "C01",
+      "category": "CPU",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "bun",
+      "status": "PASS",
+      "primary_metric": "MiB/s",
+      "unit": "MiB/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 459.4740725753398,
+          "raw_path": "raw/C01/portable/bun/default/trial-01",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.05463374000000005,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.3504356639969046,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 59.61328125,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 420.5170545515117,
+          "raw_path": "raw/C01/portable/bun/default/trial-02",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.05969505099999998,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.3667587590025505,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 59.27734375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 433.7659985779974,
+          "raw_path": "raw/C01/portable/bun/default/trial-03",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.057871726000000026,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.38683698599925265,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 58.8671875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 427.43775239669776,
+          "raw_path": "raw/C01/portable/bun/default/trial-04",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.058728521,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.3737499349954305,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 58.8203125,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 395.0105512413624,
+          "raw_path": "raw/C01/portable/bun/default/trial-05",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.063549662,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.3960030039961566,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 60.859375,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/C01/portable/bun/default",
+      "summary": {
+        "median": 427.43775239669776,
+        "ci95_low": 395.0105512413624,
+        "ci95_high": 459.4740725753398,
+        "rank": 1,
+        "valid_trials": 5,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "metrics": {
+          "min": {
+            "value": 395.0105512413624,
+            "unit": "MiB/s"
+          },
+          "max": {
+            "value": 459.4740725753398,
+            "unit": "MiB/s"
+          },
+          "iqr": {
+            "value": 13.248944026485674,
+            "unit": "MiB/s"
+          },
+          "mad": {
+            "value": 6.920697845186055,
+            "unit": "MiB/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "C01",
+      "category": "CPU",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "deno",
+      "status": "PASS",
+      "primary_metric": "MiB/s",
+      "unit": "MiB/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 270.09533401238014,
+          "raw_path": "raw/C01/portable/deno/default/trial-01",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.09294046900000001,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.6018851820044802,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 82.22265625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 267.4720348313309,
+          "raw_path": "raw/C01/portable/deno/default/trial-02",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.09385200599999996,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.6209042510017753,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 82.8515625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 272.6372662064809,
+          "raw_path": "raw/C01/portable/deno/default/trial-03",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.09207393899999994,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.6195312209965778,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 81.859375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 269.0345460502382,
+          "raw_path": "raw/C01/portable/deno/default/trial-04",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.09330692800000003,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.620567765996384,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 82.78125,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 268.39492472815033,
+          "raw_path": "raw/C01/portable/deno/default/trial-05",
+          "valid_operations": 30,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.093529291,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.6169183110032463,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 82.71875,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/C01/portable/deno/default",
+      "summary": {
+        "median": 269.0345460502382,
+        "ci95_low": 267.4720348313309,
+        "ci95_high": 272.6372662064809,
+        "rank": 3,
+        "valid_trials": 5,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 37.058777671900216,
+        "metrics": {
+          "min": {
+            "value": 267.4720348313309,
+            "unit": "MiB/s"
+          },
+          "max": {
+            "value": 272.6372662064809,
+            "unit": "MiB/s"
+          },
+          "iqr": {
+            "value": 1.7004092842298064,
+            "unit": "MiB/s"
+          },
+          "mad": {
+            "value": 1.0607879621419443,
+            "unit": "MiB/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "C02",
+      "category": "CPU",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "enojs",
+      "status": "PASS",
+      "primary_metric": "iterations/s",
+      "unit": "iterations/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 60.83584681704109,
+          "raw_path": "raw/C02/portable/enojs/default/trial-01",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.016437677000000008,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.23477176100277575,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 131.97265625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 53.27109280905779,
+          "raw_path": "raw/C02/portable/enojs/default/trial-02",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.01877190699999997,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.23579183199763065,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 131.0546875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 64.70891567852375,
+          "raw_path": "raw/C02/portable/enojs/default/trial-03",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.015453821000000005,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.23737618800078053,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 129.5078125,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 55.01226058251597,
+          "raw_path": "raw/C02/portable/enojs/default/trial-04",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.01817776600000002,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.23156801600271137,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 128.2109375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 66.19329634010646,
+          "raw_path": "raw/C02/portable/enojs/default/trial-05",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.015107269999999999,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.2279486170009477,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 132.234375,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/C02/portable/enojs/default",
+      "summary": {
+        "median": 60.83584681704109,
+        "ci95_low": 53.27109280905779,
+        "ci95_high": 66.19329634010646,
+        "rank": 2,
+        "valid_trials": 5,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 5.719488222088881,
+        "metrics": {
+          "min": {
+            "value": 53.27109280905779,
+            "unit": "iterations/s"
+          },
+          "max": {
+            "value": 66.19329634010646,
+            "unit": "iterations/s"
+          },
+          "iqr": {
+            "value": 9.696655096007781,
+            "unit": "iterations/s"
+          },
+          "mad": {
+            "value": 5.35744952306537,
+            "unit": "iterations/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "C02",
+      "category": "CPU",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "node",
+      "status": "PASS",
+      "primary_metric": "iterations/s",
+      "unit": "iterations/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 60.10440375349604,
+          "raw_path": "raw/C02/portable/node/default/trial-01",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.016637715999999983,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.28253022800345207,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 162.06640625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 59.76765801089527,
+          "raw_path": "raw/C02/portable/node/default/trial-02",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.016731457000000005,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.2759440390000236,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 163.62109375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 59.731404598314654,
+          "raw_path": "raw/C02/portable/node/default/trial-03",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.016741612000000003,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.2756433679969632,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 163.0078125,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 58.01326833062643,
+          "raw_path": "raw/C02/portable/node/default/trial-04",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.017237436000000002,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.2846945249984856,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 162.62109375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 56.45153232321602,
+          "raw_path": "raw/C02/portable/node/default/trial-05",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.01771431099999998,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.2916119309957139,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 163.640625,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/C02/portable/node/default",
+      "summary": {
+        "median": 59.731404598314654,
+        "ci95_low": 56.45153232321602,
+        "ci95_high": 60.10440375349604,
+        "rank": 3,
+        "valid_trials": 5,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 7.431100422109939,
+        "metrics": {
+          "min": {
+            "value": 56.45153232321602,
+            "unit": "iterations/s"
+          },
+          "max": {
+            "value": 60.10440375349604,
+            "unit": "iterations/s"
+          },
+          "iqr": {
+            "value": 1.7543896802688366,
+            "unit": "iterations/s"
+          },
+          "mad": {
+            "value": 0.3729991551813825,
+            "unit": "iterations/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "C02",
+      "category": "CPU",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "bun",
+      "status": "PASS",
+      "primary_metric": "iterations/s",
+      "unit": "iterations/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 67.38653455311953,
+          "raw_path": "raw/C02/portable/bun/default/trial-01",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.014839759999999985,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.16570734699780587,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 84.05859375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 64.5264282828111,
+          "raw_path": "raw/C02/portable/bun/default/trial-02",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.015497525999999994,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.1735359399972367,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 81.8671875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 63.942143102772015,
+          "raw_path": "raw/C02/portable/bun/default/trial-03",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.015639138000000004,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.17324263000045903,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 80.78515625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 65.65455357661048,
+          "raw_path": "raw/C02/portable/bun/default/trial-04",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.015231236000000025,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.17946066600416088,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 82.61328125,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 64.20854524561095,
+          "raw_path": "raw/C02/portable/bun/default/trial-05",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.015574250999999975,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.173039624998637,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 88.37890625,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/C02/portable/bun/default",
+      "summary": {
+        "median": 64.5264282828111,
+        "ci95_low": 63.942143102772015,
+        "ci95_high": 67.38653455311953,
+        "rank": 1,
+        "valid_trials": 5,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "metrics": {
+          "min": {
+            "value": 63.942143102772015,
+            "unit": "iterations/s"
+          },
+          "max": {
+            "value": 67.38653455311953,
+            "unit": "iterations/s"
+          },
+          "iqr": {
+            "value": 1.4460083309995326,
+            "unit": "iterations/s"
+          },
+          "mad": {
+            "value": 0.5842851800390818,
+            "unit": "iterations/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "C02",
+      "category": "CPU",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "deno",
+      "status": "PASS",
+      "primary_metric": "iterations/s",
+      "unit": "iterations/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 57.612265420859025,
+          "raw_path": "raw/C02/portable/deno/default/trial-01",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.017357415000000005,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.26869812000222737,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 111.8359375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 58.12200366540606,
+          "raw_path": "raw/C02/portable/deno/default/trial-02",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.017205187999999993,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.2572298380036955,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 111.72265625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 58.35615156119627,
+          "raw_path": "raw/C02/portable/deno/default/trial-03",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.017136154000000004,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.264206132000254,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 112.90625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 57.7187317717031,
+          "raw_path": "raw/C02/portable/deno/default/trial-04",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.017325397999999978,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.2783978700026637,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 112.6953125,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 57.62064091208401,
+          "raw_path": "raw/C02/portable/deno/default/trial-05",
+          "valid_operations": 1,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.017354892000000007,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.2681000130032771,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 111.984375,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/C02/portable/deno/default",
+      "summary": {
+        "median": 57.7187317717031,
+        "ci95_low": 57.612265420859025,
+        "ci95_high": 58.35615156119627,
+        "rank": 4,
+        "valid_trials": 5,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 10.550245368100546,
+        "metrics": {
+          "min": {
+            "value": 57.612265420859025,
+            "unit": "iterations/s"
+          },
+          "max": {
+            "value": 58.35615156119627,
+            "unit": "iterations/s"
+          },
+          "iqr": {
+            "value": 0.5013627533220486,
+            "unit": "iterations/s"
+          },
+          "mad": {
+            "value": 0.10646635084407308,
+            "unit": "iterations/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "I01",
+      "category": "Filesystem",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "enojs",
+      "status": "PASS",
+      "primary_metric": "MiB/s",
+      "unit": "MiB/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 1572.4649592154194,
+          "raw_path": "raw/I01/portable/enojs/default/trial-01",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.04070042999999998,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.2601419260026887,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 37.921875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 1594.2270646647892,
+          "raw_path": "raw/I01/portable/enojs/default/trial-02",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.040144846,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.25918293699942296,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 37.8046875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 1585.231272114905,
+          "raw_path": "raw/I01/portable/enojs/default/trial-03",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.040372658,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.2613544250052655,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 36.9765625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 1598.3960495242034,
+          "raw_path": "raw/I01/portable/enojs/default/trial-04",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.04004013900000001,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.25828680300037377,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 37.1015625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 1596.363284891606,
+          "raw_path": "raw/I01/portable/enojs/default/trial-05",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.040091125000000005,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.25989996299904305,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 37.60546875,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/I01/portable/enojs/default",
+      "summary": {
+        "median": 1594.2270646647892,
+        "ci95_low": 1572.4649592154194,
+        "ci95_high": 1598.3960495242034,
+        "rank": 4,
+        "valid_trials": 5,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 14.492460626203377,
+        "metrics": {
+          "min": {
+            "value": 1572.4649592154194,
+            "unit": "MiB/s"
+          },
+          "max": {
+            "value": 1598.3960495242034,
+            "unit": "MiB/s"
+          },
+          "iqr": {
+            "value": 11.132012776701004,
+            "unit": "MiB/s"
+          },
+          "mad": {
+            "value": 4.168984859414195,
+            "unit": "MiB/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "I01",
+      "category": "Filesystem",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "node",
+      "status": "PASS",
+      "primary_metric": "MiB/s",
+      "unit": "MiB/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 1854.7440396713532,
+          "raw_path": "raw/I01/portable/node/default/trial-01",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.03450610899999998,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.24281900299683912,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 56.3515625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 1860.1976587901054,
+          "raw_path": "raw/I01/portable/node/default/trial-02",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.034404946,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.24581703900184948,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 56.703125,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 1863.6706840320778,
+          "raw_path": "raw/I01/portable/node/default/trial-03",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.03434083100000001,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.2430402449972462,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 56.29296875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 1858.462137100785,
+          "raw_path": "raw/I01/portable/node/default/trial-04",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.03443707499999999,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.23819840099895373,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 56.3515625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 1858.7837815074013,
+          "raw_path": "raw/I01/portable/node/default/trial-05",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.034431116000000005,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.24364591199991992,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 56.37109375,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/I01/portable/node/default",
+      "summary": {
+        "median": 1858.7837815074013,
+        "ci95_low": 1854.7440396713532,
+        "ci95_high": 1863.6706840320778,
+        "rank": 2,
+        "valid_trials": 5,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 0.3027668345109373,
+        "metrics": {
+          "min": {
+            "value": 1854.7440396713532,
+            "unit": "MiB/s"
+          },
+          "max": {
+            "value": 1863.6706840320778,
+            "unit": "MiB/s"
+          },
+          "iqr": {
+            "value": 1.7355216893204215,
+            "unit": "MiB/s"
+          },
+          "mad": {
+            "value": 1.4138772827041066,
+            "unit": "MiB/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "I01",
+      "category": "Filesystem",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "bun",
+      "status": "PASS",
+      "primary_metric": "MiB/s",
+      "unit": "MiB/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 1862.6125352659485,
+          "raw_path": "raw/I01/portable/bun/default/trial-01",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.03436034000000001,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.23130055500223534,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 27.6328125,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 1864.4286531221742,
+          "raw_path": "raw/I01/portable/bun/default/trial-02",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.034326870000000016,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.21806516200012993,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 27.88671875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 1871.4562769184495,
+          "raw_path": "raw/I01/portable/bun/default/trial-03",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.034197967,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.2190280270006042,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 27.9765625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 1867.8302860217275,
+          "raw_path": "raw/I01/portable/bun/default/trial-04",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.034264354999999996,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.21888250899792183,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 27.83984375,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 1862.7961023552903,
+          "raw_path": "raw/I01/portable/bun/default/trial-05",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.034356954,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.218929748996743,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 27.9296875,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/I01/portable/bun/default",
+      "summary": {
+        "median": 1864.4286531221742,
+        "ci95_low": 1862.6125352659485,
+        "ci95_high": 1871.4562769184495,
+        "rank": 1,
+        "valid_trials": 5,
+        "comparison": "leader",
+        "gap_to_leader_pct": 0.0,
+        "metrics": {
+          "min": {
+            "value": 1862.6125352659485,
+            "unit": "MiB/s"
+          },
+          "max": {
+            "value": 1871.4562769184495,
+            "unit": "MiB/s"
+          },
+          "iqr": {
+            "value": 5.0341836664372295,
+            "unit": "MiB/s"
+          },
+          "mad": {
+            "value": 1.8161178562256737,
+            "unit": "MiB/s"
+          }
+        }
+      }
+    },
+    {
+      "case_id": "I01",
+      "category": "Filesystem",
+      "tier": "quick",
+      "track": "portable",
+      "variant": "default",
+      "runtime": "deno",
+      "status": "PASS",
+      "primary_metric": "MiB/s",
+      "unit": "MiB/s",
+      "direction": "higher",
+      "samples": [
+        {
+          "trial": 1,
+          "status": "PASS",
+          "primary_value": 1839.208570160175,
+          "raw_path": "raw/I01/portable/deno/default/trial-01",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.03479757599999999,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.254844980998314,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 48.86328125,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 2,
+          "status": "PASS",
+          "primary_value": 1828.28062747848,
+          "raw_path": "raw/I01/portable/deno/default/trial-02",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.035005567000000015,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.24794707499677315,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 49.34765625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 3,
+          "status": "PASS",
+          "primary_value": 1841.7385966308727,
+          "raw_path": "raw/I01/portable/deno/default/trial-03",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.034749774000000004,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.24298854699736694,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 48.91015625,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 4,
+          "status": "PASS",
+          "primary_value": 1856.0423400378618,
+          "raw_path": "raw/I01/portable/deno/default/trial-04",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.034481971999999986,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.24248931799957063,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 49.01171875,
+              "unit": "MiB"
+            }
+          }
+        },
+        {
+          "trial": 5,
+          "status": "PASS",
+          "primary_value": 1846.2059659684232,
+          "raw_path": "raw/I01/portable/deno/default/trial-05",
+          "valid_operations": 67108864,
+          "failed_operations": 0,
+          "elapsed_seconds": 0.034665688000000014,
+          "metrics": {
+            "process_wall_seconds": {
+              "value": 0.24544470100227045,
+              "unit": "seconds"
+            },
+            "sampled_peak_rss_mib": {
+              "value": 48.92578125,
+              "unit": "MiB"
+            }
+          }
+        }
+      ],
+      "evidence_path": "raw/I01/portable/deno/default",
+      "summary": {
+        "median": 1841.7385966308727,
+        "ci95_low": 1828.28062747848,
+        "ci95_high": 1856.0423400378618,
+        "rank": 3,
+        "valid_trials": 5,
+        "comparison": "inconclusive",
+        "gap_to_leader_pct": 1.2169978429211894,
+        "metrics": {
+          "min": {
+            "value": 1828.28062747848,
+            "unit": "MiB/s"
+          },
+          "max": {
+            "value": 1856.0423400378618,
+            "unit": "MiB/s"
+          },
+          "iqr": {
+            "value": 6.997395808248257,
+            "unit": "MiB/s"
+          },
+          "mad": {
+            "value": 4.467369337550508,
+            "unit": "MiB/s"
+          }
+        }
+      }
+    }
+  ]
+}\n

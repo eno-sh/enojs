@@ -1,0 +1,1 @@
+Compiled /var/tmp/enojs-benchmark-pack-20261229/work_tmp/p05_enojs__ow6o6o3/app_enojs (70026454 bytes)

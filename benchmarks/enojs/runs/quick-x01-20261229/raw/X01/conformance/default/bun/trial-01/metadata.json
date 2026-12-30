@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 78.78787878787878,
+  "raw_path": "raw/X01/conformance/default/bun/trial-01",
+  "valid_operations": 156,
+  "failed_operations": 42,
+  "reason": "Seeded 200/20698 representative Test262 language tests (commit 3bdf15a6e251): eligible=198, pass=156, fail=42, skipped_host=2."
+}

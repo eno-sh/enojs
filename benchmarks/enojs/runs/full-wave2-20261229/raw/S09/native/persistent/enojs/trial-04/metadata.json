@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/server_wave2.mjs"
+  ],
+  "elapsed_seconds": 10.00049709,
+  "failed_operations": 16,
+  "metrics": {
+    "client_cpu_percent_of_4_cores": {
+      "unit": "percent",
+      "value": 0.01913404886556494
+    },
+    "p50_ms": {
+      "unit": "ms",
+      "value": 10000.078382
+    },
+    "p95_ms": {
+      "unit": "ms",
+      "value": 10000.348648
+    },
+    "p99_ms": {
+      "unit": "ms",
+      "value": 10000.348648
+    },
+    "server_sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 29.6953125
+    }
+  },
+  "primary_value": null,
+  "raw_path": "raw/S09/native/persistent/enojs/trial-04",
+  "reason": "Get \"https://127.0.0.1:32797/plain\": context deadline exceeded (Client.Timeout exceeded while awaiting headers); Get \"https://127.0.0.1:32797/plain\": context deadline exceeded (Client.Timeout exceeded while awaiting head",
+  "status": "FAILED_CORRECTNESS",
+  "trial": 4,
+  "valid_operations": 0
+}

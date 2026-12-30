@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/t02/enum.ts"
+  ],
+  "elapsed_seconds": 0.003887690996634774,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 3.887690996634774,
+  "raw_path": "raw/T02/native/enum/bun/trial-05",
+  "reason": "",
+  "status": "PASS",
+  "trial": 5,
+  "valid_operations": 1
+}

@@ -1,0 +1,12 @@
+Compile ../scratch/quick-startup/p01.mjs to ../work_tmp/p05_deno_4rf7arpx/app_deno
+Download https://dl.deno.land/release/v2.9.10/denort-x86_64-unknown-linux-gnu.zip
+
+Embedded Files
+
+app_deno
+└── p01.mjs (23B)
+
+Files: 1.46KB
+Metadata: 1.36KB
+Remote modules: 12B
+

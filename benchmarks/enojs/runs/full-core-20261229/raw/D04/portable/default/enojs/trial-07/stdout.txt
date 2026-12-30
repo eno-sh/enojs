@@ -1,0 +1,1 @@
+RESULT {"case":"D04","track":"portable","operations":5000,"elapsed_seconds":0.032748652000000024,"primary_value":152678.0399999364,"valid":true,"metrics":{"tx_count":500,"journal_mode":"wal"}}

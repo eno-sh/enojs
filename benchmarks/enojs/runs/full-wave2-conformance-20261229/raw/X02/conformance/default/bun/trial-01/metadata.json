@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 78.0701754385965,
+  "raw_path": "raw/X02/conformance/default/bun/trial-01",
+  "valid_operations": 89,
+  "failed_operations": 25,
+  "reason": "WPT commit 268d47fe0e5c selected applicable tests: eligible=114, pass=89, fail=25, browser_nonapplicable_filtered=57."
+}

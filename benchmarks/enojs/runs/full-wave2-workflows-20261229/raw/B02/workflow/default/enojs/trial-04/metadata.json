@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "compile",
+    "--help"
+  ],
+  "elapsed_seconds": 0.0,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/B02/workflow/default/enojs/trial-04",
+  "reason": "EnoJS has no browser ESM bundler with sourcemap/minify output.",
+  "status": "UNSUPPORTED",
+  "trial": 4,
+  "valid_operations": 0
+}

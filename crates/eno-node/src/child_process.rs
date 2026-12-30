@@ -2,7 +2,7 @@ use crate::events::{attach_emitter_methods, emit_native_event};
 use crate::stream_net_http::{create_readable_stream, set_writable_prototype};
 use eno_ext::host::runtime_host;
 use eno_js::{ErrorKind, JsRoot, JsValue, JsVm};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 #[cfg(unix)]
 use std::os::unix::io::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 #[cfg(unix)]
@@ -76,7 +76,7 @@ pub fn register_child_process(vm: &JsVm) -> Result<JsValue, JsValue> {
             .filter(|v| v.is_object_like())
             .and_then(|v| vm.get(v, "shell").ok())
             .is_some_and(|v| v.to_bool());
-        spawn_async(vm, &cmd, &cmd_args, opt, shell)
+        spawn_async(vm, &cmd, &cmd_args, opt, shell, None)
     })?;
 
     vm.set_method(obj, "exec", 1, |vm, _, args| {
@@ -90,7 +90,7 @@ pub fn register_child_process(vm: &JsVm) -> Result<JsValue, JsValue> {
             .and_then(|o| vm.get(o, "encoding").ok())
             .and_then(|v| v.as_string())
             .unwrap_or_else(|| "utf8".to_string());
-        let child = spawn_async(vm, &cmd_line, &[], opt, true)?;
+        let child = spawn_async(vm, &cmd_line, &[], opt, true, None)?;
         if let Some(callback) = cb {
             wire_exec_callback(vm, child, callback, enc)?;
         }
@@ -113,14 +113,127 @@ pub fn register_child_process(vm: &JsVm) -> Result<JsValue, JsValue> {
             .and_then(|o| vm.get(o, "encoding").ok())
             .and_then(|v| v.as_string())
             .unwrap_or_else(|| "utf8".to_string());
-        let child = spawn_async(vm, &cmd, &cmd_args, opt, false)?;
+        let child = spawn_async(vm, &cmd, &cmd_args, opt, false, None)?;
         if let Some(callback) = cb {
             wire_exec_callback(vm, child, callback, enc)?;
         }
         Ok(child)
     })?;
 
+    vm.set_method(obj, "fork", 1, |vm, _, args| {
+        #[cfg(unix)]
+        {
+            fork_async(vm, args)
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = args;
+            vm.throw_error("child_process.fork IPC is only supported on Unix")
+        }
+    })?;
+
     Ok(obj)
+}
+
+#[cfg(unix)]
+fn fork_async(vm: &JsVm, args: &[JsValue]) -> Result<JsValue, JsValue> {
+    use crate::fork_ipc::{self, Serialization};
+
+    let module = args.first().copied().unwrap_or_else(JsValue::undefined);
+    if !module.is_string() {
+        return vm.throw_type_error("fork requires a module path");
+    }
+    let module = vm.to_utf8(module)?;
+    let has_args = args.get(1).is_some_and(|v| v.is_array());
+    let child_args = if has_args {
+        extract_args_vec(vm, args.get(1).copied())?
+    } else {
+        Vec::new()
+    };
+    let options = args.get(if has_args { 2 } else { 1 })
+        .copied()
+        .filter(|v| v.is_object_like() && !v.is_function());
+    let current_exe = std::env::current_exe()
+        .map_err(|e| vm.create_error(ErrorKind::Error, &e.to_string(), None))?;
+    let executable = options
+        .and_then(|o| vm.get(o, "execPath").ok())
+        .and_then(|v| v.as_string())
+        .unwrap_or_else(|| current_exe.to_string_lossy().into_owned());
+    let target_exe = std::fs::canonicalize(&executable).unwrap_or_else(|_| executable.clone().into());
+    let actual_exe = std::fs::canonicalize(&current_exe).unwrap_or(current_exe);
+    if target_exe != actual_exe {
+        return vm.throw_error("fork IPC currently requires Eno as execPath");
+    }
+
+    let mode = match options
+        .and_then(|o| vm.get(o, "serialization").ok())
+        .and_then(|v| v.as_string())
+        .as_deref()
+    {
+        None | Some("json") => Serialization::Json,
+        Some("advanced") => Serialization::Advanced,
+        Some(_) => return vm.throw_type_error("fork serialization must be 'json' or 'advanced'"),
+    };
+    let silent = options
+        .and_then(|o| vm.get(o, "silent").ok())
+        .is_some_and(|v| v.to_bool());
+    let normalized = vm.create_object();
+    if let Some(o) = options {
+        for key in vm.keys(o)? {
+            vm.set(normalized, &key, vm.get(o, &key)?)?;
+        }
+    }
+
+    let stdio = options.and_then(|o| vm.get(o, "stdio").ok()).filter(|v| !v.is_undefined());
+    let mut slots = Vec::new();
+    let ipc_fd;
+    if let Some(value) = stdio.filter(|v| v.is_array()) {
+        let len = vm.array_len(value).unwrap_or(0);
+        let mut found = None;
+        for i in 0..len {
+            let entry = vm.get_index(value, i as u32)?;
+            if entry.as_string().as_deref() == Some("ipc") {
+                if i < 3 || found.is_some() {
+                    return vm.throw_error("fork requires exactly one IPC stdio entry after fd 2");
+                }
+                found = Some(i as u32);
+                slots.push(vm.string("pipe"));
+            } else {
+                slots.push(entry);
+            }
+        }
+        let Some(fd) = found else {
+            return vm.throw_error("fork requires an IPC stdio entry");
+        };
+        ipc_fd = fd;
+    } else {
+        let kind = stdio.and_then(|v| v.as_string())
+            .unwrap_or_else(|| if silent { "pipe" } else { "inherit" }.to_string());
+        if !matches!(kind.as_str(), "pipe" | "ignore" | "inherit") {
+            return vm.throw_type_error("Unsupported fork stdio option");
+        }
+        slots.extend((0..3).map(|_| vm.string(&kind)));
+        ipc_fd = 3;
+        slots.push(vm.string("pipe"));
+    }
+    vm.set(normalized, "stdio", vm.create_array(&slots))?;
+
+    let mut command_args = extract_args_vec(
+        vm,
+        options.and_then(|o| vm.get(o, "execArgv").ok()),
+    )?;
+    command_args.push(module);
+    command_args.extend(child_args);
+    let child = spawn_async(
+        vm,
+        &executable,
+        &command_args,
+        Some(normalized),
+        false,
+        Some((ipc_fd, mode.as_str())),
+    )?;
+    fork_ipc::attach_parent_channel(vm, child, ipc_fd, mode)?;
+    Ok(child)
 }
 
 fn wire_exec_callback(
@@ -131,6 +244,7 @@ fn wire_exec_callback(
 ) -> Result<(), JsValue> {
     let stdout_buf = Rc::new(RefCell::new(Vec::<u8>::new()));
     let stderr_buf = Rc::new(RefCell::new(Vec::<u8>::new()));
+    let callback_called = Rc::new(Cell::new(false));
 
     if let Ok(stdout_em) = vm.get(child, "stdout") {
         let sb = stdout_buf.clone();
@@ -155,20 +269,29 @@ fn wire_exec_callback(
         vm.call(on_fn, stderr_em, &[vm.string("data"), on_data])?;
     }
 
+    let error_cb = cb.clone();
+    let error_stdout = stdout_buf.clone();
+    let error_stderr = stderr_buf.clone();
+    let error_enc = enc.clone();
+    let error_called = callback_called.clone();
+    let on_error = vm.create_function("onError", 1, move |vm, _, a| {
+        if error_called.replace(true) {
+            return Ok(vm.undefined());
+        }
+        let error = a.first().copied().unwrap_or_else(JsValue::undefined);
+        let out_val = exec_output_value(vm, &error_stdout.borrow(), &error_enc)?;
+        let err_val = exec_output_value(vm, &error_stderr.borrow(), &error_enc)?;
+        let _ = vm.call(error_cb.value(), vm.undefined(), &[error, out_val, err_val]);
+        Ok(vm.undefined())
+    })?;
+
     let on_close = vm.create_function("onClose", 1, move |vm, _, a| {
+        if callback_called.replace(true) {
+            return Ok(vm.undefined());
+        }
         let code = a.first().and_then(|v| v.as_f64()).map_or(0, |n| n as i32);
-        let so_raw = stdout_buf.borrow().clone();
-        let se_raw = stderr_buf.borrow().clone();
-        let out_val = if enc == "buffer" {
-            make_buffer(vm, &so_raw)?
-        } else {
-            vm.string(&String::from_utf8_lossy(&so_raw))
-        };
-        let err_val = if enc == "buffer" {
-            make_buffer(vm, &se_raw)?
-        } else {
-            vm.string(&String::from_utf8_lossy(&se_raw))
-        };
+        let out_val = exec_output_value(vm, &stdout_buf.borrow(), &enc)?;
+        let err_val = exec_output_value(vm, &stderr_buf.borrow(), &enc)?;
         if code == 0 {
             let _ = vm.call(cb.value(), vm.undefined(), &[vm.null(), out_val, err_val]);
         } else {
@@ -179,8 +302,17 @@ fn wire_exec_callback(
         Ok(vm.undefined())
     })?;
     let on_fn = vm.get(child, "on")?;
+    vm.call(on_fn, child, &[vm.string("error"), on_error])?;
     vm.call(on_fn, child, &[vm.string("close"), on_close])?;
     Ok(())
+}
+
+fn exec_output_value(vm: &JsVm, bytes: &[u8], enc: &str) -> Result<JsValue, JsValue> {
+    if enc == "buffer" {
+        make_buffer(vm, bytes)
+    } else {
+        Ok(vm.string(&String::from_utf8_lossy(bytes)))
+    }
 }
 
 fn run_sync_cmd(
@@ -238,6 +370,7 @@ fn spawn_async(
     args: &[String],
     opt: Option<JsValue>,
     shell: bool,
+    fork_ipc: Option<(u32, &'static str)>,
 ) -> Result<JsValue, JsValue> {
     let mut c = if shell {
         if cfg!(windows) {
@@ -256,6 +389,14 @@ fn spawn_async(
     };
 
     apply_cmd_options(vm, &mut c, opt);
+    c.env_remove("ENO_FORK_IPC_FD");
+    c.env_remove("ENO_FORK_IPC_MODE");
+    c.env_remove("ENO_FORK_IPC_PARENT");
+    if let Some((fd, mode)) = fork_ipc {
+        c.env("ENO_FORK_IPC_FD", fd.to_string());
+        c.env("ENO_FORK_IPC_MODE", mode);
+        c.env("ENO_FORK_IPC_PARENT", std::process::id().to_string());
+    }
     #[cfg(unix)]
     let (in_piped, out_piped, err_piped, extra_specs) =
         configure_spawn_stdio_and_detached(vm, &mut c, opt);
@@ -327,16 +468,24 @@ fn spawn_async(
         Err(e) => {
             #[cfg(unix)]
             drop(extra_child_fds);
-            host.release_handle(h);
             vm.set(child_obj, "pid", vm.undefined())?;
             let ch_root = child_obj.root();
             let vm_c = vm.clone();
+            let host_c = host.clone();
             let cmd_s = cmd.to_string();
             let err_s = e.to_string();
+            let code = match e.kind() {
+                std::io::ErrorKind::NotFound => "ENOENT",
+                std::io::ErrorKind::PermissionDenied => "EACCES",
+                _ => "UNKNOWN",
+            };
+            let close_code = e.raw_os_error().map_or(-1, |errno| -errno);
             host.spawn_local(Box::pin(async move {
                 tokio::task::yield_now().await;
-                let err = vm_c.create_error(ErrorKind::Error, &format!("spawn {cmd_s} ENOENT: {err_s}"), Some("ENOENT"));
+                let err = vm_c.create_error(ErrorKind::Error, &format!("spawn {cmd_s} {code}: {err_s}"), Some(code));
                 let _ = emit_native_event(&vm_c, ch_root.value(), "error", &[err]);
+                let _ = emit_native_event(&vm_c, ch_root.value(), "close", &[vm_c.int32(close_code), vm_c.null()]);
+                host_c.release_handle(h);
                 vm_c.drain_microtasks();
             }));
             return Ok(child_obj);

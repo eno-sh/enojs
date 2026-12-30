@@ -1,0 +1,20 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 0.037416022998513654,
+  "raw_path": "raw/PK04/workflow/default/enojs/trial-01",
+  "valid_operations": 3,
+  "failed_operations": 0,
+  "elapsed_seconds": 0.037416022998513654,
+  "metrics": {
+    "node_modules_bytes": {
+      "value": 7497669,
+      "unit": "bytes"
+    }
+  },
+  "reason": "",
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "ci"
+  ]
+}

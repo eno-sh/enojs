@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/t02/enum.ts"
+  ],
+  "elapsed_seconds": 0.04584124099346809,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": null,
+  "reason": "file:///var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/t02/enum.ts:1\nenum Color { Red = 1, Green = 2, Blue = 4 }\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nconsole.log(\"ENUM_OK\", Color.Red + Color.Blue, Color[2]);\n\nSyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript",
+  "status": "UNSUPPORTED",
+  "valid_operations": 0
+}

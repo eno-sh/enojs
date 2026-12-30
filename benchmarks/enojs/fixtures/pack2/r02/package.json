@@ -1,0 +1,8 @@
+{
+  "name": "r02-subpath-fixture-root",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "subpath-fixture": "file:./node_modules/subpath-fixture"
+  }
+}

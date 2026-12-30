@@ -1,0 +1,118 @@
+{
+  "node_commit": "ff3476cae8c6f2b1bd40dc6e196156275b8e94a5",
+  "excluded_internal_tests": 133,
+  "eligible": 125,
+  "passed": 111,
+  "failed": 14,
+  "pass_percentage": 88.8,
+  "by_api": {
+    "fs": {
+      "pass": 13,
+      "fail": 2
+    },
+    "path": {
+      "pass": 14,
+      "fail": 1
+    },
+    "buffer": {
+      "pass": 13,
+      "fail": 2
+    },
+    "events": {
+      "pass": 5,
+      "fail": 0
+    },
+    "http": {
+      "pass": 14,
+      "fail": 1
+    },
+    "stream": {
+      "pass": 12,
+      "fail": 3
+    },
+    "crypto": {
+      "pass": 12,
+      "fail": 3
+    },
+    "net": {
+      "pass": 13,
+      "fail": 2
+    },
+    "worker_threads": {
+      "pass": 15,
+      "fail": 0
+    }
+  },
+  "non_pass_sample": [
+    {
+      "api": "fs",
+      "test": "test-fs-fchmod.js",
+      "err": "node:assert:456\n      throw err;\n      ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  Comparison {\n    cod"
+    },
+    {
+      "api": "fs",
+      "test": "test-fs-exists.js",
+      "err": "node:internal/assert/utils:146\n  throw error;\n  ^\n\nAssertionError [ERR_ASSERTION]: Missing expected exception.\n    at Object.<anonymous> (/var/tmp/enojs-benchma"
+    },
+    {
+      "api": "path",
+      "test": "test-path-glob.js",
+      "err": "node:internal/assert/utils:146\n  throw error;\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected a\\b\\c\\d\\e to match **/a/b/c/**/d/** on win32\n\nfalse !== true\n\n    at"
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-hash.js",
+      "err": "/var/tmp/enojs-benchmark-pack-20261229/scratch/upstream/node/test/parallel/test-buffer-hash.js:70\n  assert.strictEqual(rapidHash(input), unseeded);\n            "
+    },
+    {
+      "api": "buffer",
+      "test": "test-buffer-hash-tampering.js",
+      "err": "/var/tmp/enojs-benchmark-pack-20261229/scratch/upstream/node/test/parallel/test-buffer-hash-tampering.js:16\n  return rapidHash(input, seed);\n         ^\n\nTypeErr"
+    },
+    {
+      "api": "http",
+      "test": "test-http-server-request-timeout-keepalive.js",
+      "err": "TIMEOUT 15s"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-concurrent-next.js",
+      "err": "(node:362607) ExperimentalWarning: stream/iter is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warnin"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-throw-queued.js",
+      "err": "(node:362628) ExperimentalWarning: stream/iter is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warnin"
+    },
+    {
+      "api": "stream",
+      "test": "test-stream-iter-writable-interop.js",
+      "err": "(node:362695) ExperimentalWarning: stream/iter is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warnin"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-dh-curves.js",
+      "err": "node:internal/assert/utils:146\n  throw error;\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ [Function: depre"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-hash-hmac-constructor.js",
+      "err": "node:internal/assert/utils:146\n  throw error;\n  ^\n\nAssertionError [ERR_ASSERTION]: Missing expected exception (TypeError).\n    at Object.<anonymous> (/var/tmp/e"
+    },
+    {
+      "api": "crypto",
+      "test": "test-crypto-update-input-encoding.js",
+      "err": "node:internal/assert/utils:146\n  throw error;\n  ^\n\nAssertionError [ERR_ASSERTION]: Missing expected exception.\n    at Object.<anonymous> (/var/tmp/enojs-benchma"
+    },
+    {
+      "api": "net",
+      "test": "test-net-socket-not-duplicates-destroy-soon-listeners.js",
+      "err": "node:internal/assert/utils:146\n  throw error;\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n2 !== 1\n\n    at Object.<anonymous> (/v"
+    },
+    {
+      "api": "net",
+      "test": "test-net-server-listen2-monkeypatch.js",
+      "err": "Mismatched <anonymous> function calls. Expected exactly 1, actual 0.\n    at mustCall (/var/tmp/enojs-benchmark-pack-20261229/scratch/upstream/node/test/common/i"
+    }
+  ]
+}

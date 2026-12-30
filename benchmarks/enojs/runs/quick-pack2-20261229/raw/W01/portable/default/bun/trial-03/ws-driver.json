@@ -1,0 +1,1 @@
+{"case":"W01","client_cpu_percent_of_4_cores":0.5768369955476406,"client_cpu_seconds":0.229141,"clients":100,"elapsed_seconds":9.930925104,"error_percent":0,"errors":[],"failed_operations":0,"go_version":"go1.27.5","max_ms":2.637907,"operations":10000,"p50_ms":0.225288,"p95_ms":0.657076,"p99_ms":1.991157,"primary_value":1.991157,"valid":true,"valid_operations":10000}

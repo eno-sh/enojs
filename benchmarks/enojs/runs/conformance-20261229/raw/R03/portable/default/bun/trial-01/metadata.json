@@ -1,0 +1,9 @@
+{
+  "trial": 1,
+  "status": "PASS",
+  "primary_value": 100.0,
+  "raw_path": "raw/R03/portable/default/bun/trial-01",
+  "valid_operations": 6,
+  "failed_operations": 0,
+  "reason": ""
+}

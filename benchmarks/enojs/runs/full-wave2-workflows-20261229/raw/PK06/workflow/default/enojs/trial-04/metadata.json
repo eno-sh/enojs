@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "run",
+    "build"
+  ],
+  "elapsed_seconds": 0.4731434840068687,
+  "failed_operations": 0,
+  "metrics": {
+    "p95_ms": {
+      "unit": "ms",
+      "value": 19.51836700027343
+    }
+  },
+  "primary_value": 14.762984006665647,
+  "raw_path": "raw/PK06/workflow/default/enojs/trial-04",
+  "reason": "",
+  "status": "PASS",
+  "trial": 4,
+  "valid_operations": 30
+}

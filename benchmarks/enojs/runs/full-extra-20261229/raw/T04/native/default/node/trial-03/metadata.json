@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/deps/node_modules/.bin/tsc",
+    "--noCheck",
+    "--target",
+    "es2024",
+    "--module",
+    "nodenext",
+    "--moduleResolution",
+    "nodenext",
+    "--outDir",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/t04_node_35ecf_a2/dist",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/t04/entry.ts"
+  ],
+  "elapsed_seconds": 0.07655033300397918,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 76.55033300397918,
+  "raw_path": "raw/T04/native/default/node/trial-03",
+  "reason": "",
+  "status": "PASS",
+  "trial": 3,
+  "valid_operations": 500
+}

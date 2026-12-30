@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/quick-startup/m01.mjs"
+  ],
+  "case_id": "M01",
+  "elapsed_seconds": 30.03226458100835,
+  "exit_code": 0,
+  "kind": "warmup",
+  "primary_value": null,
+  "raw_path": "raw/M01/node/warmup/trial-03",
+  "reason": null,
+  "runtime": "node",
+  "sampled_peak_rss_mib": 46.33203125,
+  "status": "PASS",
+  "steady_rss_sample_count": 298,
+  "trial": 3
+}

@@ -1,0 +1,231 @@
+✔ step_0 (0.378788ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.018888
+
+Restarted at 12/29/2026, 11:37:29 PM
+✔ step_1 (0.365889ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47.424636
+
+Restarted at 12/29/2026, 11:37:30 PM
+✔ step_2 (0.4002ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35.052478
+
+Restarted at 12/29/2026, 11:37:30 PM
+✔ step_3 (0.36655ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31.388271
+
+Restarted at 12/29/2026, 11:37:31 PM
+✔ step_4 (0.379309ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32.001661
+
+Restarted at 12/29/2026, 11:37:31 PM
+✔ step_5 (0.398258ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.704325
+
+Restarted at 12/29/2026, 11:37:31 PM
+✔ step_6 (0.356464ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32.319758
+
+Restarted at 12/29/2026, 11:37:32 PM
+✔ step_7 (0.381652ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32.161391
+
+Restarted at 12/29/2026, 11:37:32 PM
+✔ step_8 (0.373009ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32.351737
+
+Restarted at 12/29/2026, 11:37:32 PM
+✔ step_9 (0.382373ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.279157
+
+Restarted at 12/29/2026, 11:37:33 PM
+✔ step_10 (0.37313ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.426319
+
+Restarted at 12/29/2026, 11:37:33 PM
+✔ step_11 (0.379038ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.088632
+
+Restarted at 12/29/2026, 11:37:34 PM
+✔ step_12 (0.417907ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.609063
+
+Restarted at 12/29/2026, 11:37:34 PM
+✔ step_13 (0.358638ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32.344195
+
+Restarted at 12/29/2026, 11:37:34 PM
+✔ step_14 (0.39974ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.729734
+
+Restarted at 12/29/2026, 11:37:35 PM
+✔ step_15 (0.405398ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.803335
+
+Restarted at 12/29/2026, 11:37:35 PM
+✔ step_16 (0.364587ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.316454
+
+Restarted at 12/29/2026, 11:37:35 PM
+✔ step_17 (0.375103ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.131756
+
+Restarted at 12/29/2026, 11:37:36 PM
+✔ step_18 (0.356164ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.268912
+
+Restarted at 12/29/2026, 11:37:36 PM
+✔ step_19 (0.373861ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31.449293
+
+Restarted at 12/29/2026, 11:37:37 PM
+✔ step_20 (0.385028ms)
+ℹ tests 1
+ℹ suites 0
+ℹ tests 0
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31.875633

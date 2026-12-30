@@ -1,0 +1,6 @@
+{
+  "stack": true,
+  "unhandled_rejection": true,
+  "exit_42": true,
+  "sigterm": false
+}

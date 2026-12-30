@@ -1,0 +1,160 @@
+{
+  "lock_v1_sha256": "b6411260836c2c6384460557f9e9f29d0c4fc1fdaf13a30aa6ef12020215628b",
+  "runner_pid": 240730,
+  "samples_invalidated": [
+    {
+      "raw_path": "raw/S01/native/c1/bun/trial-01/metadata.json",
+      "runtime": "bun",
+      "trial": 1,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    },
+    {
+      "raw_path": "raw/S01/native/c1/bun/trial-02/metadata.json",
+      "runtime": "bun",
+      "trial": 2,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    },
+    {
+      "raw_path": "raw/S01/native/c1/bun/trial-03/metadata.json",
+      "runtime": "bun",
+      "trial": 3,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    },
+    {
+      "raw_path": "raw/S01/native/c1/deno/trial-01/metadata.json",
+      "runtime": "deno",
+      "trial": 1,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    },
+    {
+      "raw_path": "raw/S01/native/c1/deno/trial-02/metadata.json",
+      "runtime": "deno",
+      "trial": 2,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    },
+    {
+      "raw_path": "raw/S01/native/c1/deno/trial-03/metadata.json",
+      "runtime": "deno",
+      "trial": 3,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    },
+    {
+      "raw_path": "raw/S01/native/c1/deno/trial-04/metadata.json",
+      "runtime": "deno",
+      "trial": 4,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    },
+    {
+      "raw_path": "raw/S01/native/c1/enojs/trial-01/metadata.json",
+      "runtime": "enojs",
+      "trial": 1,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    },
+    {
+      "raw_path": "raw/S01/native/c1/enojs/trial-02/metadata.json",
+      "runtime": "enojs",
+      "trial": 2,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    },
+    {
+      "raw_path": "raw/S01/native/c1/enojs/trial-03/metadata.json",
+      "runtime": "enojs",
+      "trial": 3,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    },
+    {
+      "raw_path": "raw/S01/native/c1/node/trial-01/metadata.json",
+      "runtime": "node",
+      "trial": 1,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    },
+    {
+      "raw_path": "raw/S01/native/c1/node/trial-02/metadata.json",
+      "runtime": "node",
+      "trial": 2,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    },
+    {
+      "raw_path": "raw/S01/native/c1/node/trial-03/metadata.json",
+      "runtime": "node",
+      "trial": 3,
+      "case_id": "S01",
+      "track": "native",
+      "variant": "c1",
+      "observed_status": "PASS",
+      "status": "FAILED_HARNESS",
+      "reason": "RSS monitor thread was not stopped/joined; metadata ended with a literal backslash-n and could not be read by resume. Excluded from ranking."
+    }
+  ],
+  "interrupted_in_progress_sample": {
+    "case_id": "S01",
+    "track": "native",
+    "variant": "c1",
+    "trial": 4,
+    "runtime": "enojs",
+    "status": "FAILED_HARNESS",
+    "reason": "runner stopped during the warmup phase before measurement metadata was written"
+  },
+  "reason": "RSS monitor thread captured a changing server variable and was not stopped/joined per trial; metadata used a literal backslash-n terminator. Raw driver JSON is preserved but this first HTTP run is excluded.",
+  "lock_v2_sha256": "83ea379aac9bc93a734ed258d22bfac74cc4d95826faca1d3c40525d4840c2e4"
+}

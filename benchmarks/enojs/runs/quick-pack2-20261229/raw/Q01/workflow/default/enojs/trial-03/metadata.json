@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "test",
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/pack2/q01_node/all.test.mjs"
+  ],
+  "elapsed_seconds": 0.02344123099464923,
+  "failed_operations": 1,
+  "metrics": {
+    "control_failure_detected": {
+      "unit": "bool",
+      "value": 0.0
+    },
+    "sampled_peak_rss_mib": {
+      "unit": "MiB",
+      "value": 35.3046875
+    }
+  },
+  "primary_value": null,
+  "raw_path": "raw/Q01/workflow/default/enojs/trial-03",
+  "reason": "rc=0 tail=')\\n\u2714 f19_t40 (0.00ms)\\n\u2714 f19_t41 (0.00ms)\\n\u2714 f19_t42 (0.00ms)\\n\u2714 f19_t43 (0.00ms)\\n\u2714 f19_t44 (0.00ms)\\n\u2714 f19_t45 (0.00ms)\\n\u2714 f19_t46 (0.00ms)\\n\u2714 f19_t47 (0.00ms)\\n\u2714 f19_t48 (0.00ms)\\n\u2714 f19_t49 (0.00ms)\\n\\n# tests 1000\\n# pass 1000\\n# fail 0\\n# skipped 0\\n\\n'",
+  "status": "FAILED_CORRECTNESS",
+  "trial": 3,
+  "valid_operations": 0
+}

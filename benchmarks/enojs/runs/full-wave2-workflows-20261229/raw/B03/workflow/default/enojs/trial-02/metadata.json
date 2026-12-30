@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "compile",
+    "--help"
+  ],
+  "elapsed_seconds": 0.0,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/B03/workflow/default/enojs/trial-02",
+  "reason": "EnoJS has no JS/ESM multi-entry chunk-splitting bundler.",
+  "status": "UNSUPPORTED",
+  "trial": 2,
+  "valid_operations": 0
+}

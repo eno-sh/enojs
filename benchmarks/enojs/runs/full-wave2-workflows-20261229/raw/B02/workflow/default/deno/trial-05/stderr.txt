@@ -1,0 +1,5 @@
+⚠️  deno bundle is experimental and subject to changes
+Bundled 3 modules in 161ms
+  bundle.js.map 2.11MB
+  bundle.js     217.13KB
+

@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/npm",
+    "ci",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund",
+    "--registry",
+    "http://127.0.0.1:40445"
+  ],
+  "elapsed_seconds": 0.7026099869981408,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 0.7026099869981408,
+  "raw_path": "raw/PK02/workflow/default/node/trial-05",
+  "reason": "",
+  "status": "PASS",
+  "trial": 5,
+  "valid_operations": 1
+}

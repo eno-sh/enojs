@@ -1,0 +1,32 @@
+[
+  {
+    "name": "esm_to_cjs_default",
+    "passed": true,
+    "output": "33\n"
+  },
+  {
+    "name": "esm_to_cjs_named",
+    "passed": true,
+    "output": "33\n"
+  },
+  {
+    "name": "cjs_require_esm",
+    "passed": true,
+    "output": "77\n"
+  },
+  {
+    "name": "conditional_exports",
+    "passed": false,
+    "output": "error: Import \"cond-pkg\" not a dependency\n  hint: If you want to use the npm package, try running `deno add npm:cond-pkg`\n    at file:///var/tmp/enojs-benchmark-pack-20261229/work_tmp/r03_deno_q9n_8uul/t4.mjs:1:73\n"
+  },
+  {
+    "name": "esm_cycle",
+    "passed": true,
+    "output": "4\n"
+  },
+  {
+    "name": "cjs_cycle",
+    "passed": true,
+    "output": "30\n"
+  }
+]

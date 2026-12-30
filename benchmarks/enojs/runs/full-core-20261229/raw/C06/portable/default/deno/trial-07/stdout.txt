@@ -1,0 +1,1 @@
+RESULT {"case":"C06","variant":"default","elapsed_seconds":0.008005989,"operations":8388608,"primary_value":999.2519350201455,"checksum":"f3298cc424ade5772af97eb324aeff14d8e7d7c0ab63767ad9920c2bd74c4206","valid":true}

@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/node/bin/node",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/C07_nat_node_ek5qmsya/cpu_nat.mjs"
+  ],
+  "elapsed_seconds": 0.03286514600000001,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": 1947.3517628675672,
+  "raw_path": "raw/C07/native/streaming/node/trial-01",
+  "reason": "",
+  "status": "PASS",
+  "trial": 1,
+  "valid_operations": 67108864
+}

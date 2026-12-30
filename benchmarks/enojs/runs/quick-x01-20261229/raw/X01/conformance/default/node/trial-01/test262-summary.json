@@ -1,0 +1,48 @@
+{
+  "test262_commit": "3bdf15a6e251c469fea90cc613486b84272785a7",
+  "total_discovered_tests": 20698,
+  "sampled_tests": 200,
+  "eligible_attempted": 198,
+  "passed": 191,
+  "failed": 7,
+  "unsupported_or_host_dependent": 2,
+  "pass_percentage": 96.46464646464646,
+  "non_pass_sample": [
+    {
+      "test": "test/language/expressions/dynamic-import/namespace/promise-then-ns-prevent-extensions-object.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/for-of/head-await-using-bound-names-in-stmt.js",
+      "outcome": "UNSUPPORTED"
+    },
+    {
+      "test": "test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-await-expression.js",
+      "outcome": "UNSUPPORTED"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/assignment-expression/lhs-eq-assign-expr-nostrict.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/namespace/await-ns-delete-exported-init-no-strict.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/with/S12.10_A3.8_T4.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/statements/for/tco-const-body.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/syntax/invalid/nested-async-function-return-await-import-source-no-new-call-expression-prop-access.js",
+      "outcome": "FAIL"
+    },
+    {
+      "test": "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-instn-iee-err-ambiguous-import.js",
+      "outcome": "FAIL"
+    }
+  ]
+}

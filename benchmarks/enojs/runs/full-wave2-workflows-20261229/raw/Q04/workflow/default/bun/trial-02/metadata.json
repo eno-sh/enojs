@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/runtimes/bun/bun",
+    "test",
+    "--watch",
+    "/var/tmp/enojs-benchmark-pack-20261229/work_tmp/q04_bun_g_cm03ur/sample.test.mjs"
+  ],
+  "elapsed_seconds": 0.19869139599904884,
+  "failed_operations": 0,
+  "metrics": {
+    "p50_ms": {
+      "unit": "ms",
+      "value": 5.37075600004755
+    }
+  },
+  "primary_value": 20.65628400305286,
+  "raw_path": "raw/Q04/workflow/default/bun/trial-02",
+  "reason": "",
+  "status": "PASS",
+  "trial": 2,
+  "valid_operations": 20
+}

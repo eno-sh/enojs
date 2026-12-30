@@ -230,6 +230,9 @@ pub fn register_crypto(vm: &JsVm) -> Result<JsValue, JsValue> {
                 .ok_or_else(|| vm.create_error(ErrorKind::Error, "Digest already called", None))?;
             let raw = finish_hasher(h);
             if let Some(enc) = args.first().filter(|v| !v.is_undefined()).and_then(|v| v.as_string()) {
+                if enc.eq_ignore_ascii_case("buffer") {
+                    return buffer_from_vec(vm, &raw);
+                }
                 let text = encode_bytes(&raw, &enc)
                     .map_err(|e| vm.create_error(ErrorKind::TypeError, &e, None))?;
                 return Ok(vm.string(&text));
@@ -290,6 +293,9 @@ pub fn register_crypto(vm: &JsVm) -> Result<JsValue, JsValue> {
                 .ok_or_else(|| vm.create_error(ErrorKind::Error, "Digest already called", None))?;
             let raw = h.finish();
             if let Some(enc) = args.first().filter(|v| !v.is_undefined()).and_then(|v| v.as_string()) {
+                if enc.eq_ignore_ascii_case("buffer") {
+                    return buffer_from_vec(vm, &raw);
+                }
                 let text = encode_bytes(&raw, &enc)
                     .map_err(|e| vm.create_error(ErrorKind::TypeError, &e, None))?;
                 return Ok(vm.string(&text));

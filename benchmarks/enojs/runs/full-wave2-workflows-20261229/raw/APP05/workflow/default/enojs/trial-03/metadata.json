@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/var/tmp/enojs-benchmark-pack-20261229/scratch/eno-source/target/release/eno",
+    "--help"
+  ],
+  "elapsed_seconds": 0.0,
+  "failed_operations": 0,
+  "metrics": {},
+  "primary_value": null,
+  "raw_path": "raw/APP05/workflow/default/enojs/trial-03",
+  "reason": "enojs lacks built-in static typecheck (and EnoJS also lacks browser ESM bundling/watch test); workflow phases cannot complete natively without external tsc.",
+  "status": "UNSUPPORTED",
+  "trial": 3,
+  "valid_operations": 0
+}
