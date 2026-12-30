@@ -11,7 +11,7 @@
 
 ## Status
 
-Eno.js **0.1.1-alpha** is an early-alpha release. Editions: `go`, `wasm`, `core-ai`, `core-container`, and `epic`, built for Linux (x86_64, aarch64, plus experimental riscv64/ppc64le/s390x), macOS (x86_64, aarch64), and Windows (x86_64/aarch64; WASM runtime on x86_64).
+Eno.js **0.1.1-alpha** is an early-alpha release. Editions: `go`, `wasm`, `core-ai`, `core-container`, and `epic`, built for Linux (x86_64, aarch64), macOS (x86_64, aarch64), and Windows (x86_64/aarch64; WASM runtime on x86_64).
 
 - **Website & benchmarks:** https://eno.js.org/benchmarks/
 - **Source & releases:** https://github.com/eno-sh/enojs · https://github.com/eno-sh/enojs/releases
