@@ -1,11 +1,16 @@
 # @eno-sh/enojs-wasm
 
-Eno.js v0.1.0 launcher for the `wasm` edition.
+**Eno.js 0.1.1-alpha** launcher for the `-wasm` edition — a modular JavaScript, TypeScript, and WebAssembly runtime built in Rust with Ladybird's LibJS and LibWasm engines.
 
-Install globally with `npm install --global @eno-sh/enojs-wasm@0.1.0-alpha`. This installs the `enojs-wasm` command.
-Set `ENO_EDITION` to override the default. Runtime artifacts are downloaded from the pinned Eno.js v0.1.0 GitHub release and SHA-256 verified on first run.
+- Website: https://eno.js.org
+- Repository: https://github.com/eno-sh/enojs
+- Release: https://github.com/eno-sh/enojs/releases/tag/v0.1.1-alpha
+- Benchmarks: https://eno.js.org/benchmarks/
 
-Windows x64 currently only has the experimental WebAssembly runtime; other Windows editions/platforms are not included in the v0.1.0 release.
+Install globally with `npm install --global @eno-sh/enojs-wasm@0.1.1-alpha`. This installs the `enojs--wasm` command. Set `ENO_EDITION` to override the default. Runtime artifacts are downloaded from the pinned Eno.js v0.1.1-alpha GitHub release and SHA-256 verified on first run.
 
-Website: https://eno.js.org
-Release: https://github.com/eno-sh/enojs/releases/tag/v0.1.0
+Supported targets: Linux x86_64/aarch64, macOS x86_64/aarch64, Windows x86_64/aarch64 (availability varies by edition; Windows WASM runtime is available for x86_64).
+
+Eno.js is early alpha. See the [benchmark results and known limitations](https://eno.js.org/benchmarks/) for the measured 94-case comparison against Bun, Deno, and Node.js (Linux x86_64 server CPU).
+
+License: MIT

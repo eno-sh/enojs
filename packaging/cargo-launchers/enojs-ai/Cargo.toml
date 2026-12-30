@@ -7,7 +7,7 @@ edition = "2021"
 license = "MIT"
 homepage = "https://eno.js.org"
 repository = "https://github.com/eno-sh/enojs"
-description = "Launcher for the Eno.js v0.1.0 core-ai edition"
+description = "Launcher for the Eno.js 0.1.1-alpha ai edition (https://eno.js.org; https://github.com/eno-sh/enojs)"
 readme = "README.md"
 include = ["main.rs", "eno.sh", "README.md", "LICENSE"]
 
