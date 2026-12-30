@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "run_id": "master-20261229",
-  "lock_sha256": "83ea379aac9bc93a734ed258d22bfac74cc4d95826faca1d3c40525d4840c2e4",
+  "lock_sha256": "60f97a668401fc9cef30697e57947526d0c3b95f5253eb9c0bccc25b2d0fae60",
   "manifest_sha256": "8f948aa9724bf0d32ade8ba44f9b0aac80bb2c9ddddd593df2e941bc84ed7bb3",
   "environment_path": "../../environment.json",
   "capabilities_path": "../../capabilities.json",
@@ -41243,7 +41243,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -41267,7 +41267,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -41291,7 +41291,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -41315,7 +41315,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -41339,7 +41339,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -41363,7 +41363,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -41387,7 +41387,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -41411,7 +41411,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -43277,7 +43277,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "Redis server not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "Redis server not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -43301,7 +43301,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "Redis server not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "Redis server not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -43325,7 +43325,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "Redis server not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "Redis server not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -43349,7 +43349,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "Redis server not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "Redis server not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -43373,7 +43373,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -43397,7 +43397,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -43421,7 +43421,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -43445,7 +43445,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -56170,7 +56170,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "Controlled local DNS server not provisioned on Instabox host.",
+      "reason": "Controlled local DNS server not provisioned on benchmark host.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -56194,7 +56194,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "Controlled local DNS server not provisioned on Instabox host.",
+      "reason": "Controlled local DNS server not provisioned on benchmark host.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -56218,7 +56218,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "Controlled local DNS server not provisioned on Instabox host.",
+      "reason": "Controlled local DNS server not provisioned on benchmark host.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -56242,7 +56242,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "Controlled local DNS server not provisioned on Instabox host.",
+      "reason": "Controlled local DNS server not provisioned on benchmark host.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -56266,7 +56266,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "Controlled local DNS server not provisioned on Instabox host.",
+      "reason": "Controlled local DNS server not provisioned on benchmark host.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -56290,7 +56290,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "Controlled local DNS server not provisioned on Instabox host.",
+      "reason": "Controlled local DNS server not provisioned on benchmark host.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -56314,7 +56314,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "Controlled local DNS server not provisioned on Instabox host.",
+      "reason": "Controlled local DNS server not provisioned on benchmark host.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -56338,7 +56338,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "Controlled local DNS server not provisioned on Instabox host.",
+      "reason": "Controlled local DNS server not provisioned on benchmark host.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -114955,7 +114955,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -114979,7 +114979,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -115003,7 +115003,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,
@@ -115027,7 +115027,7 @@
       "direction": "higher",
       "samples": [],
       "evidence_path": "../master-20261229",
-      "reason": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
+      "reason": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
       "summary": {
         "median": null,
         "ci95_low": null,

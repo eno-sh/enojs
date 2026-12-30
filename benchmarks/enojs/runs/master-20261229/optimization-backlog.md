@@ -1,6 +1,6 @@
 # EnoJS Optimization & Parity Backlog — Interim Baseline (2026-12-29)
 
-> Grounded strictly in verified Instabox measurements (`quick-http-v2-20261229`, exploratory `quick-core-20261229`) and direct source inspection of commit `3c7b5f9717d27d7cffa7d1f9cb89f513f2262574`. No runtime source edits have been made during the baseline. Will be updated after `quick-http-v3`, `pack2`, and Full-tier measurements complete.
+> Grounded strictly in verified Linux x86_64 server measurements (`quick-http-v2-20261229`, exploratory `quick-core-20261229`) and direct source inspection of commit `3c7b5f9717d27d7cffa7d1f9cb89f513f2262574`. No runtime source edits have been made during the baseline. Will be updated after `quick-http-v3`, `pack2`, and Full-tier measurements complete.
 
 ## A. Prioritized Performance Backlog (Measured Deficits)
 

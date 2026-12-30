@@ -451,7 +451,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(
             json.dumps(
                 {
-                    "error": "Refusing to run real benchmark workloads on non-x86_64 Chromebook host; run on Instabox or pass --dry-run / --command-map."
+                    "error": "Refusing to run real benchmark workloads on a non-x86_64 host; run on a Linux x86_64 host or pass --dry-run / --command-map."
                 }
             ),
             file=sys.stderr,

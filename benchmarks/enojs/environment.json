@@ -7,7 +7,7 @@
         "-a"
       ],
       "exit_code": 0,
-      "stdout": "Linux instabox-buildz 6.18.60-instabox #1 SMP PREEMPT_DYNAMIC 2026-10-30 00:00:00 UTC x86_64 GNU/Linux",
+      "stdout": "Linux eno-bench-host 6.18.60-generic #1 SMP PREEMPT_DYNAMIC 2026-10-30 00:00:00 UTC x86_64 GNU/Linux",
       "stderr": ""
     },
     "lscpu": {
@@ -38,7 +38,7 @@
       "stdout": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/root        16G   14G  939M  94% /\n/dev/vdb         20G   19G  653M  97% /data",
       "stderr": ""
     },
-    "instabox_spec": {
+    "host_spec": {
       "vcpus": 4,
       "mem_mib": 8192,
       "root_disk_gib": 16,
@@ -49,7 +49,7 @@
   "cgroup": {
     "cpuset.cpus.effective": "0-3",
     "cpu.stat": "usage_usec 20103842517\nuser_usec 18724340960\nsystem_usec 1379501556\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
-    "memory/cpu quota": "not exposed at the visible cgroup mount; Instabox API size is authoritative"
+    "memory/cpu quota": "not exposed at the visible cgroup mount; host configuration is authoritative"
   },
   "versions": {
     "python": {

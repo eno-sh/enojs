@@ -91,7 +91,7 @@
   "notes": [
     "EnoJS is the Go edition, 0.1.0, release profile; not a debug build.",
     "Bun uses the official x86_64 baseline asset for conservative CPU compatibility; host also reports AVX2.",
-    "Machine is an Instabox VM (4 vCPU, 8 GiB RAM) on KVM, not bare metal; compare only within this host.",
+    "Machine is a Linux x86_64 KVM VM (AMD EPYC, 4 vCPU, 8 GiB RAM), not bare metal; compare only within this host.",
     "The free machine is capped at 120 minutes per running session and /data is critically low; benchmark scratch is under /var/tmp on the root disk.",
     "The four CPU/filesystem cases were executed before this lock file was finalized. Their actual samples are retained as exploratory and are not claimed as strictly pre-registered locked baseline.",
     "HTTP Go driver correctness/capacity pilots are validation only, not benchmark samples."

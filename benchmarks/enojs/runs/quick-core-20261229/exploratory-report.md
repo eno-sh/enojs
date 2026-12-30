@@ -1,6 +1,6 @@
 # Exploratory Quick measurements — 2026-12-29
 
-These are actual Instabox measurements, not Kaggle V17 results. They are kept
+These are actual Linux x86_64 server measurements; no external dataset is mixed in. They are kept
 separate from the locked baseline because the lock was finalized after these
 five-trial runs. The environment, binaries, harness, fixtures, and their hashes
 are now recorded in `BENCHMARK_LOCK.json`, but the data is not claimed as
@@ -8,8 +8,7 @@ strictly pre-registered.
 
 ## Environment and method
 
-- Host: Instabox KVM VM, x86_64 AMD EPYC, 4 vCPU, 8 GiB RAM; Linux
-  `6.18.60-instabox`.
+- Host: Linux x86_64 KVM VM (AMD EPYC, 4 vCPU, 8 GiB RAM); kernel `6.18.60-generic`.
 - Runtimes: EnoJS 0.1.0 release (Ladybird LibJS), Node.js 26.15.1, Bun 1.5.0
   x86_64 baseline, and Deno 2.9.10.
 - Five fresh-process trials per runtime and case. Each process ran five

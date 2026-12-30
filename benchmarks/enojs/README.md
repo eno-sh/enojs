@@ -13,7 +13,7 @@
 The Markdown is the execution specification, the JSON manifest is the 94-case
 machine-readable inventory, the results schema describes output data, the lock
 template is a starting point, and the report template defines the final
-Markdown format. Execution evidence and results are kept under `runs/`; read
-`KAGGLE_EXECUTION_STATUS.md` for the current Instabox state and all stated
-deviations. That status file is authoritative for this execution; do not
-substitute the separate Kaggle V17 Metro/API results.
+Markdown format. Execution evidence and results are kept under `runs/`; the
+final report and known limitations are in
+`runs/master-20261229/report.md` and `runs/master-20261229/optimization-backlog.md`.
+Hardware is described only as generic Linux x86_64 server CPU/distro specs.

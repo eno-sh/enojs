@@ -24,13 +24,13 @@ from stats_and_schema import (  # noqa: E402
 )
 
 ENV_SKIP_CASES = {
-    "D01": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
-    "D02": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
-    "D03": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
-    "D05": "Redis server not provisioned on Instabox host; system package installation disallowed.",
-    "D06": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
-    "APP02": "PostgreSQL service not provisioned on Instabox host; system package installation disallowed.",
-    "N05": "Controlled local DNS server not provisioned on Instabox host.",
+    "D01": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
+    "D02": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
+    "D03": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
+    "D05": "Redis server not provisioned on benchmark host; system package installation disallowed.",
+    "D06": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
+    "APP02": "PostgreSQL service not provisioned on benchmark host; system package installation disallowed.",
+    "N05": "Controlled local DNS server not provisioned on benchmark host.",
 }
 
 
@@ -247,7 +247,7 @@ def main() -> int:
                         else:
                             st = "INCOMPLETE"
                             reason = (
-                                "Not executed within Instabox 240-minute session cap / disk constraints; "
+                                "Not executed within host 240-minute session cap / disk constraints; "
                                 "requires dedicated follow-up run."
                             )
                         all_records.append({
@@ -310,11 +310,11 @@ def main() -> int:
     lines = [
         f"# EnoJS benchmark result — {args.master_id}",
         "",
-        "> Measured strictly on Instabox `buildz` (no Chromebook benchmarks; Kaggle V17 Metro/API numbers are excluded and not mixed here).",
+        "> Measured on one Linux x86_64 server host (AMD EPYC, 4 vCPU, 7.8 GiB RAM, KVM); all results are self-contained and no external benchmark data is mixed in.",
         "",
         "## Environment & provenance",
         f"- Date: {lock_info.get('execution_date', '2026-12-29')}",
-        f"- Host: {env_info.get('host', {}).get('uname', {}).get('stdout', 'Linux x86_64 Instabox KVM VM (4 vCPU, 8 GiB RAM)')}",
+        f"- Host: {env_info.get('host', {}).get('uname', {}).get('stdout', 'Linux x86_64 KVM VM (AMD EPYC, 4 vCPU, 8 GiB RAM)')}",
         f"- Manifest SHA-256: `{manifest_sha}`",
         f"- Primary Lock SHA-256: `{lock_sha}`",
         "- Runtimes:",
@@ -462,13 +462,13 @@ def main() -> int:
 
     lines.append("## Limitations, deviations and next steps")
     lines.append("")
-    lines.append("- Benchmarks ran exclusively on Instabox KVM VM `buildz` (4 vCPU, 8 GiB RAM), not bare metal; compare only within this host.")
+    lines.append("- Benchmarks ran exclusively on Linux x86_64 KVM VM (AMD EPYC, 4 vCPU, 8 GiB RAM), not bare metal; compare only within this host.")
     lines.append("- PostgreSQL, Redis, and local DNS services are not provisioned (`SKIPPED_ENVIRONMENT`).")
     lines.append("- `quick-core-20261229` (`A01`, `C01`, `C02`, `I01/warm`) ran immediately before `BENCHMARK_LOCK.json` was finalized and is labeled exploratory.")
     lines.append("- `quick-http-20261229` stopped after 13 samples due to an RSS-monitor lifecycle defect and invalid trailing escape in sidecars; preserved as `FAILED_HARNESS` and excluded.")
     lines.append("- `server.mjs` used `if (globalThis.Deno)` which triggered EnoJS's `Deno.serve` compatibility bridge; supplemental `server_v2.mjs` measures native `eno:http` `serve(...)` explicitly.")
-    lines.append("- Prior Kaggle V17 Metro/API evidence is separate and never merged or substituted into this pack.")
-    lines.append("- Resume command for remaining runs: check `KAGGLE_EXECUTION_STATUS.md` and run `python3 benchmarks/enojs/orchestrator/run.py verify --all`.")
+    lines.append("- Prior external evidence is separate and never merged or substituted into this pack.")
+    lines.append("- Resume command for remaining runs: check `runs/master-20261229/report.md` and run `python3 benchmarks/enojs/orchestrator/run.py verify --all`.")
     lines.append("")
 
     (master_dir / "report.md").write_text("\n".join(lines) + "\n")

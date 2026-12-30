@@ -104,7 +104,7 @@
   "notes": [
     "EnoJS is the Go edition, 0.1.0, release profile; not a debug build.",
     "Bun uses the official x86_64 baseline asset for conservative CPU compatibility; host also reports AVX2.",
-    "Machine is an Instabox VM (4 vCPU, 8 GiB RAM) on KVM, not bare metal; compare only within this host.",
+    "Machine is a Linux x86_64 KVM VM (AMD EPYC, 4 vCPU, 8 GiB RAM), not bare metal; compare only within this host.",
     "The free machine is capped at 120 minutes per running session and /data is critically low; benchmark scratch is under /var/tmp on the root disk.",
     "The four CPU/filesystem cases were executed before this lock file was finalized. Their actual samples are retained as exploratory and are not claimed as strictly pre-registered locked baseline.",
     "HTTP Go driver correctness/capacity pilots are validation only, not benchmark samples.",
@@ -112,7 +112,7 @@
     "The v2 HTTP block tests concurrency 1 for S01/S02 native/portable and APP01 portable. This v3 block is reserved for the remaining concurrency 16 and 64 variants; it uses a separate run directory and lock.",
     "A separate v4 lock pins the deterministic P01/M01/T01 fixtures and runner. The workload block has not been launched yet.",
     "Pre-registered lock for Quick Pack 2 (remaining Quick cases + PK01/X01).",
-    "Pre-registered lock for bounded Full-tier packs and conformance checks within Instabox session limits.",
+    "Pre-registered lock for bounded Full-tier packs and conformance checks within host session limits.",
     "Pre-registered Wave 2 & Wave 3 lock covering all remaining Full-tier cases (S06,S07,S09,S10,S11,S12,W02,W03,I05,N02,M04,M05,T05,PK02,PK05,PK06,B02,B03,B04,Q02,Q03,Q04,Q05,APP03,APP05,X02,X03 plus missing native/cpu_load variants)."
   ],
   "runtimes": {

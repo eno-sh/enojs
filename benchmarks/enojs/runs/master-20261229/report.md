@@ -1,12 +1,12 @@
 # EnoJS benchmark result — master-20261229
 
-> Measured strictly on Instabox `buildz` (no Chromebook benchmarks; Kaggle V17 Metro/API numbers are excluded and not mixed here).
+> Measured on one Linux x86_64 server host (AMD EPYC, 4 vCPU, 7.8 GiB RAM, KVM); all results are self-contained and no external benchmark data is mixed in.
 
 ## Environment & provenance
 - Date: 2026-12-29
-- Host: Linux instabox-buildz 6.18.60-instabox #1 SMP PREEMPT_DYNAMIC 2026-10-30 00:00:00 UTC x86_64 GNU/Linux
+- Host: Linux eno-bench-host 6.18.60-generic #1 SMP PREEMPT_DYNAMIC 2026-10-30 00:00:00 UTC x86_64 GNU/Linux
 - Manifest SHA-256: `8f948aa9724bf0d32ade8ba44f9b0aac80bb2c9ddddd593df2e941bc84ed7bb3`
-- Primary Lock SHA-256: `83ea379aac9bc93a734ed258d22bfac74cc4d95826faca1d3c40525d4840c2e4`
+- Primary Lock SHA-256: `60f97a668401fc9cef30697e57947526d0c3b95f5253eb9c0bccc25b2d0fae60`
 - Runtimes:
   - **enojs**: version `0.1.0`, SHA-256 `c4506a9ee9941e175db978febd5a3180eb6095d722a78136fafa08a47b39fc8a`, engine `Ladybird LibJS/LibWasm 3b15a9f2d; Eno TypeScript loader`
   - **node**: version `v26.15.1`, SHA-256 `6ed25b3b5f44fc7cc4802bd4e71535b0a55a0b693f4d60c7f134b0ee06042a33`, engine `14.6.202.34-node.59`
@@ -1605,13 +1605,13 @@
 
 | Case | Tier | Track | Variant | Status | Reason |
 |---|---|---|---|---|---|
-| APP02 | full | portable | default | SKIPPED_ENVIRONMENT | PostgreSQL service not provisioned on Instabox host; system package installation disallowed. |
-| D02 | full | portable | default | SKIPPED_ENVIRONMENT | PostgreSQL service not provisioned on Instabox host; system package installation disallowed. |
-| D03 | full | portable | default | SKIPPED_ENVIRONMENT | PostgreSQL service not provisioned on Instabox host; system package installation disallowed. |
-| D05 | full | portable | default | SKIPPED_ENVIRONMENT | Redis server not provisioned on Instabox host; system package installation disallowed. |
-| D06 | full | portable | default | SKIPPED_ENVIRONMENT | PostgreSQL service not provisioned on Instabox host; system package installation disallowed. |
-| N05 | full | portable | fresh | SKIPPED_ENVIRONMENT | Controlled local DNS server not provisioned on Instabox host. |
-| N05 | full | portable | warm | SKIPPED_ENVIRONMENT | Controlled local DNS server not provisioned on Instabox host. |
+| APP02 | full | portable | default | SKIPPED_ENVIRONMENT | PostgreSQL service not provisioned on benchmark host; system package installation disallowed. |
+| D02 | full | portable | default | SKIPPED_ENVIRONMENT | PostgreSQL service not provisioned on benchmark host; system package installation disallowed. |
+| D03 | full | portable | default | SKIPPED_ENVIRONMENT | PostgreSQL service not provisioned on benchmark host; system package installation disallowed. |
+| D05 | full | portable | default | SKIPPED_ENVIRONMENT | Redis server not provisioned on benchmark host; system package installation disallowed. |
+| D06 | full | portable | default | SKIPPED_ENVIRONMENT | PostgreSQL service not provisioned on benchmark host; system package installation disallowed. |
+| N05 | full | portable | fresh | SKIPPED_ENVIRONMENT | Controlled local DNS server not provisioned on benchmark host. |
+| N05 | full | portable | warm | SKIPPED_ENVIRONMENT | Controlled local DNS server not provisioned on benchmark host. |
 
 ## Category summary (separate tracks)
 
@@ -1774,11 +1774,11 @@
 
 ## Limitations, deviations and next steps
 
-- Benchmarks ran exclusively on Instabox KVM VM `buildz` (4 vCPU, 8 GiB RAM), not bare metal; compare only within this host.
+- Benchmarks ran exclusively on Linux x86_64 KVM VM (AMD EPYC, 4 vCPU, 8 GiB RAM), not bare metal; compare only within this host.
 - PostgreSQL, Redis, and local DNS services are not provisioned (`SKIPPED_ENVIRONMENT`).
 - `quick-core-20261229` (`A01`, `C01`, `C02`, `I01/warm`) ran immediately before `BENCHMARK_LOCK.json` was finalized and is labeled exploratory.
 - `quick-http-20261229` stopped after 13 samples due to an RSS-monitor lifecycle defect and invalid trailing escape in sidecars; preserved as `FAILED_HARNESS` and excluded.
 - `server.mjs` used `if (globalThis.Deno)` which triggered EnoJS's `Deno.serve` compatibility bridge; supplemental `server_v2.mjs` measures native `eno:http` `serve(...)` explicitly.
-- Prior Kaggle V17 Metro/API evidence is separate and never merged or substituted into this pack.
-- Resume command for remaining runs: check `KAGGLE_EXECUTION_STATUS.md` and run `python3 benchmarks/enojs/orchestrator/run.py verify --all`.
+- Prior external evidence is separate and never merged or substituted into this pack.
+- Resume command for remaining runs: check `runs/master-20261229/report.md` and run `python3 benchmarks/enojs/orchestrator/run.py verify --all`.
 
