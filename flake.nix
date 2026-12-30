@@ -4,43 +4,43 @@
 
   outputs = { self, nixpkgs }:
     let
-      version = "0.1.0";
+      version = "0.1.1-alpha";
       editions = {
         go = {
-          x86_64-linux = "990a6d7c03abfb357b36049277bd91ededa459b115cda70c80d50d74ea8009eb";
-          aarch64-linux = "a72ed84d72436aa375294221419a76616eea8d16e063a05f8b55992c9079abb2";
-          x86_64-darwin = "5446016dbad1ca0388a77fdfae548a9ba5ff5712a61bcc7ca19d5aec560e7610";
-          aarch64-darwin = "f929554741dec095b57ad70bf64a2508bf062d3d95e289dedd28d4a75ae1d5f2";
+          x86_64-linux = "ac0fced33d23c7429fd9ff86ffd611f400e5544c4f0fafd38cfc5ffb8344f57e";
+          aarch64-linux = "f6700a5b0bd34ee37c5c0abe5db556b36221c6c45e74b1ae5468ab5b4dafc86e";
+          x86_64-darwin = "abea0da3dcb8cea9fca6e2b468517aab986286d8a043a3a761470de00fd28d46";
+          aarch64-darwin = "d228ab37b0fd35836e5547e9ce9719602aa8e853ef7765c2e27887700e27edac";
         };
         wasm = {
-          x86_64-linux = "b8b99cc0bc4fda2352b626585f031a43492935f34618284d6a0da071514053ce";
-          aarch64-linux = "6cdfb084718418436e2bf823657c6e774b59f99a8c64cef72346e7d3d511113d";
-          x86_64-darwin = "cd4b404857b2e1dc847d00018b579a8b68e5fcad41e022b78845a3af25e155b3";
-          aarch64-darwin = "55c418a48e02b3d2af5749bc54ae8966a243911a9f633d08340cbc777e7c93a2";
+          x86_64-linux = "04f5e9e2e3c912033768d2c003757011ddcbd047c67013a6addf57a33227c18a";
+          aarch64-linux = "3681c7d5165d22a28c62f49b184503c36501e22c3f7fc5b784459e9d787fd6bc";
+          x86_64-darwin = "c905c03f901033f35e4b34fc8d956a779dba126e5447c14bd7c2e7e0d97a13f1";
+          aarch64-darwin = "a0c2898a126fffbedf36afacdb602f2921de20740174ebabf33bfa5a897b2701";
         };
         core = {
-          x86_64-linux = "990a6d7c03abfb357b36049277bd91ededa459b115cda70c80d50d74ea8009eb";
-          aarch64-linux = "a72ed84d72436aa375294221419a76616eea8d16e063a05f8b55992c9079abb2";
-          x86_64-darwin = "5446016dbad1ca0388a77fdfae548a9ba5ff5712a61bcc7ca19d5aec560e7610";
-          aarch64-darwin = "f929554741dec095b57ad70bf64a2508bf062d3d95e289dedd28d4a75ae1d5f2";
+          x86_64-linux = "ac0fced33d23c7429fd9ff86ffd611f400e5544c4f0fafd38cfc5ffb8344f57e";
+          aarch64-linux = "f6700a5b0bd34ee37c5c0abe5db556b36221c6c45e74b1ae5468ab5b4dafc86e";
+          x86_64-darwin = "abea0da3dcb8cea9fca6e2b468517aab986286d8a043a3a761470de00fd28d46";
+          aarch64-darwin = "d228ab37b0fd35836e5547e9ce9719602aa8e853ef7765c2e27887700e27edac";
         };
         core-ai = {
-          x86_64-linux = "06ae30f9acb7d8be5d6100a0c7241929ce441274584ca0fa1dca489c467c81df";
-          aarch64-linux = "32650b8d1fa666c331d86dc730c960a2864a657fcc256a566eb1a0dd8f8f2c0b";
-          x86_64-darwin = "b34f700f09b15c5b30c441392cea94b507fba3f19a2cb1c15b36ba2512e0afdc";
-          aarch64-darwin = "bc5e1ed77d94247a13b5f9be66dd7c32a2664efed9a4e1bc2a6481b6e3057387";
+          x86_64-linux = "42ab4c96c6ed0090b7d82af29ee668c4d1bf60aa47288a3c8bf7163265de49f0";
+          aarch64-linux = "014fd93f671fae1b538765ff6de1585170c849ff9c60b58c8b76557d62060d77";
+          x86_64-darwin = "c1ad8c24f9e5a5b806645f7ee997112aaeaeb087fdce7e5efd2ab4ed80383a51";
+          aarch64-darwin = "fdedc0767f1dd12fd2860df27d408f1b274057c6604399b0627efdf4060914a7";
         };
         core-container = {
-          x86_64-linux = "9d063b18817d37fd10717f1da4afceac20a28c2798ef1b25eb9b84415b2a517a";
-          aarch64-linux = "2345c206cba424969bacacdaa198d4b952e8c3e8d412ee2c02ae46dd667f2fdb";
-          x86_64-darwin = "7b1dd04870b1d8eae872bb3359bd45eff8e1a2393d1de2017337a10eb51c0094";
-          aarch64-darwin = "147e25ad28e9d27ad19be512bcec8ff70c5c6d8350a52cf257a6a80b470abac8";
+          x86_64-linux = "b078d61acda0b7d1480d25514ba1b2d66faa7a84f23529fb0d3b145036fb780e";
+          aarch64-linux = "d319f78d102b216ee8fee2968abd9fad4ae0b006540dc4339cc0786f07ed9025";
+          x86_64-darwin = "ddf0b58dab8285a58a4a42aed994baa7733c6d9dd3b946e401df869b22048452";
+          aarch64-darwin = "6c895575362913e246f174e1b6466b8f62858985b60d9e43d755b548e269ed7b";
         };
         epic = {
-          x86_64-linux = "3be4b6a821a3f2ca4ff7a16fca275e41ee574fe4f6ccca86dc88d62469c72bcd";
-          aarch64-linux = "01a0280f82bfe1697c0dd154be0ed132bf599712194cfc8cfe8697b25aa17bf2";
-          x86_64-darwin = "e0d1a3dfbf541c3b377a39b28b78369c433ceda0f17c9282444ffb4a0025569a";
-          aarch64-darwin = "43cf5780b8f2b79eeca32523adb16d7b2c6e38548080c9ad06a9d17647ffd8a4";
+          x86_64-linux = "375507f3ee6e66b67d4e95791dd2e0fa86732c83f35f9c5a56098b8fbfb224a8";
+          aarch64-linux = "d893249692187e1b9e58d3466da78803f032ea4165727afcc6a15582de4d16e1";
+          x86_64-darwin = "05b8bb924ee29ed1c3725b9e5b284ae53b8d5a14e26688e3bbbbc736529d66e3";
+          aarch64-darwin = "2206fd2938def88eae9d6a16188a114e018706496227c1ee09bd25e586a7172e";
         };
       };
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
