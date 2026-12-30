@@ -843,13 +843,13 @@ jobs:
               out.write("\n".join(notes) + "\n")
 
       - name: Publish GitHub Release
-        if: ${{ inputs.publish_release != false && inputs.publish_release != 'false' }}
+        if: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || inputs.publish_release == true }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.prepare.outputs.tag }}
           name: Eno ${{ needs.prepare.outputs.tag }}
           body_path: RELEASE_NOTES.md
-          prerelease: ${{ inputs.prerelease || false }}
+          prerelease: ${{ inputs.prerelease || contains(needs.prepare.outputs.tag, '-') }}
           files: release-assets/*
 
   publish-packages:
@@ -923,9 +923,10 @@ jobs:
             version="$(node -p 'require("./" + process.argv[1]).version' "$manifest")"
             pack_json="$(npm pack "$package_dir" --json --pack-destination "$RUNNER_TEMP/eno-npm")"
             local_integrity="$(printf '%s' "$pack_json" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s)[0].integrity))')"
-            published_integrity="$(npm view "$name@$version" dist.integrity --json --registry=https://registry.npmjs.org/ 2>/dev/null || true)"
-            published_integrity="${published_integrity%\"}"
-            published_integrity="${published_integrity#\"}"
+            published_integrity=""
+            if published_json="$(npm view "$name@$version" dist.integrity --json --registry=https://registry.npmjs.org/ 2>/dev/null)"; then
+              published_integrity="$(printf '%s' "$published_json" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const v=JSON.parse(s);if(typeof v==="string")process.stdout.write(v)})')"
+            fi
 
             if [[ -n "$published_integrity" ]]; then
               if [[ "$published_integrity" != "$local_integrity" ]]; then
