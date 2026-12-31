@@ -180,17 +180,72 @@ echo ""
 echo "Installed Eno (${EDITION}, ${TAG}) to ${INSTALL_ROOT}/bin/eno"
 echo "Also available as ${INSTALL_ROOT}/bin/enojs"
 
+# Check if already in PATH
 case ":${PATH}:" in
   *":${INSTALL_ROOT}/bin:"*)
-    echo "Run 'eno --version' to verify."
-    ;;
-  *)
-    echo ""
-    echo "Add Eno to your PATH:"
-    echo "  # bash (~/.bashrc) / zsh (~/.zshrc):"
-    echo "  export PATH=\"${INSTALL_ROOT}/bin:\$PATH\""
-    echo ""
-    echo "  # fish (~/.config/fish/config.fish):"
-    echo "  fish_add_path ${INSTALL_ROOT}/bin"
+    echo "✓ Already in PATH. Run 'eno --version' to verify."
+    exit 0
     ;;
 esac
+
+# Auto-configure shell PATH
+SHELL_CONFIGURED=false
+EXPORT_LINE="export PATH=\"${INSTALL_ROOT}/bin:\$PATH\""
+
+# Detect and configure bash
+if [ -n "${BASH_VERSION:-}" ] || [ -f "$HOME/.bashrc" ]; then
+  BASHRC="$HOME/.bashrc"
+  if [ -f "$BASHRC" ] && ! grep -q "\.eno/bin" "$BASHRC" 2>/dev/null; then
+    echo "" >> "$BASHRC"
+    echo "# Added by Eno installer" >> "$BASHRC"
+    echo "$EXPORT_LINE" >> "$BASHRC"
+    echo "✓ Added to $BASHRC"
+    SHELL_CONFIGURED=true
+  fi
+fi
+
+# Detect and configure zsh
+if [ -n "${ZSH_VERSION:-}" ] || [ -f "$HOME/.zshrc" ]; then
+  ZSHRC="$HOME/.zshrc"
+  if [ -f "$ZSHRC" ] && ! grep -q "\.eno/bin" "$ZSHRC" 2>/dev/null; then
+    echo "" >> "$ZSHRC"
+    echo "# Added by Eno installer" >> "$ZSHRC"
+    echo "$EXPORT_LINE" >> "$ZSHRC"
+    echo "✓ Added to $ZSHRC"
+    SHELL_CONFIGURED=true
+  fi
+fi
+
+# Detect and configure fish
+if command -v fish >/dev/null 2>&1; then
+  FISH_CONFIG="$HOME/.config/fish/config.fish"
+  mkdir -p "$(dirname "$FISH_CONFIG")"
+  if [ -f "$FISH_CONFIG" ] && ! grep -q "\.eno/bin" "$FISH_CONFIG" 2>/dev/null; then
+    echo "" >> "$FISH_CONFIG"
+    echo "# Added by Eno installer" >> "$FISH_CONFIG"
+    echo "fish_add_path ${INSTALL_ROOT}/bin" >> "$FISH_CONFIG"
+    echo "✓ Added to $FISH_CONFIG"
+    SHELL_CONFIGURED=true
+  elif [ ! -f "$FISH_CONFIG" ]; then
+    echo "# Added by Eno installer" > "$FISH_CONFIG"
+    echo "fish_add_path ${INSTALL_ROOT}/bin" >> "$FISH_CONFIG"
+    echo "✓ Added to $FISH_CONFIG"
+    SHELL_CONFIGURED=true
+  fi
+fi
+
+if [ "$SHELL_CONFIGURED" = true ]; then
+  echo ""
+  echo "⚠ Restart your shell or run:"
+  echo "  export PATH=\"${INSTALL_ROOT}/bin:\$PATH\""
+  echo "Then run 'eno --version' to verify."
+else
+  echo ""
+  echo "⚠ Could not auto-configure shell. Add Eno to your PATH manually:"
+  echo ""
+  echo "  # bash (~/.bashrc) / zsh (~/.zshrc):"
+  echo "  export PATH=\"${INSTALL_ROOT}/bin:\$PATH\""
+  echo ""
+  echo "  # fish (~/.config/fish/config.fish):"
+  echo "  fish_add_path ${INSTALL_ROOT}/bin"
+fi
