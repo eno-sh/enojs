@@ -550,6 +550,14 @@ fn make_search_params_instance(
         Ok(vm.string(&ser.finish()))
     })?;
 
+    // URLSearchParams is iterable in Node and the web platform. Keep entries()
+    // as the single source of pair iteration semantics.
+    let iterator_setup = vm.eval_script(
+        "(function(it){ it[Symbol.iterator] = it.entries; })",
+        "<url_search_params_iterator>",
+    )?;
+    vm.call(iterator_setup, vm.undefined(), &[obj])?;
+
     update_size_and_notify(vm, obj, &pairs);
     Ok(obj)
 }

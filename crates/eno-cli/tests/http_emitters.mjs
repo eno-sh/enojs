@@ -44,6 +44,8 @@ const parsedParams = parsedUrl.searchParams;
 check(parsedParams === parsedUrl.searchParams, "URL searchParams getter is not stable");
 parsedParams.set("tag", "two words");
 check(parsedUrl.search === "?tag=two+words", "URLSearchParams did not sync URL state");
+const paramPairs = Object.fromEntries(new URLSearchParams("tag=one&kind=demo"));
+check(paramPairs.tag === "one" && paramPairs.kind === "demo", "URLSearchParams should be iterable for Object.fromEntries");
 check(Object.keys(parsedUrl).length === 0, "URL internal state leaked enumerable own properties");
 check(Buffer.byteLength("aé") === 3, "Buffer.byteLength utf8 mismatch");
 const byteLenBuf = Buffer.from("hello world");
