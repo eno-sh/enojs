@@ -39,6 +39,29 @@ impl Drop for ChildGuard {
 }
 
 #[test]
+fn fs_write_sync_overloads_match_expected_results() {
+    let output = Command::new(env!("CARGO_BIN_EXE_eno"))
+        .arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fs_write_sync.mjs"
+        ))
+        .output()
+        .expect("failed to start eno");
+
+    assert!(
+        output.status.success(),
+        "eno exited with {}\nstdout:\n{}\nstderr:\n{}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&output.stdout).contains("fs.writeSync checks passed"),
+        "fixture did not reach its assertions"
+    );
+}
+
+#[test]
 fn http_server_emitters_are_isolated_across_keep_alive_requests() {
     let mut server = ChildGuard(
         Command::new(env!("CARGO_BIN_EXE_eno"))

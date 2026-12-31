@@ -1,208 +1,207 @@
-#!/bin/bash
-# Comprehensive framework testing script for Eno runtime
-# Tests major JavaScript frameworks for compatibility
+#!/usr/bin/env bash
+# Reproducible, disposable framework smoke tests for an already-built Eno binary.
+# Run in Instabox (or another suitable Linux host); this script does not build Eno.
+set -uo pipefail
 
-set -e
+ENO_BIN=${ENO_BIN:-"$(command -v eno 2>/dev/null || true)"}
+TEST_ROOT=${TEST_ROOT:-"${TMPDIR:-/tmp}/eno-framework-tests-${USER:-user}"}
+KEEP_TEST_PROJECTS=${KEEP_TEST_PROJECTS:-0}
 
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
+if [[ -z "$ENO_BIN" || ! -x "$ENO_BIN" ]]; then
+  echo "Set ENO_BIN to an executable Eno binary (for example ENO_BIN=/data/workspace/eno/target/release/eno)." >&2
+  exit 2
+fi
+mkdir -p "$TEST_ROOT"
+RESULTS="$TEST_ROOT/results.tsv"
+: > "$RESULTS"
 
-RESULTS_FILE="framework-test-results.json"
-ERRORS_FILE="framework-errors.log"
-
-echo "{\"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\", \"results\": []}" > "$RESULTS_FILE"
-
-log_result() {
-    local framework=$1
-    local test_type=$2
-    local status=$3
-    local error_msg=$4
-    local duration=$5
-    
-    # Append to JSON results
-    local temp=$(mktemp)
-    jq ".results += [{\"framework\": \"$framework\", \"test\": \"$test_type\", \"status\": \"$status\", \"error\": \"$error_msg\", \"duration_seconds\": $duration}]" "$RESULTS_FILE" > "$temp"
-    mv "$temp" "$RESULTS_FILE"
-    
-    # Print to console
-    if [ "$status" = "pass" ]; then
-        echo -e "${GREEN}✓${NC} $framework - $test_type (${duration}s)"
-    elif [ "$status" = "skip" ]; then
-        echo -e "${YELLOW}○${NC} $framework - $test_type (skipped)"
-    else
-        echo -e "${RED}✗${NC} $framework - $test_type (${duration}s)"
-        echo "  Error: $error_msg"
-    fi
+record() {
+  printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "${4//$'\n'/ }" | tee -a "$RESULTS"
 }
 
-test_framework() {
-    local framework=$1
-    local project_dir="test-$framework-$$"
-    
-    echo ""
-    echo "================================"
-    echo "Testing: $framework"
-    echo "================================"
-    
-    # Test 1: Project creation
-    local start_time=$(date +%s)
-    if ../target/release/eno create "$framework" "$project_dir" 2>&1 | tee -a "$ERRORS_FILE"; then
-        local duration=$(($(date +%s) - start_time))
-        log_result "$framework" "create" "pass" "" "$duration"
-    else
-        local duration=$(($(date +%s) - start_time))
-        local error=$(tail -1 "$ERRORS_FILE")
-        log_result "$framework" "create" "fail" "$error" "$duration"
-        rm -rf "$project_dir"
-        return 1
-    fi
-    
-    cd "$project_dir"
-    
-    # Test 2: Dependency installation
-    start_time=$(date +%s)
-    if ../../target/release/eno install 2>&1 | tee -a "../$ERRORS_FILE"; then
-        duration=$(($(date +%s) - start_time))
-        log_result "$framework" "install" "pass" "" "$duration"
-    else
-        duration=$(($(date +%s) - start_time))
-        error=$(tail -1 "../$ERRORS_FILE")
-        log_result "$framework" "install" "fail" "$error" "$duration"
-        cd ..
-        rm -rf "$project_dir"
-        return 1
-    fi
-    
-    # Test 3: Dev server start (framework-specific)
-    start_time=$(date +%s)
-    case "$framework" in
-        vanilla|typescript)
-            # Simple execution test
-            if timeout 5 ../../target/release/eno run dev 2>&1 | tee -a "../$ERRORS_FILE"; then
-                duration=$(($(date +%s) - start_time))
-                log_result "$framework" "execute" "pass" "" "$duration"
-            else
-                duration=$(($(date +%s) - start_time))
-                error=$(tail -1 "../$ERRORS_FILE")
-                log_result "$framework" "execute" "fail" "$error" "$duration"
-            fi
-            ;;
-        vite|astro|next)
-            # Start dev server in background
-            ../../target/release/eno run dev > "../$framework-server.log" 2>&1 &
-            local server_pid=$!
-            
-            # Wait for server to be ready (max 30s)
-            local waited=0
-            local server_ready=false
-            while [ $waited -lt 30 ]; do
-                if grep -q "localhost" "../$framework-server.log" 2>/dev/null; then
-                    server_ready=true
-                    break
-                fi
-                sleep 1
-                waited=$((waited + 1))
-            done
-            
-            duration=$(($(date +%s) - start_time))
-            
-            if [ "$server_ready" = true ]; then
-                # Try to curl the server
-                if curl -s http://localhost:3000 > /dev/null 2>&1 || \
-                   curl -s http://localhost:4321 > /dev/null 2>&1 || \
-                   curl -s http://localhost:5173 > /dev/null 2>&1; then
-                    log_result "$framework" "dev-server" "pass" "" "$duration"
-                else
-                    log_result "$framework" "dev-server" "fail" "Server started but not responding" "$duration"
-                fi
-            else
-                error=$(tail -5 "../$framework-server.log" | tr '\n' ' ')
-                log_result "$framework" "dev-server" "fail" "$error" "$duration"
-            fi
-            
-            kill $server_pid 2>/dev/null || true
-            wait $server_pid 2>/dev/null || true
-            ;;
-        express|hono)
-            # Start API server
-            ../../target/release/eno run dev > "../$framework-server.log" 2>&1 &
-            local server_pid=$!
-            sleep 3
-            
-            duration=$(($(date +%s) - start_time))
-            
-            if curl -s http://localhost:3000 > /dev/null 2>&1; then
-                local response=$(curl -s http://localhost:3000)
-                if echo "$response" | grep -q "Eno"; then
-                    log_result "$framework" "api-server" "pass" "" "$duration"
-                else
-                    log_result "$framework" "api-server" "fail" "Unexpected response" "$duration"
-                fi
-            else
-                error=$(tail -5 "../$framework-server.log" | tr '\n' ' ')
-                log_result "$framework" "api-server" "fail" "$error" "$duration"
-            fi
-            
-            kill $server_pid 2>/dev/null || true
-            wait $server_pid 2>/dev/null || true
-            ;;
-    esac
-    
-    cd ..
-    rm -rf "$project_dir"
+cleanup_project() {
+  if [[ "$KEEP_TEST_PROJECTS" != 1 ]]; then rm -rf -- "$1"; fi
 }
 
-# Main execution
-echo "Eno Framework Compatibility Test Suite"
-echo "======================================="
-echo ""
+run_project() {
+  local label=$1 spec=$2 dir=$3; shift 3
+  local -a create_args=("$@")
+  local start status output
+  rm -rf -- "$dir"
+  start=$SECONDS
+  if output=$(cd "$TEST_ROOT" && "$ENO_BIN" create "$spec" "$(basename "$dir")" -- "${create_args[@]}" 2>&1); then
+    if [[ -f "$dir/package.json" ]]; then
+      record "$label" create pass "$((SECONDS-start))s"
+    else
+      record "$label" create fail "scaffolder exited 0 but package.json is missing; output: $output"
+      cleanup_project "$dir"
+      return 1
+    fi
+  else
+    status=$?
+    record "$label" create fail "exit=$status: $output"
+    cleanup_project "$dir"
+    return 1
+  fi
+  (
+    cd "$dir" || exit 1
+    start=$SECONDS
+    if output=$("$ENO_BIN" install 2>&1); then
+      record "$label" install pass "$((SECONDS-start))s"
+    else
+      status=$?
+      record "$label" install fail "exit=$status: $output"
+      exit 1
+    fi
+    if python3 -c 'import json,sys; p=json.load(open("package.json")); sys.exit(0 if p.get("scripts",{}).get("build") else 1)' >/dev/null 2>&1; then
+      start=$SECONDS
+      if output=$("$ENO_BIN" run build 2>&1); then
+        record "$label" build pass "$((SECONDS-start))s"
+      else
+        status=$?
+        record "$label" build fail "exit=$status: $output"
+        exit 1
+      fi
+    else
+      record "$label" build skip "no package.json build script"
+    fi
+  )
+  status=$?
+  cleanup_project "$dir"
+  return "$status"
+}
 
-# Check eno binary exists
-if [ ! -f "../target/release/eno" ]; then
-    echo "Error: eno binary not found at ../target/release/eno"
-    echo "Please build eno first: cargo build --release --bin eno"
-    exit 1
+run_express() {
+  local dir="$TEST_ROOT/express-4" port start status output server_pid
+  port=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')
+  dir="$TEST_ROOT/express-4"
+  rm -rf -- "$dir"; mkdir -p "$dir"
+  printf '{"name":"eno-express-smoke","version":"1.0.0"}\n' > "$dir/package.json"
+  start=$SECONDS
+  if output=$(cd "$dir" && "$ENO_BIN" add express@4.21.2 2>&1); then
+    record express-4 install pass "$((SECONDS-start))s"
+  else
+    status=$?
+    record express-4 install fail "exit=$status: $output"
+    cleanup_project "$dir"
+    return 1
+  fi
+  cat > "$dir/server.js" <<'JS'
+const express = require("express");
+const app = express();
+app.get("/health", (_, res) => res.json({ ok: true, runtime: "eno" }));
+app.listen(Number(process.env.PORT), "127.0.0.1", () => console.log("ready"));
+JS
+  (cd "$dir" && PORT="$port" "$ENO_BIN" run server.js > server.log 2>&1) &
+  server_pid=$!
+  start=$SECONDS
+  local ready=0
+  for _ in $(seq 1 20); do
+    if curl -fsS --max-time 1 "http://localhost:$port/health" > "$dir/response.json" 2>/dev/null; then ready=1; break; fi
+    sleep 1
+  done
+  kill "$server_pid" 2>/dev/null || true
+  wait "$server_pid" 2>/dev/null || true
+  if [[ $ready == 1 ]] && grep -q '"ok":true' "$dir/response.json"; then
+    record express-4 dev-http pass "$((SECONDS-start))s"
+  else
+    record express-4 dev-http fail "server did not return expected JSON; log: $(tr '\n' ' ' < "$dir/server.log" 2>/dev/null)"
+  fi
+  cleanup_project "$dir"
+}
+
+run_hono() {
+  local dir="$TEST_ROOT/hono" port start status output server_pid ready=0
+  port=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')
+  rm -rf -- "$dir"; mkdir -p "$dir"
+  printf '{"name":"eno-hono-smoke","version":"1.0.0"}\n' > "$dir/package.json"
+  start=$SECONDS
+  if output=$(cd "$dir" && "$ENO_BIN" add hono @hono/node-server 2>&1); then
+    record hono install pass "$((SECONDS-start))s"
+  else
+    status=$?
+    record hono install fail "exit=$status: $output"
+    cleanup_project "$dir"
+    return 1
+  fi
+  cat > "$dir/server.js" <<'JS'
+const { Hono } = require("hono");
+const { serve } = require("@hono/node-server");
+const app = new Hono();
+app.get("/health", (c) => c.json({ ok: true, runtime: "eno" }));
+serve({ fetch: app.fetch, port: Number(process.env.PORT), hostname: "127.0.0.1" }, () => console.log("ready"));
+JS
+  (cd "$dir" && PORT="$port" "$ENO_BIN" run server.js > server.log 2>&1) &
+  server_pid=$!
+  start=$SECONDS
+  for _ in $(seq 1 20); do
+    if curl -fsS --max-time 1 "http://127.0.0.1:$port/health" > "$dir/response.json" 2>/dev/null; then ready=1; break; fi
+    sleep 1
+  done
+  kill "$server_pid" 2>/dev/null || true
+  wait "$server_pid" 2>/dev/null || true
+  if [[ $ready == 1 ]] && grep -q '"ok":true' "$dir/response.json"; then
+    record hono dev-http pass "$((SECONDS-start))s"
+  else
+    record hono dev-http fail "server did not return expected JSON; log: $(tr '\n' ' ' < "$dir/server.log" 2>/dev/null)"
+  fi
+  cleanup_project "$dir"
+}
+
+run_fastify() {
+  local dir="$TEST_ROOT/fastify" port start status output server_pid ready=0
+  port=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')
+  rm -rf -- "$dir"; mkdir -p "$dir"
+  printf '{"name":"eno-fastify-smoke","version":"1.0.0"}\n' > "$dir/package.json"
+  start=$SECONDS
+  if output=$(cd "$dir" && "$ENO_BIN" add fastify@5.3.3 2>&1); then
+    record fastify-5 install pass "$((SECONDS-start))s"
+  else
+    status=$?
+    record fastify-5 install fail "exit=$status: $output"
+    cleanup_project "$dir"
+    return 1
+  fi
+  cat > "$dir/server.js" <<'JS'
+const Fastify = require("fastify");
+const app = Fastify();
+app.get("/health", async () => ({ ok: true, runtime: "eno" }));
+app.listen({ port: Number(process.env.PORT), host: "127.0.0.1" }).then(() => console.log("ready"));
+JS
+  (cd "$dir" && PORT="$port" "$ENO_BIN" run server.js > server.log 2>&1) &
+  server_pid=$!
+  start=$SECONDS
+  for _ in $(seq 1 20); do
+    if curl -fsS --max-time 1 "http://127.0.0.1:$port/health" > "$dir/response.json" 2>/dev/null; then ready=1; break; fi
+    sleep 1
+  done
+  kill "$server_pid" 2>/dev/null || true
+  wait "$server_pid" 2>/dev/null || true
+  if [[ $ready == 1 ]] && grep -q '"ok":true' "$dir/response.json"; then
+    record fastify-5 dev-http pass "$((SECONDS-start))s"
+  else
+    record fastify-5 dev-http fail "server did not return expected JSON; log: $(tr '\n' ' ' < "$dir/server.log" 2>/dev/null)"
+  fi
+  cleanup_project "$dir"
+}
+
+printf 'Eno: '; "$ENO_BIN" --version
+printf 'Temporary test root: %s\n' "$TEST_ROOT"
+
+if [[ "${TEST_ONLY:-all}" == fastify ]]; then
+  run_fastify
+else
+  run_project vite-current create-vite@latest "$TEST_ROOT/vite-current" --template vanilla || true
+  run_project vite-older create-vite@5.5.2 "$TEST_ROOT/vite-older" --template vanilla || true
+  run_express || true
+  run_hono || true
+  run_fastify || true
+  # These intentionally preserve scaffold errors as compatibility findings; they do not imply pass.
+  run_project astro create-astro@latest "$TEST_ROOT/astro" --yes || true
+  run_project expo create-expo-app@latest "$TEST_ROOT/expo-compat" --template blank --yes || true
 fi
 
-# Get eno version
-echo "Eno version:"
-../target/release/eno --version
-echo ""
 
-# Test frameworks in priority order
-FRAMEWORKS=("vanilla" "typescript" "express" "vite" "astro" "next" "hono")
-
-for fw in "${FRAMEWORKS[@]}"; do
-    test_framework "$fw" || true
-done
-
-# Print summary
-echo ""
-echo "======================================="
-echo "Test Summary"
-echo "======================================="
-cat "$RESULTS_FILE" | jq -r '.results[] | "\(.framework) - \(.test): \(.status)"'
-
-# Count results
-total=$(cat "$RESULTS_FILE" | jq '.results | length')
-passed=$(cat "$RESULTS_FILE" | jq '[.results[] | select(.status == "pass")] | length')
-failed=$(cat "$RESULTS_FILE" | jq '[.results[] | select(.status == "fail")] | length')
-
-echo ""
-echo "Total tests: $total"
-echo -e "${GREEN}Passed: $passed${NC}"
-echo -e "${RED}Failed: $failed${NC}"
-
-# Save detailed error log
-if [ -s "$ERRORS_FILE" ]; then
-    echo ""
-    echo "Detailed errors saved to: $ERRORS_FILE"
-fi
-
-# Exit with failure if any tests failed
-if [ $failed -gt 0 ]; then
-    exit 1
-fi
+printf '\nResults (framework,phase,status,detail):\n'
+cat "$RESULTS"
+printf '\nFull output and retained projects: %s\n' "$TEST_ROOT"

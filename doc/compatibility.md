@@ -1,252 +1,64 @@
-# Eno Node.js API Compatibility
+# EnoJS Compatibility Status
 
-This document tracks Eno's compatibility with Node.js built-in modules and APIs.
+EnoJS is intended to be a Node.js-compatible JavaScript runtime with npm-registry workflows, built on Ladybird LibJS and LibWasm. Compatibility is an engineering target, not a claim that every Node API or npm command currently works. LibJS/LibWasm behavior is constrained by the Ladybird revisions Eno pins; Eno's runtime APIs, module loader, package manager, and CLI are separately testable and should be improved without silently changing the engine's upstream contract.
 
-## Compatibility Status
+> [!WARNING]
+> This document is deliberately evidence-based. A feature is not marked supported merely because its API name exists in source. Framework and API rows remain **unverified** until a reproducible test passes on a recorded Eno build.
 
-✅ Full support | ⚠️ Partial support | ❌ Not implemented | 🚧 In progress
+## Current verified evidence
 
-## Core Modules
+| Area | Evidence | Result |
+|---|---|---|
+| Release build | `cargo build --release --bin eno` in Instabox `eno-prod-test` (2026-12-31) | Passed for the current CLI changes. This validates compilation only. |
+| `eno-node` tests | `cargo test -p eno-node` in Instabox | Passed: 1 unit test, 0 failures. Existing unit coverage is very small. |
+| HTTP emitter CLI tests | `cargo test -p eno-cli --test http_emitters` in Instabox with `CARGO_PROFILE_TEST_DEBUG=0` | Passed: 3 tests, 0 failures, including HTTP response prototype behavior, `Server.setTimeout(0)`, and `fs.writeSync` overload/error behavior. |
+| npm CLI baseline | Instabox disposable project: `eno init --yes`, `add is-number@7.0.0`, `install`, `ci`, `remove`, `exec cowsay@1.6.0`, `run start`, and `test` | Passed. `add`/`install`/`ci` resolved via Eno; `exec` printed the package output; both script commands printed `script-ok`. `update` and less-common npm flags remain unverified. |
+| Registry scaffolding | `eno create vite demo -- --template vanilla` | Passed: fetched and ran `create-vite v9.4.2` through Eno's registry executor. |
+| Vite install/build | Eno `install` then `run build` in the generated app | Passed: 17 packages installed; Vite `8.4.6` production build completed. The repeatable harness also passed `create-vite@latest` and the older `create-vite@5.5.2` through scaffold, install, and build. |
+| Fastify 5 HTTP server | Install `fastify@5.3.3` with Eno; start a JSON `/health` route and GET it over localhost in Instabox | Passed after fixing bare `require("..")` / `require(".")` relative-directory resolution and adding chainable `http.Server.setTimeout(0)`. Non-zero server timeouts remain unimplemented. This is a focused smoke test, not full Fastify compatibility. |
+| Vite dev server | Eno `run dev`, then HTTP GET to `http://localhost:5173/` | Passed: server logged ready and returned the generated HTML. It bound to localhost/IPv6 in this box, so `127.0.0.1` was not a valid probe. |
+| Astro scaffolding | `eno create astro@latest …` | Failed before creating a project: LibJS raised `SyntaxError: Invalid or ambiguous export entry 'createGunzip'`. `create-astro@4.16.19` was not a published matching package version. |
+| Expo scaffolding / install | Eno scaffolding of `create-expo-app@latest` (`--template blank --yes`) failed inside Expo's generator when its nested `npm pack expo-template-blank@latest --dry-run --json` response could not be parsed (`undefined cannot be converted to an object`). Running that nested command with Eno's `node` shim reproduces the npm error; system Node returns valid pack JSON. This is an Eno/Node API incompatibility, not a registry outage. A control project created with system `npm create expo-app@latest` installed through `eno install` (469 packages) successfully. |
+| Expo startup | `eno run web` and direct Eno execution of `expo/bin/cli start --web` exited 0 without starting a server. The system-Node control's web command reported missing `react-dom` and `react-native-web`; its `npm run start -- --non-interactive` did start Metro and print `http://localhost:8081` before the bounded probe timed out. Eno Expo startup therefore remains a concrete compatibility failure. |
+| `fs.writeSync` overloads | Direct runtime probes on the release binary | Passed for Buffer offset/length/position, string + encoding + explicit position, invalid-fd `EBADF`, and fd 1 stdout. This is a focused smoke test, not full Node `fs` parity. |
+| Framework breadth | Current and older Vite, Express 4, Hono and Fastify 5 verified for the phases listed above. | Astro and Expo have the specific failures listed above. Next.js, Remix, SvelteKit and Nuxt remain unverified. |
 
-### File System (`fs` / `fs/promises`)
 
-| API | Status | Notes |
-|-----|--------|-------|
-| `fs.readFile()` / `readFileSync()` | ✅ | Full support |
-| `fs.writeFile()` / `writeFileSync()` | ✅ | Full support |
-| `fs.appendFile()` / `appendFileSync()` | ✅ | Full support |
-| `fs.mkdir()` / `mkdirSync()` | ✅ | Supports recursive |
-| `fs.readdir()` / `readdirSync()` | ✅ | Supports withFileTypes |
-| `fs.stat()` / `statSync()` | ✅ | Full support |
-| `fs.lstat()` / `lstatSync()` | ✅ | Full support |
-| `fs.unlink()` / `unlinkSync()` | ✅ | Full support |
-| `fs.rm()` / `rmSync()` | ✅ | Supports recursive |
-| `fs.rename()` / `renameSync()` | ✅ | Full support |
-| `fs.copyFile()` / `copyFileSync()` | ⚠️ | Basic support, no mode flags |
-| `fs.open()` / `openSync()` | ✅ | Full support |
-| `fs.close()` / `closeSync()` | ✅ | Full support |
-| `fs.read()` / `readSync()` | ✅ | Full support |
-| `fs.write()` / `writeSync()` | ✅ | Full support |
-| `fs.watch()` | ✅ | File watching |
-| `fs.createReadStream()` | ✅ | Streaming reads |
-| `fs.createWriteStream()` | ✅ | Streaming writes |
-| `fs.mkdtemp()` / `mkdtempSync()` | ❌ | Not yet implemented |
-| `fs.realpath()` / `realpathSync()` | ⚠️ | Basic support |
-| `fs.access()` / `accessSync()` | ✅ | Full support |
+## Compatibility test policy
 
-### Path (`path`)
+For each API or framework, record the Eno commit/build, package and runtime versions, exact command, environment, expected behavior, observed output, and exit code. Test at least project creation, dependency installation, development server HTTP response, production build, and (where applicable) preview/server startup. Separate runtime failures from framework/engine limitations and package-manager failures.
 
-| API | Status | Notes |
-|-----|--------|-------|
-| `path.join()` | ✅ | Full support |
-| `path.resolve()` | ✅ | Full support |
-| `path.dirname()` | ✅ | Full support |
-| `path.basename()` | ✅ | Full support |
-| `path.extname()` | ✅ | Full support |
-| `path.parse()` | ✅ | Full support |
-| `path.format()` | ✅ | Full support |
-| `path.normalize()` | ✅ | Full support |
-| `path.isAbsolute()` | ✅ | Full support |
-| `path.relative()` | ✅ | Full support |
-| `path.sep` / `path.delimiter` | ✅ | Platform-specific |
+Do not label a framework “supported” based only on scaffold success or a dev server process starting. A passing result should include an HTTP smoke check and a build check. Expo should be tested as a framework/tooling project; this does not imply that Eno runs Android/iOS native binaries. React Native direct testing is out of current scope.
 
-### Process (`process`)
+## Priority test matrix
 
-| API | Status | Notes |
-|-----|--------|-------|
-| `process.argv` | ✅ | Full support |
-| `process.env` | ✅ | Full support |
-| `process.cwd()` | ✅ | Full support |
-| `process.chdir()` | ✅ | Full support |
-| `process.exit()` | ✅ | Full support |
-| `process.stdin` / `stdout` / `stderr` | ✅ | Full streams |
-| `process.platform` | ✅ | Returns correct OS |
-| `process.arch` | ✅ | Returns correct arch |
-| `process.version` | ✅ | Returns eno version |
-| `process.versions` | ✅ | Includes node, v8, etc. |
-| `process.pid` | ✅ | Returns process ID |
-| `process.uptime()` | ✅ | Full support |
-| `process.hrtime()` | ✅ | High-resolution time |
-| `process.nextTick()` | ✅ | Full support |
-| `process.on('exit')` | ✅ | Event support |
+All entries below are planned, not claims of compatibility.
 
-### HTTP/HTTPS (`http` / `https`)
+| Priority | Framework/tool | Planned checks |
+|---|---|---|
+| P0 | npm package-manager baseline | `init`, registry `add/install`, lockfile reinstall, `run`, `exec`/`dlx`, remove/update; verify common flags and exit-code behavior |
+| P1 | Vite + React, Vue, vanilla | create from npm, install, dev HTTP smoke, production build |
+| P1 | Astro | create, install, dev HTTP smoke, production build; reproduce compiler WASM failure |
+| P1 | Expo | create from npm, install, start non-interactively where supported, check tool startup and document native-platform limitations |
+| P1 | Express, Fastify, Hono | create or install, start server, HTTP request, build/typecheck where available |
+| P2 | Next.js, Remix, SvelteKit, Nuxt | create, install, dev HTTP smoke, production build; record required Node APIs and unsupported behavior |
+| P2 | Additional popular npm frameworks | Select based on current registry/framework usage and automation feasibility; expand the matrix rather than claim universal coverage |
 
-| API | Status | Notes |
-|-----|--------|-------|
-| `http.createServer()` | ✅ | Full support |
-| `http.request()` | ✅ | Full support |
-| `http.get()` | ✅ | Full support |
-| `https.request()` | ✅ | Full TLS support |
-| `https.get()` | ✅ | Full support |
-| `http.Agent` | ⚠️ | Basic pooling |
-| `https.Agent` | ⚠️ | Basic pooling |
-| `http2` module | ❌ | Not yet implemented |
+## `eno create`
 
-### Streams (`stream`)
+`eno create <scaffolder> [project-name] [-- <scaffolder args...>]` is intended to resolve npm packages from the configured registry using Eno's package executor, not a built-in template and not a system `npx` binary. Common aliases map to registry packages (for example `vite` → `create-vite`). Eno must still be tested for interactive prompts, registry configuration, package versions, and argument passthrough before calling this command npm-compatible.
 
-| API | Status | Notes |
-|-----|--------|-------|
-| `stream.Readable` | ✅ | Full support |
-| `stream.Writable` | ✅ | Full support |
-| `stream.Duplex` | ✅ | Full support |
-| `stream.Transform` | ✅ | Full support |
-| `stream.pipeline()` | ⚠️ | Basic support |
-| `stream.finished()` | ⚠️ | Basic support |
-| `stream.Readable.from()` | ✅ | Full support |
+## Config documentation
 
-### Child Process (`child_process`)
+Project configuration is documented in [Project Configuration](./guide/project-config.md), and `doc/README.md` links the guide and this compatibility report. `eno config init`, JSONC/TOML variants, and `config show/path` were smoke-tested in Instabox. The guide describes the current implementation schema; it is not a promise that Eno config replaces `package.json` or npm configuration.
 
-| API | Status | Notes |
-|-----|--------|-------|
-| `spawn()` / `spawnSync()` | ✅ | Full support |
-| `exec()` / `execSync()` | ✅ | Full support |
-| `execFile()` / `execFileSync()` | ✅ | Full support |
-| `fork()` | ❌ | Not yet implemented |
+## Known limitations and next work
 
-### Crypto (`crypto`)
+- Node compatibility is necessarily incomplete; native Node add-ons and APIs absent from Eno remain blockers for some packages.
+- LibJS/LibWasm limitations are upstream engine constraints for now. Keep the Ladybird submodule pin and any patches explicit; update it only with a reproducible build and regression check.
+- `scripts/test-frameworks.sh` uses an explicit Eno binary, disposable temp projects, and a phase/result ledger; `TEST_ONLY=fastify` can run its focused Fastify check without repeating the whole matrix. Its final Instabox run on 2026-12-31 passed create/install/build for current Vite and older `create-vite@5.5.2`, and passed Express 4, Hono and Fastify 5 install plus HTTP checks. Astro still fails importing `createGunzip`; Expo still fails in its nested npm pack under Eno. The harness does not yet automate HTTP checks for every framework; the Vite dev HTTP check above remains a separate smoke test.
+- Do not report performance parity or a release-ready state until functional coverage and controlled benchmarks have both been run on Instabox.
 
-| API | Status | Notes |
-|-----|--------|-------|
-| `crypto.createHash()` | ✅ | MD5, SHA1, SHA256, SHA512 |
-| `crypto.createHmac()` | ✅ | Full support |
-| `crypto.randomBytes()` | ✅ | Full support |
-| `crypto.randomUUID()` | ✅ | Full support |
-| `crypto.pbkdf2()` | ✅ | Full support |
-| `crypto.scrypt()` | ❌ | Not yet implemented |
-| `crypto.createCipheriv()` | ✅ | AES support |
-| `crypto.createDecipheriv()` | ✅ | AES support |
-| `crypto.sign()` / `verify()` | ❌ | Not yet implemented |
-| `crypto.generateKeyPair()` | ❌ | Not yet implemented |
+## Reproduction environment
 
-### Buffer (`buffer`)
-
-| API | Status | Notes |
-|-----|--------|-------|
-| `Buffer.from()` | ✅ | Full support |
-| `Buffer.alloc()` | ✅ | Full support |
-| `Buffer.allocUnsafe()` | ✅ | Full support |
-| `Buffer.concat()` | ✅ | Full support |
-| `Buffer.isBuffer()` | ✅ | Full support |
-| All Buffer methods | ✅ | Full compatibility |
-
-### Events (`events`)
-
-| API | Status | Notes |
-|-----|--------|-------|
-| `EventEmitter` | ✅ | Full support |
-| `on()` / `once()` / `off()` | ✅ | Full support |
-| `emit()` | ✅ | Full support |
-| `events.once()` (promise) | ✅ | Full support |
-
-### URL (`url`)
-
-| API | Status | Notes |
-|-----|--------|-------|
-| `new URL()` | ✅ | WHATWG URL API |
-| `url.parse()` (legacy) | ✅ | Full support |
-| `url.format()` | ✅ | Full support |
-| `URLSearchParams` | ✅ | Full support |
-
-### Utilities (`util`)
-
-| API | Status | Notes |
-|-----|--------|-------|
-| `util.promisify()` | ✅ | Full support |
-| `util.inspect()` | ✅ | Full support |
-| `util.format()` | ✅ | Full support |
-| `util.types.*` | ✅ | Type checking |
-| `util.TextEncoder` | ✅ | Full support |
-| `util.TextDecoder` | ✅ | Full support |
-
-### Worker Threads (`worker_threads`)
-
-| API | Status | Notes |
-|-----|--------|-------|
-| `Worker` | ❌ | Not yet implemented |
-| `MessageChannel` | ❌ | Not yet implemented |
-| `SharedArrayBuffer` | ❌ | Not yet implemented |
-
-### Async Hooks (`async_hooks`)
-
-| API | Status | Notes |
-|-----|--------|-------|
-| `createHook()` | ❌ | Not yet implemented |
-| `AsyncLocalStorage` | ❌ | Critical for frameworks |
-
-## Framework Compatibility
-
-### Tested and Working
-
-| Framework | Version | Status | Notes |
-|-----------|---------|--------|-------|
-| **Express** | 4.18+ | ✅ | Full compatibility |
-| **Vite** | 5.0+ | 🚧 | Testing in progress |
-| **Astro** | 4.0+ | ⚠️ | Works with fs.writeSync fix |
-| **Hono** | 3.11+ | ✅ | Full compatibility |
-
-### In Progress
-
-| Framework | Version | Blockers |
-|-----------|---------|----------|
-| **Next.js** | 14.0+ | AsyncLocalStorage needed |
-| **Remix** | 2.0+ | Testing in progress |
-| **SvelteKit** | 2.0+ | Testing in progress |
-| **Nuxt** | 3.0+ | Testing in progress |
-
-### Known Issues
-
-1. **Astro Compiler**: Required `fs.writeSync()` - **FIXED** ✅
-2. **Next.js**: Needs `AsyncLocalStorage` for request context
-3. **Worker Threads**: Not supported yet
-
-## Migration from Node.js
-
-### Fully Compatible
-
-Eno aims for 100% Node.js compatibility for standard APIs. Most Node.js applications should work without changes.
-
-### Differences
-
-1. **Performance**: Eno uses Ladybird LibJS instead of V8
-2. **Worker Threads**: Not yet implemented
-3. **Native Addons**: `.node` files not supported (pure JS/TS only)
-4. **Some crypto APIs**: Missing key generation/signing
-
-### Recommended Approach
-
-```bash
-# Test your app
-eno your-app.js
-
-# If errors occur, check this compatibility matrix
-# Most issues are missing APIs that can be polyfilled
-```
-
-## Reporting Issues
-
-If you encounter compatibility issues:
-
-1. Check this document first
-2. Open an issue at https://github.com/eno-sh/enojs/issues
-3. Include:
-   - Eno version (`eno --version`)
-   - Minimal reproduction
-   - Expected vs actual behavior
-
-## Roadmap
-
-### High Priority
-- [ ] `AsyncLocalStorage` (async_hooks)
-- [ ] `worker_threads.Worker`
-- [ ] `crypto.scrypt()`
-- [ ] `http2` module
-
-### Medium Priority
-- [ ] `child_process.fork()`
-- [ ] Advanced crypto (key generation, signing)
-- [ ] Full `http.Agent` / `https.Agent`
-
-### Low Priority
-- [ ] Native addon support
-- [ ] Experimental APIs
+Heavy compilation and framework installs run in Instabox, not on the Chromebook. Preserve full command output and test artifacts outside the product source tree; keep framework-created projects disposable and do not commit generated test projects.

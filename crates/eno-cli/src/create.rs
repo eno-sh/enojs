@@ -1,92 +1,63 @@
-use anyhow::{Context, Result, bail};
-use std::path::PathBuf;
-use std::process::Command;
+use anyhow::{Result, bail};
+use eno_console::ColorMode;
+use std::io::Write;
 
-pub fn handle_create(template: Option<String>, name: Option<String>) -> Result<()> {
-    // eno create should delegate to npm/npx ecosystem
-    // This makes it work exactly like npm create/npx create-*
-    
-    let (template_name, project_name) = match (template, name) {
-        (Some(t), Some(n)) => (t, n),
-        (Some(t), None) => {
-            // Template given, ask for project name  
-            use std::io::Write;
-            print!("Project name: ");
+/// Run a project scaffolder through Eno's npm-registry package executor.
+pub async fn handle_create(
+    template: Option<String>,
+    name: Option<String>,
+    extra_args: Vec<String>,
+    color_mode: ColorMode,
+) -> Result<()> {
+    let Some(template) = template else {
+        println!("Usage: eno create <scaffolder> [project-name]");
+        println!("Runs the selected create-* package from the configured npm registry via Eno.");
+        return Ok(());
+    };
+
+    let (package, project_name) = if let Some((alias, version)) = template.split_once('@') {
+        if alias.is_empty() || version.is_empty() {
+            bail!("Invalid scaffolder specifier '{template}'");
+        }
+        let package = if alias.starts_with("create-") {
+            format!("{alias}@{version}")
+        } else {
+            format!("create-{alias}@{version}")
+        };
+        (package, name)
+    } else {
+        let package = match template.as_str() {
+            "vite" => "create-vite".to_string(),
+            "astro" => "create-astro".to_string(),
+            "next" | "next-app" => "create-next-app".to_string(),
+            "react" | "react-app" => "create-react-app".to_string(),
+            "vue" => "create-vue".to_string(),
+            "svelte" => "create-svelte".to_string(),
+            "remix" => "create-remix".to_string(),
+            "nuxt" => "create-nuxt".to_string(),
+            "expo" | "expo-app" => "create-expo-app".to_string(),
+            "express" => "express-generator".to_string(),
+            other if other.starts_with("create-") => other.to_string(),
+            other => format!("create-{other}"),
+        };
+        (package, name)
+    };
+
+    let project_name = match project_name {
+        Some(name) if !name.trim().is_empty() => Some(name),
+        Some(_) => bail!("Project name cannot be empty"),
+        None => {
+            print!("Project name (leave blank for interactive scaffolding): ");
             std::io::stdout().flush()?;
             let mut input = String::new();
             std::io::stdin().read_line(&mut input)?;
-            let name = input.trim().to_string();
-            if name.is_empty() {
-                bail!("Project name cannot be empty");
-            }
-            (t, name)
-        }
-        _ => {
-            // Show help and common templates
-            println!("Usage: eno create <template> [name]");
-            println!();
-            println!("Common templates (uses npm registry):");
-            println!("  vite                - npm create vite@latest");
-            println!("  astro               - npm create astro@latest");
-            println!("  next-app            - npx create-next-app@latest");
-            println!("  react-app           - npx create-react-app");
-            println!("  vue                 - npm create vue@latest");
-            println!("  svelte              - npm create svelte@latest");
-            println!();
-            println!("Examples:");
-            println!("  eno create vite my-app");
-            println!("  eno create astro my-site");
-            println!("  eno create next-app my-next-app");
-            println!();
-            println!("Or use any npm create package:");
-            println!("  eno create <package>@<version> <name>");
-            return Ok(());
+            let input = input.trim().to_string();
+            (!input.is_empty()).then_some(input)
         }
     };
 
-    // Map common aliases to npm packages
-    let npm_package = match template_name.as_str() {
-        "vite" => "create-vite@latest",
-        "astro" => "create-astro@latest",
-        "next" | "next-app" => "create-next-app@latest",
-        "react" | "react-app" => "create-react-app",
-        "vue" => "create-vue@latest",
-        "svelte" => "create-svelte@latest",
-        "remix" => "create-remix@latest",
-        "nuxt" => "create-nuxt@latest",
-        "express" => "express-generator",
-        // If it already looks like a create-* package or has @, use as-is
-        other if other.starts_with("create-") || other.contains('@') => other,
-        // Otherwise, try create-<template>
-        other => &format!("create-{}@latest", other),
-    };
-
-    println!("Creating project with {}...", npm_package);
-    println!();
-
-    // Use npx to run the create package
-    // npx will download and execute the package from npm registry
-    let mut cmd = Command::new("npx");
-    cmd.arg("--yes") // Auto-confirm package installation
-        .arg(npm_package)
-        .arg(&project_name);
-
-    // Execute and inherit stdio so user sees progress
-    let status = cmd
-        .status()
-        .context("Failed to execute npx (is Node.js installed?)")?;
-
-    if !status.success() {
-        bail!("Package creation failed with exit code: {:?}", status.code());
-    }
-
-    println!();
-    println!("✓ Project created successfully");
-    println!();
-    println!("Next steps:");
-    println!("  cd {}", project_name);
-    println!("  eno install");
-    println!("  eno run dev");
-
-    Ok(())
+    let mut args = project_name.into_iter().collect::<Vec<_>>();
+    args.extend(extra_args);
+    println!("Creating project with {package} via Eno's npm registry client...");
+    crate::npm::cmd_exec(&package, &args, None, color_mode).await
 }

@@ -1374,52 +1374,93 @@ pub fn register_fs(vm: &JsVm) -> Result<JsValue, JsValue> {
     vm.set_method(obj, "writeSync", 2, |vm, _, args| {
         let fd = args.first().and_then(|v| v.as_f64()).unwrap_or(-1.0) as i32;
         let data = args.get(1).copied().unwrap_or_else(JsValue::undefined);
-        
-        // Parse data to bytes
-        let enc = parse_encoding_opt(vm, args.get(4).copied());
+        let is_string = data.is_string();
+        let enc = if is_string {
+            parse_encoding_opt(vm, args.get(3).copied())
+        } else {
+            None
+        };
         let bytes = extract_write_bytes(vm, data, enc.as_deref())?;
-        
-        // Parse offset, length, position
-        let (off, len, pos) = if let Some(&third) = args.get(2) {
+
+        let (off, len, pos) = if is_string {
+            let pos = args
+                .get(2)
+                .filter(|v| !v.is_nullish())
+                .and_then(|v| v.as_f64())
+                .map(|n| n.max(0.0) as u64);
+            (0, bytes.len(), pos)
+        } else if let Some(&third) = args.get(2) {
             if third.is_object_like() && !third.is_null() {
-                let off = vm.get(third, "offset").ok().and_then(|v| v.as_f64()).map_or(0, |n| n.max(0.0) as usize);
-                let len = vm.get(third, "length").ok().and_then(|v| v.as_f64()).map_or(bytes.len().saturating_sub(off), |n| n.max(0.0) as usize);
-                let pos = vm.get(third, "position").ok().filter(|v| !v.is_nullish()).and_then(|v| v.as_f64()).map(|n| n.max(0.0) as u64);
+                let off = vm
+                    .get(third, "offset")
+                    .ok()
+                    .and_then(|v| v.as_f64())
+                    .map_or(0, |n| n.max(0.0) as usize);
+                let len = vm
+                    .get(third, "length")
+                    .ok()
+                    .and_then(|v| v.as_f64())
+                    .map_or(bytes.len().saturating_sub(off), |n| n.max(0.0) as usize);
+                let pos = vm
+                    .get(third, "position")
+                    .ok()
+                    .filter(|v| !v.is_nullish())
+                    .and_then(|v| v.as_f64())
+                    .map(|n| n.max(0.0) as u64);
                 (off, len, pos)
             } else {
-                let off = third.as_f64().map_or(0, |n| n.max(0.0) as usize);
-                let len = args.get(3).and_then(|v| v.as_f64()).map_or(bytes.len().saturating_sub(off), |n| n.max(0.0) as usize);
-                let pos = args.get(4).filter(|v| !v.is_nullish()).and_then(|v| v.as_f64()).map(|n| n.max(0.0) as u64);
+                let off = third
+                    .as_f64()
+                    .map_or(0, |n| n.max(0.0) as usize);
+                let len = args
+                    .get(3)
+                    .and_then(|v| v.as_f64())
+                    .map_or(bytes.len().saturating_sub(off), |n| n.max(0.0) as usize);
+                let pos = args
+                    .get(4)
+                    .filter(|v| !v.is_nullish())
+                    .and_then(|v| v.as_f64())
+                    .map(|n| n.max(0.0) as u64);
                 (off, len, pos)
             }
         } else {
             (0, bytes.len(), None)
         };
-        
-        // Get the slice to write
-        let end = off.saturating_add(len).min(bytes.len());
-        let write_slice = &bytes[off..end];
-        
-        // Write to fd
-        let nwritten = OPEN_FDS.with(|m| {
-            let mut map = m.borrow_mut();
-            let file = map.get_mut(&fd).ok_or_else(|| {
-                vm.create_error(ErrorKind::Error, &format!("Bad file descriptor: {}", fd), None)
-            })?;
-            
-            // Seek if position is specified
-            if let Some(p) = pos {
-                file.seek(SeekFrom::Start(p)).map_err(|e| {
-                    vm.create_error(ErrorKind::Error, &format!("Seek failed: {}", e), None)
-                })?;
-            }
-            
-            file.write(write_slice).map_err(|e| {
-                vm.create_error(ErrorKind::Error, &format!("Write failed: {}", e), None)
+
+        let start = off.min(bytes.len());
+        let end = start.saturating_add(len).min(bytes.len());
+        let write_slice = &bytes[start..end];
+        if fd == 0 {
+            return Err(vm.create_error(ErrorKind::Error, "EBADF: bad file descriptor", Some("EBADF")));
+        }
+
+        let write_result = if fd == 1 {
+            std::io::stdout().lock().write(write_slice)
+        } else if fd == 2 {
+            std::io::stderr().lock().write(write_slice)
+        } else {
+            OPEN_FDS.with(|m| {
+                let mut map = m.borrow_mut();
+                let Some(file) = map.get_mut(&fd) else {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::InvalidInput,
+                        "EBADF: bad file descriptor",
+                    ));
+                };
+                if let Some(position) = pos {
+                    file.seek(SeekFrom::Start(position))?;
+                }
+                file.write(write_slice)
             })
+        };
+        let written = write_result.map_err(|e| {
+            if e.kind() == std::io::ErrorKind::InvalidInput && e.to_string().starts_with("EBADF") {
+                vm.create_error(ErrorKind::Error, &e.to_string(), Some("EBADF"))
+            } else {
+                io_err(vm, "", e)
+            }
         })?;
-        
-        Ok(vm.int32(nwritten as i32))
+        Ok(vm.int32(written as i32))
     })?;
 
     vm.set_method(obj, "linkSync", 2, |vm, _, args| {

@@ -180,11 +180,15 @@ enum Commands {
     /// Start interactive JavaScript REPL
     Repl,
     /// Create a new project from a template
+    #[command(trailing_var_arg = true)]
     Create {
-        /// Template name (vanilla, typescript, vite, astro, next, express, hono)
-        template: Option\u003cString\u003e,
+        /// Scaffolder name or npm package specifier
+        template: Option<String>,
         /// Project name/directory
-        name: Option\u003cString\u003e,
+        name: Option<String>,
+        /// Additional arguments passed to the npm scaffolder
+        #[arg(value_name = "SCAFFOLDER_ARGS")]
+        args: Vec<String>,
     },
     /// Initialize a new package.json in the current directory
     Init {
@@ -880,8 +884,8 @@ async fn async_main(cli: Cli, color_mode: ColorMode) -> Result<()> {
                     .await
             }
         }
-        Some(Commands::Create { template, name }) => {
-            create::handle_create(template, name)
+        Some(Commands::Create { template, name, args }) => {
+            create::handle_create(template, name, args, color_mode).await
         }
         Some(Commands::Init { yes }) => npm::cmd_init(npm::InitOptions { yes }),
         Some(Commands::Install {

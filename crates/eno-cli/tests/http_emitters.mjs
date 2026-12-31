@@ -1,6 +1,7 @@
 import http from "node:http";
 import EventEmitter from "node:events";
-import Stream, { PassThrough, Readable } from "node:stream";
+import Stream, { PassThrough, Readable, Transform } from "node:stream";
+import { createGunzip, gzipSync } from "node:zlib";
 
 const StreamEventEmitter = Stream.EventEmitter;
 
@@ -13,9 +14,22 @@ const secondRequest = new http.IncomingMessage(null);
 const response = new http.ServerResponse({ method: "GET" });
 const readable = new Readable({ read() {} });
 const passthrough = new PassThrough();
+const server = http.createServer();
+const gunzip = createGunzip();
+let gunzipped = "";
+gunzip.on("data", (chunk) => { gunzipped += chunk.toString(); });
+gunzip.write(gzipSync(Buffer.from("zlib-stream-check")));
+gunzip.end();
+
+check(server.setTimeout(0) === server, "HTTP Server.setTimeout(0) should be chainable");
+check(gunzip instanceof Transform, "createGunzip should return a Transform stream");
+check(gunzipped === "zlib-stream-check", "createGunzip should emit decompressed data");
 
 check(firstRequest instanceof http.IncomingMessage, "IncomingMessage prototype was replaced");
 check(response instanceof http.ServerResponse, "ServerResponse prototype was replaced");
+check(typeof http.ServerResponse.prototype.getHeader === "function", "ServerResponse prototype is missing getHeader");
+check(typeof response.getHeader === "function", "ServerResponse instance did not inherit getHeader");
+check(typeof http.ServerResponse.prototype.setHeader === "function", "ServerResponse prototype is missing setHeader");
 check(readable instanceof Readable, "Readable prototype was replaced");
 check(passthrough instanceof PassThrough, "PassThrough prototype was replaced");
 check(StreamEventEmitter === EventEmitter, "stream.EventEmitter differs from node:events");

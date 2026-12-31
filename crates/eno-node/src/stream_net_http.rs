@@ -343,6 +343,12 @@ pub(crate) fn ensure_stream_ctors(
             .and_then(|o| vm.get(*o, "transform").ok())
             .filter(|v| v.is_function())
             .map(|v| v.root());
+        let flush_fn = args
+            .first()
+            .filter(|v| v.is_object_like())
+            .and_then(|o| vm.get(*o, "flush").ok())
+            .filter(|v| v.is_function())
+            .map(|v| v.root());
 
         vm.set_method(this, "write", 1, move |vm, this, w_args| {
             let chunk = w_args.first().copied().unwrap_or_else(JsValue::undefined);
@@ -382,7 +388,7 @@ pub(crate) fn ensure_stream_ctors(
             Ok(vm.bool(true))
         })?;
 
-        vm.set_method(this, "end", 0, |vm, this, e_args| {
+        vm.set_method(this, "end", 0, move |vm, this, e_args| {
             if let Some(&chunk) = e_args
                 .first()
                 .filter(|v| !v.is_nullish() && !v.is_function())
@@ -390,11 +396,31 @@ pub(crate) fn ensure_stream_ctors(
                 let w = vm.get(this, "write")?;
                 let _ = vm.call(w, this, &[chunk])?;
             }
-            let _ = emit_native_event(vm, this, "finish", &[]);
-            let push = vm.get(this, "push")?;
-            let _ = vm.call(push, this, &[vm.null()]);
-            if let Some(c) = e_args.last().filter(|v| v.is_function()) {
-                let _ = vm.call(*c, vm.undefined(), &[]);
+            let this_r = this.root();
+            let done_cb = e_args
+                .last()
+                .filter(|v| v.is_function())
+                .copied()
+                .map(|v| v.root());
+            let finish = vm.create_function("finishCb", 2, move |vm, _, cb_args| {
+                if let Some(&err) = cb_args.first().filter(|v| !v.is_nullish()) {
+                    let _ = emit_native_event(vm, this_r.value(), "error", &[err]);
+                } else if let Some(&tail) = cb_args.get(1).filter(|v| !v.is_undefined()) {
+                    let push = vm.get(this_r.value(), "push")?;
+                    let _ = vm.call(push, this_r.value(), &[tail]);
+                }
+                let _ = emit_native_event(vm, this_r.value(), "finish", &[]);
+                let push = vm.get(this_r.value(), "push")?;
+                let _ = vm.call(push, this_r.value(), &[vm.null()]);
+                if let Some(callback) = &done_cb {
+                    let _ = vm.call(callback.value(), vm.undefined(), &[]);
+                }
+                Ok(vm.undefined())
+            })?;
+            if let Some(flush) = &flush_fn {
+                vm.call(flush.value(), this, &[finish])?;
+            } else {
+                vm.call(finish, vm.undefined(), &[])?;
             }
             Ok(this)
         })?;
@@ -2109,6 +2135,15 @@ pub fn register_http(vm: &JsVm, is_https: bool) -> Result<JsValue, JsValue> {
         attach_emitter_methods(vm, this)?;
         Ok(this)
     })?;
+    // Frameworks such as Express extend `http.ServerResponse.prototype` and rely on
+    // the actual objects emitted by the server sharing that same prototype.
+    let incoming_proto = http_incoming_prototype(vm)?;
+    vm.set(incoming_ctor, "prototype", incoming_proto)?;
+    vm.set(incoming_proto, "constructor", incoming_ctor)?;
+    let response_proto = http_response_prototype(vm)?;
+    vm.set(server_response_ctor, "prototype", response_proto)?;
+    vm.set(response_proto, "constructor", server_response_ctor)?;
+
     let server_ctor = vm.create_constructor("Server", 1, |vm, _, args| {
         let req_listener = args
             .last()
@@ -2268,6 +2303,14 @@ fn create_http_server(vm: &JsVm, req_listener: Option<JsRoot>) -> Result<JsValue
     let shut_tx: Rc<RefCell<Option<oneshot::Sender<()>>>> = Rc::new(RefCell::new(None));
     let handle_cell: Rc<RefCell<Option<u64>>> = Rc::new(RefCell::new(None));
     attach_server_address_and_ref_methods(vm, srv, &bound_addr, &shut_tx, &handle_cell)?;
+    vm.set_method(srv, "setTimeout", 2, |vm, this, args| {
+        let timeout = args.first().and_then(|value| value.as_f64()).unwrap_or(0.0);
+        if timeout != 0.0 {
+            return vm.throw_error("Non-zero HTTP server timeouts are not implemented");
+        }
+        vm.set(this, "timeout", vm.int32(0))?;
+        Ok(this)
+    })?;
 
     let ba2 = bound_addr;
     let stx = shut_tx;

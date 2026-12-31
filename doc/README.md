@@ -8,6 +8,7 @@
 
 ### Runtime Guide (`doc/guide/`)
 - [CLI, Package Manager & Env Vars](./guide/cli.md)
+- [Project Configuration (`eno.json`, JSONC & TOML)](./guide/project-config.md)
 - [TypeScript & JSX](./guide/typescript.md)
 - [Standalone Executable Compiler (`eno compile`)](./guide/compile.md)
 - [Smart `import` / `require` Module Loader & `import.meta`](./guide/module-loader.md)
@@ -50,6 +51,7 @@
 - [Timers, `URL`, `EventTarget`, Encoding & `performance`](./web/timers-url-events.md)
 
 ### Compatibility Layers (`doc/compat/`)
+- [Compatibility Status & Framework Test Evidence](./compatibility.md)
 - [`Bun`, `bun:sqlite`, `bun:test` & `bun:ffi`](./compat/bun.md)
 - [`Deno` Global API](./compat/deno.md)
 - [`node:fs`, `node:path`, `node:os` & `node:process`](./compat/node-fs.md)

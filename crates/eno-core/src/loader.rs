@@ -835,7 +835,7 @@ pub fn resolve_file_specifier_with_mode(
         return None;
     }
 
-    if base_spec.starts_with('/') || base_spec.starts_with("./") || base_spec.starts_with("../") {
+    if base_spec == "." || base_spec == ".." || base_spec.starts_with('/') || base_spec.starts_with("./") || base_spec.starts_with("../") {
         let joined = if Path::new(base_spec).is_absolute() {
             PathBuf::from(base_spec)
         } else {
@@ -1260,4 +1260,36 @@ fn read_target_bytes(path: &Path, is_embedded: bool) -> std::io::Result<Vec<u8>>
 fn read_target_string(path: &Path, is_embedded: bool) -> std::io::Result<String> {
     let bytes = read_target_bytes(path, is_embedded)?;
     String::from_utf8(bytes).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
+}
+
+#[cfg(test)]
+mod loader_resolution_tests {
+    use super::resolve_file_specifier_with_mode;
+    use std::fs;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn require_resolves_bare_dot_and_dotdot_as_relative_directories() {
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("clock before unix epoch")
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("eno-loader-relative-{nonce}"));
+        let caller = root.join("node_modules/ajv/dist/compile/jtd");
+        let parent = caller.parent().expect("parent directory");
+        fs::create_dir_all(&caller).expect("create test module tree");
+        fs::write(parent.join("index.js"), "module.exports = {};\n").expect("write parent index");
+        fs::write(caller.join("index.js"), "module.exports = {};\n").expect("write current index");
+
+        assert_eq!(
+            resolve_file_specifier_with_mode(&caller, "..", true),
+            Some(fs::canonicalize(parent.join("index.js")).expect("canonical parent index"))
+        );
+        assert_eq!(
+            resolve_file_specifier_with_mode(&caller, ".", true),
+            Some(fs::canonicalize(caller.join("index.js")).expect("canonical current index"))
+        );
+
+        fs::remove_dir_all(root).expect("remove test module tree");
+    }
 }

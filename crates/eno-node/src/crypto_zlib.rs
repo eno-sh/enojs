@@ -869,6 +869,78 @@ pub fn register_zlib(vm: &JsVm) -> Result<JsValue, JsValue> {
         })?;
     }
 
+    let pass_ctor = crate::stream_net_http::ensure_stream_ctors(vm)?.3;
+    for (name, format, compress) in [
+        ("createGzip", "gzip", true),
+        ("createGunzip", "gzip", false),
+        ("createDeflate", "deflate", true),
+        ("createInflate", "deflate", false),
+        ("createDeflateRaw", "deflate-raw", true),
+        ("createInflateRaw", "deflate-raw", false),
+    ] {
+        vm.set_method(obj, name, 0, move |vm, _, _| {
+            let pipe = CompressionPipe::new(format, compress)
+                .map_err(|e| vm.create_error(ErrorKind::TypeError, &e, None))?;
+            let cell = Rc::new(RefCell::new(Some(pipe)));
+            let transform = vm.create_object();
+
+            let write_cell = cell.clone();
+            vm.set_method(transform, "transform", 3, move |vm, _, args| {
+                let chunk = args.first().copied().unwrap_or_else(JsValue::undefined);
+                let encoding = args.get(1).and_then(|value| value.as_string());
+                let callback = args.get(2).copied().unwrap_or_else(JsValue::undefined);
+                let callback_args = (|| -> Result<Vec<u8>, JsValue> {
+                    let bytes = to_bytes_arg(vm, chunk, encoding.as_deref())?;
+                    let mut state = write_cell.borrow_mut();
+                    let Some(pipe) = state.as_mut() else {
+                        return vm.throw_type_error("Compression stream already finished");
+                    };
+                    pipe.write_chunk(&bytes)
+                        .map_err(|e| vm.create_error(ErrorKind::Error, &e, None))
+                })();
+                match callback_args {
+                    Ok(bytes) if bytes.is_empty() => {
+                        let _ = vm.call(callback, vm.undefined(), &[vm.null()]);
+                    }
+                    Ok(bytes) => {
+                        let output = buffer_from_vec(vm, &bytes)?;
+                        let _ = vm.call(callback, vm.undefined(), &[vm.null(), output]);
+                    }
+                    Err(error) => {
+                        let _ = vm.call(callback, vm.undefined(), &[error]);
+                    }
+                }
+                Ok(vm.undefined())
+            })?;
+
+            let flush_cell = cell;
+            vm.set_method(transform, "flush", 1, move |vm, _, args| {
+                let callback = args.first().copied().unwrap_or_else(JsValue::undefined);
+                let result = flush_cell
+                    .borrow_mut()
+                    .take()
+                    .map(CompressionPipe::finish)
+                    .unwrap_or_else(|| Ok(Vec::new()));
+                match result {
+                    Ok(bytes) if bytes.is_empty() => {
+                        let _ = vm.call(callback, vm.undefined(), &[vm.null()]);
+                    }
+                    Ok(bytes) => {
+                        let output = buffer_from_vec(vm, &bytes)?;
+                        let _ = vm.call(callback, vm.undefined(), &[vm.null(), output]);
+                    }
+                    Err(error) => {
+                        let err = vm.create_error(ErrorKind::Error, &error, None);
+                        let _ = vm.call(callback, vm.undefined(), &[err]);
+                    }
+                }
+                Ok(vm.undefined())
+            })?;
+
+            vm.construct(pass_ctor, &[transform])
+        })?;
+    }
+
     vm.set_method(obj, "crc32", 1, |vm, _, args| {
         let input = to_bytes_arg(vm, args[0], None)?;
         let initial = args.get(1).and_then(|v| v.as_f64()).map_or(0u32, |n| n as u32);
