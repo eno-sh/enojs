@@ -511,6 +511,17 @@ impl ModuleLoader {
         vm.set(module_obj, "children", vm.create_array(&[]))?;
 
         let req_fn = eno_ext::create_require_function(vm, dir_str)?;
+        let main_module = if self.is_main_entry(&key) {
+            Some(module_obj)
+        } else {
+            self.main_entry
+                .borrow()
+                .as_ref()
+                .and_then(|main_key| self.cjs_cache.borrow().get(main_key).map(|root| root.value()))
+        };
+        if let Some(main_module) = main_module {
+            vm.set(req_fn, "main", main_module)?;
+        }
         vm.set(module_obj, "require", req_fn)?;
         self.cjs_cache.borrow_mut().insert(key.clone(), module_obj.root());
 
