@@ -1,6 +1,7 @@
 #[cfg(feature = "js")]
 mod npm;
 mod upgrade;
+mod create;
 
 use anyhow::Result;
 use clap::{CommandFactory, Parser, Subcommand};
@@ -178,6 +179,13 @@ enum Commands {
     },
     /// Start interactive JavaScript REPL
     Repl,
+    /// Create a new project from a template
+    Create {
+        /// Template name (vanilla, typescript, vite, astro, next, express, hono)
+        template: Option\u003cString\u003e,
+        /// Project name/directory
+        name: Option\u003cString\u003e,
+    },
     /// Initialize a new package.json in the current directory
     Init {
         #[arg(short = 'y', long = "yes")]
@@ -871,6 +879,9 @@ async fn async_main(cli: Cli, color_mode: ColorMode) -> Result<()> {
                 resolve_and_run_target("test", &[], force_module, cli.check, color_mode, true)
                     .await
             }
+        }
+        Some(Commands::Create { template, name }) => {
+            create::handle_create(template, name)
         }
         Some(Commands::Init { yes }) => npm::cmd_init(npm::InitOptions { yes }),
         Some(Commands::Install {
