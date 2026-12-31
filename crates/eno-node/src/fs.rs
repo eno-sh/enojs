@@ -1371,6 +1371,57 @@ pub fn register_fs(vm: &JsVm) -> Result<JsValue, JsValue> {
         Ok(vm.int32(nread as i32))
     })?;
 
+    vm.set_method(obj, "writeSync", 2, |vm, _, args| {
+        let fd = args.first().and_then(|v| v.as_f64()).unwrap_or(-1.0) as i32;
+        let data = args.get(1).copied().unwrap_or_else(JsValue::undefined);
+        
+        // Parse data to bytes
+        let enc = parse_encoding_opt(vm, args.get(4).copied());
+        let bytes = extract_write_bytes(vm, data, enc.as_deref())?;
+        
+        // Parse offset, length, position
+        let (off, len, pos) = if let Some(&third) = args.get(2) {
+            if third.is_object_like() && !third.is_null() {
+                let off = vm.get(third, "offset").ok().and_then(|v| v.as_f64()).map_or(0, |n| n.max(0.0) as usize);
+                let len = vm.get(third, "length").ok().and_then(|v| v.as_f64()).map_or(bytes.len().saturating_sub(off), |n| n.max(0.0) as usize);
+                let pos = vm.get(third, "position").ok().filter(|v| !v.is_nullish()).and_then(|v| v.as_f64()).map(|n| n.max(0.0) as u64);
+                (off, len, pos)
+            } else {
+                let off = third.as_f64().map_or(0, |n| n.max(0.0) as usize);
+                let len = args.get(3).and_then(|v| v.as_f64()).map_or(bytes.len().saturating_sub(off), |n| n.max(0.0) as usize);
+                let pos = args.get(4).filter(|v| !v.is_nullish()).and_then(|v| v.as_f64()).map(|n| n.max(0.0) as u64);
+                (off, len, pos)
+            }
+        } else {
+            (0, bytes.len(), None)
+        };
+        
+        // Get the slice to write
+        let end = off.saturating_add(len).min(bytes.len());
+        let write_slice = &bytes[off..end];
+        
+        // Write to fd
+        let nwritten = OPEN_FDS.with(|m| {
+            let mut map = m.borrow_mut();
+            let file = map.get_mut(&fd).ok_or_else(|| {
+                vm.create_error(ErrorKind::Error, &format!("Bad file descriptor: {}", fd), None)
+            })?;
+            
+            // Seek if position is specified
+            if let Some(p) = pos {
+                file.seek(SeekFrom::Start(p)).map_err(|e| {
+                    vm.create_error(ErrorKind::Error, &format!("Seek failed: {}", e), None)
+                })?;
+            }
+            
+            file.write(write_slice).map_err(|e| {
+                vm.create_error(ErrorKind::Error, &format!("Write failed: {}", e), None)
+            })
+        })?;
+        
+        Ok(vm.int32(nwritten as i32))
+    })?;
+
     vm.set_method(obj, "linkSync", 2, |vm, _, args| {
         let existing = fs_path_arg(vm, args[0])?;
         let new_p = fs_path_arg(vm, args[1])?;

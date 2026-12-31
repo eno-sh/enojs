@@ -1745,7 +1745,7 @@ checksum = "c34f04666d835ff5d62e058c3995147c06f42fe86ff053337632bca83e42702d"
 
 [[package]]
 name = "eno-ai"
-version = "0.1.0"
+version = "0.1.1-alpha"
 dependencies = [
  "anyhow",
  "eno-ext",
@@ -1759,7 +1759,7 @@ dependencies = [
 
 [[package]]
 name = "eno-api"
-version = "0.1.0"
+version = "0.1.1-alpha"
 dependencies = [
  "anyhow",
  "bytes",
@@ -1799,7 +1799,7 @@ dependencies = [
 
 [[package]]
 name = "eno-cli"
-version = "0.1.0"
+version = "0.1.1-alpha"
 dependencies = [
  "anyhow",
  "clap",
@@ -1824,7 +1824,7 @@ dependencies = [
 
 [[package]]
 name = "eno-compile"
-version = "0.1.0"
+version = "0.1.1-alpha"
 dependencies = [
  "anyhow",
  "crc32fast",
@@ -1842,7 +1842,7 @@ dependencies = [
 
 [[package]]
 name = "eno-console"
-version = "0.1.0"
+version = "0.1.1-alpha"
 dependencies = [
  "eno-js",
  "owo-colors",
@@ -1852,7 +1852,7 @@ dependencies = [
 
 [[package]]
 name = "eno-core"
-version = "0.1.0"
+version = "0.1.1-alpha"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -1887,7 +1887,7 @@ dependencies = [
 
 [[package]]
 name = "eno-ext"
-version = "0.1.0"
+version = "0.1.1-alpha"
 dependencies = [
  "bytes",
  "deno_ast",
@@ -1905,7 +1905,7 @@ dependencies = [
 
 [[package]]
 name = "eno-js"
-version = "0.1.0"
+version = "0.1.1-alpha"
 dependencies = [
  "anyhow",
  "thiserror 2.0.21",
@@ -1913,7 +1913,7 @@ dependencies = [
 
 [[package]]
 name = "eno-node"
-version = "0.1.0"
+version = "0.1.1-alpha"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -1955,7 +1955,7 @@ dependencies = [
 
 [[package]]
 name = "eno-wasm"
-version = "0.1.0"
+version = "0.1.1-alpha"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
