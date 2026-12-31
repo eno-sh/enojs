@@ -891,6 +891,25 @@ pub fn register_fs(vm: &JsVm) -> Result<JsValue, JsValue> {
         Ok(vm.undefined())
     })?;
 
+    #[cfg(unix)]
+    vm.set_method(obj, "chownSync", 3, |vm, _, args| {
+        let path = fs_path_arg(vm, args[0])?;
+        let uid = args[1].as_f64().unwrap_or(0.0) as u32;
+        let gid = args[2].as_f64().unwrap_or(0.0) as u32;
+        std::os::unix::fs::chown(&path, Some(uid), Some(gid)).map_err(|e| io_err(vm, &path, e))?;
+        Ok(vm.undefined())
+    })?;
+
+    vm.set_method(obj, "fsyncSync", 1, |vm, _, args| {
+        let fd = args.first().and_then(|v| v.as_f64()).unwrap_or(-1.0) as i32;
+        let file = OPEN_FDS.with(|m| m.borrow().get(&fd).and_then(|f| f.try_clone().ok()));
+        match file {
+            Some(file) => file.sync_all().map_err(|e| io_err(vm, &format!("fd:{fd}"), e))?,
+            None => return Err(io_err(vm, &format!("fd:{fd}"), std::io::Error::from_raw_os_error(libc::EBADF))),
+        }
+        Ok(vm.undefined())
+    })?;
+
     // Callback async methods
     vm.set_method(obj, "readFile", 2, |vm, _, args| {
         let path = fs_path_arg(vm, args[0])?;
@@ -1251,6 +1270,37 @@ pub fn register_fs(vm: &JsVm) -> Result<JsValue, JsValue> {
         )
     })?;
 
+    #[cfg(unix)]
+    vm.set_method(obj, "chown", 4, |vm, _, args| {
+        let path = fs_path_arg(vm, args[0])?;
+        let uid = args[1].as_f64().unwrap_or(0.0) as u32;
+        let gid = args[2].as_f64().unwrap_or(0.0) as u32;
+        let cb = extract_cb(vm, args)?;
+        let p_clone = path.clone();
+        dispatch_cb(
+            vm,
+            cb,
+            move || std::os::unix::fs::chown(&p_clone, Some(uid), Some(gid))
+                .map_err(|e| (p_clone, e)),
+            |vm, _| Ok(vm.undefined()),
+        )
+    })?;
+
+    vm.set_method(obj, "fsync", 2, |vm, _, args| {
+        let fd = args.first().and_then(|v| v.as_f64()).unwrap_or(-1.0) as i32;
+        let cb = extract_cb(vm, args)?;
+        let file = OPEN_FDS.with(|m| m.borrow().get(&fd).and_then(|f| f.try_clone().ok()));
+        dispatch_cb(
+            vm,
+            cb,
+            move || match file {
+                Some(file) => file.sync_all().map_err(|e| (format!("fd:{fd}"), e)),
+                None => Err((format!("fd:{fd}"), std::io::Error::from_raw_os_error(libc::EBADF))),
+            },
+            |vm, _| Ok(vm.undefined()),
+        )
+    })?;
+
     vm.set_method(obj, "readlinkSync", 1, |vm, _, args| {
         let path = fs_path_arg(vm, args[0])?;
         let target = std::fs::read_link(&path).map_err(|e| io_err(vm, &path, e))?;
@@ -1461,6 +1511,58 @@ pub fn register_fs(vm: &JsVm) -> Result<JsValue, JsValue> {
             }
         })?;
         Ok(vm.int32(written as i32))
+    })?;
+
+    vm.set_method(obj, "write", 5, |vm, _, args| {
+        let fd = args.first().and_then(|v| v.as_f64()).unwrap_or(-1.0) as i32;
+        let data = args.get(1).copied().unwrap_or_else(JsValue::undefined);
+        let is_string = data.is_string();
+        let callback = args
+            .last()
+            .filter(|v| v.is_function())
+            .ok_or_else(|| vm.create_error(ErrorKind::TypeError, "Callback must be a function", None))?
+            .root();
+        let encoding = if is_string { parse_encoding_opt(vm, args.get(3).copied()) } else { None };
+        let bytes = extract_write_bytes(vm, data, encoding.as_deref())?;
+        let (offset, length, position) = if is_string {
+            (
+                0,
+                bytes.len(),
+                args.get(2).filter(|v| !v.is_nullish()).and_then(|v| v.as_f64()).map(|n| n.max(0.0) as u64),
+            )
+        } else if let Some(third) = args.get(2) {
+            if third.is_object_like() && !third.is_null() {
+                let offset = vm.get(*third, "offset").ok().and_then(|v| v.as_f64()).map_or(0, |n| n.max(0.0) as usize);
+                let length = vm.get(*third, "length").ok().and_then(|v| v.as_f64()).map_or(bytes.len().saturating_sub(offset), |n| n.max(0.0) as usize);
+                let position = vm.get(*third, "position").ok().filter(|v| !v.is_nullish()).and_then(|v| v.as_f64()).map(|n| n.max(0.0) as u64);
+                (offset, length, position)
+            } else {
+                let offset = third.as_f64().map_or(0, |n| n.max(0.0) as usize);
+                let length = args.get(3).and_then(|v| v.as_f64()).map_or(bytes.len().saturating_sub(offset), |n| n.max(0.0) as usize);
+                let position = args.get(4).filter(|v| !v.is_nullish()).and_then(|v| v.as_f64()).map(|n| n.max(0.0) as u64);
+                (offset, length, position)
+            }
+        } else {
+            (0, bytes.len(), None)
+        };
+        let start = offset.min(bytes.len());
+        let end = start.saturating_add(length).min(bytes.len());
+        let data = bytes[start..end].to_vec();
+        let file = OPEN_FDS.with(|m| m.borrow().get(&fd).and_then(|f| f.try_clone().ok()));
+        dispatch_cb(
+            vm,
+            callback,
+            move || {
+                let Some(mut file) = file else {
+                    return Err((format!("fd:{fd}"), std::io::Error::from_raw_os_error(libc::EBADF)));
+                };
+                if let Some(position) = position {
+                    file.seek(SeekFrom::Start(position)).map_err(|e| (format!("fd:{fd}"), e))?;
+                }
+                file.write(&data).map_err(|e| (format!("fd:{fd}"), e))
+            },
+            |vm, written| Ok(vm.int32(written as i32)),
+        )
     })?;
 
     vm.set_method(obj, "linkSync", 2, |vm, _, args| {
